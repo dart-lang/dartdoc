@@ -426,18 +426,10 @@ typedef F</// Line 1
   T,
   /// Line 2
   U extends num> = void Function(T, U);
-
-typedef void G</// Line 1
-  T,
-  /// Line 2
-  U extends num>(T t, U u);
 ''');
     var f = library.typedefs.named('F');
     expect(f.documentation, isEmpty);
     expectNoTypeParameterDocs(f.typeParameters);
-    var g = library.typedefs.named('G');
-    expect(g.documentation, isEmpty);
-    expectNoTypeParameterDocs(g.typeParameters);
   }
 
   /// Check that block-based doc comments placed inside a type parameter list of
@@ -448,15 +440,45 @@ typedef F</** Line 1 */ T,
   /** Line 2
    */
   U extends num> = void Function(T, U);
+''');
+    var f = library.typedefs.named('F');
+    expect(f.documentation, isEmpty);
+    expectNoTypeParameterDocs(f.typeParameters);
+  }
 
+  /// Check that doc comments placed inside a type parameter list of an
+  /// old-style function type alias are not associated with the typedef or with
+  /// its type parameters.
+  ///
+  /// This is a test for the old function-type syntax, which requires
+  /// `// @dart=3.15`.
+  void test_insideOldStyleTypedefTypeParameterList() async {
+    var library = await bootLibrary('''
+// @dart=3.15
+typedef void G</// Line 1
+  T,
+  /// Line 2
+  U extends num>(T t, U u);
+''');
+    var g = library.typedefs.named('G');
+    expect(g.documentation, isEmpty);
+    expectNoTypeParameterDocs(g.typeParameters);
+  }
+
+  /// Check that block-based doc comments placed inside a type parameter list of
+  /// an old-style function type alias are not associated with the typedef or
+  /// with its type parameters.
+  ///
+  /// This is a test for the old function-type syntax, which requires
+  /// `// @dart=3.15`.
+  void test_blockInsideOldStyleTypedefTypeParameterList() async {
+    var library = await bootLibrary('''
+// @dart=3.15
 typedef void G</** Line 1 */ T,
   /** Line 2
    */
   U extends num>(T t, U u);
 ''');
-    var f = library.typedefs.named('F');
-    expect(f.documentation, isEmpty);
-    expectNoTypeParameterDocs(f.typeParameters);
     var g = library.typedefs.named('G');
     expect(g.documentation, isEmpty);
     expectNoTypeParameterDocs(g.typeParameters);

@@ -399,7 +399,7 @@ typedef _IntAlias = int; /** Line 2 */
 /// Line 1
 typedef void Foo(); /// Line 2
 /// Line 3
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('Foo');
     expect(td.documentation, 'Line 1');
   }
@@ -413,7 +413,7 @@ typedef void Foo(); /// Line 2
 typedef void Foo(); /** Line 2 */
 /** Line 3
  */
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('Foo');
     expect(td.documentation, 'Line 1');
   }
@@ -425,7 +425,7 @@ typedef void Foo(); /** Line 2 */
 /// Line 1
 typedef void _Foo(); /// Line 2
 /// Line 3
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('_Foo');
     expect(td.documentation, 'Line 1');
   }
@@ -439,7 +439,7 @@ typedef void _Foo(); /// Line 2
 typedef void _Foo(); /** Line 2 */
 /** Line 3
  */
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('_Foo');
     expect(td.documentation, 'Line 1');
   }
