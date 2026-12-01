@@ -250,7 +250,7 @@ String renderCategoryRedirect(CategoryTemplateData context0) {
       var context2 = context0.htmlBase;
       buffer.write(context0.htmlBase);
     }
-    buffer.write(context0.self.href);
+    buffer.write(context0.escapedHref);
   }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
@@ -258,7 +258,7 @@ String renderCategoryRedirect(CategoryTemplateData context0) {
     var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.write(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''" />
   </head>
   <body>
@@ -267,7 +267,7 @@ String renderCategoryRedirect(CategoryTemplateData context0) {
     var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.write(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''">New URL</a></p>
   </body>
 </html>
@@ -1226,7 +1226,7 @@ String renderLibraryRedirect(LibraryTemplateData context0) {
       var context2 = context0.htmlBase;
       buffer.write(context0.htmlBase);
     }
-    buffer.write(context0.self.href);
+    buffer.write(context0.escapedHref);
   }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
@@ -1234,7 +1234,7 @@ String renderLibraryRedirect(LibraryTemplateData context0) {
     var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.write(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''" />
   </head>
   <body>
@@ -1243,7 +1243,7 @@ String renderLibraryRedirect(LibraryTemplateData context0) {
     var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.write(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''">New URL</a></p>
   </body>
 </html>''');
