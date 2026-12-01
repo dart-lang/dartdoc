@@ -1,4 +1,5 @@
 ## 9.1.0-wip
+* Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Render icons as inline SVGs instead of loading the Material Symbols web font
   from `fonts.googleapis.com`, so icons also work offline. Custom templates
   that still use `.material-symbols-outlined` must load the font themselves.
