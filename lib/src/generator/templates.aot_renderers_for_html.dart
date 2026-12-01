@@ -239,27 +239,35 @@ String renderCategoryRedirect(CategoryTemplateData context0) {
 <html lang="en">
   <head>
     <link rel="canonical" href="''');
-  if (context0.useBaseHref) {
-    var context1 = context0.htmlBase;
-    buffer.write(context0.htmlBase);
+  var context1 = context0.relCanonicalPrefix;
+  if (context1 != null) {
+    buffer.write(context0.relCanonicalPrefix);
+    buffer.write('''/''');
+    buffer.write(context0.bareHref);
   }
-  buffer.writeEscaped(context0.self.href);
+  if (context0.relCanonicalPrefix == null) {
+    if (context0.useBaseHref) {
+      var context2 = context0.htmlBase;
+      buffer.write(context0.htmlBase);
+    }
+    buffer.write(context0.self.href);
+  }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
   if (context0.useBaseHref) {
-    var context2 = context0.htmlBase;
+    var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.self.href);
   buffer.write('''" />
   </head>
   <body>
     <p><a href="''');
   if (context0.useBaseHref) {
-    var context3 = context0.htmlBase;
+    var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.self.href);
   buffer.write('''">New URL</a></p>
   </body>
 </html>
@@ -1207,27 +1215,35 @@ String renderLibraryRedirect(LibraryTemplateData context0) {
 <html lang="en">
   <head>
     <link rel="canonical" href="''');
-  if (context0.useBaseHref) {
-    var context1 = context0.htmlBase;
-    buffer.write(context0.htmlBase);
+  var context1 = context0.relCanonicalPrefix;
+  if (context1 != null) {
+    buffer.write(context0.relCanonicalPrefix);
+    buffer.write('''/''');
+    buffer.write(context0.bareHref);
   }
-  buffer.writeEscaped(context0.self.href);
+  if (context0.relCanonicalPrefix == null) {
+    if (context0.useBaseHref) {
+      var context2 = context0.htmlBase;
+      buffer.write(context0.htmlBase);
+    }
+    buffer.write(context0.self.href);
+  }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
   if (context0.useBaseHref) {
-    var context2 = context0.htmlBase;
+    var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.self.href);
   buffer.write('''" />
   </head>
   <body>
     <p><a href="''');
   if (context0.useBaseHref) {
-    var context3 = context0.htmlBase;
+    var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.self.href);
   buffer.write('''">New URL</a></p>
   </body>
 </html>''');
