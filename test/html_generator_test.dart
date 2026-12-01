@@ -217,6 +217,50 @@ Future<int> fetchCount() async => 0;
       expect(firstBodyChild.text, contains('colorTheme'));
       expect(firstBodyChild.text, contains('dark-theme'));
     });
+
+    test('search.html and __404error.html omit rel="canonical"',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+      const prefix = 'https://example.com/docs';
+      var optionRoot = DartdocOptionRoot.fromOptionGenerators(
+          'dartdoc',
+          [
+            createDartdocOptions,
+            createGeneratorOptions,
+          ],
+          packageMetaProvider);
+      optionRoot.parseArguments(['--rel-canonical-prefix', prefix]);
+
+      var defaultContext =
+          DartdocGeneratorOptionContext.fromDefaultContextLocation(
+              optionRoot, resourceProvider);
+      var options = DartdocGeneratorBackendOptions.fromContext(defaultContext);
+      var outputPath = projectRoot.getFolder('doc').path;
+      var writer = DartdocFileWriter(outputPath, resourceProvider);
+      var canonicalGenerator = Generator(
+          HtmlGeneratorBackend(options, templates, writer, resourceProvider));
+
+      getConvertedFile('$projectPath/lib/a.dart')
+          .writeAsStringSync('library a;');
+      var packageGraph =
+          await utils.bootBasicPackage(projectPath, packageMetaProvider);
+      await canonicalGenerator.generate(packageGraph);
+
+      var indexContent = resourceProvider
+          .getFile(pathContext.join(outputPath, 'index.html'))
+          .readAsStringSync();
+      expect(indexContent, contains('<link rel="canonical" href="$prefix/">'));
+
+      var searchContent = resourceProvider
+          .getFile(pathContext.join(outputPath, 'search.html'))
+          .readAsStringSync();
+      expect(searchContent, isNot(contains('rel="canonical"')));
+
+      var errorContent = resourceProvider
+          .getFile(pathContext.join(outputPath, '__404error.html'))
+          .readAsStringSync();
+      expect(errorContent, isNot(contains('rel="canonical"')));
+    });
   });
 }
 

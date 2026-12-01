@@ -191,6 +191,17 @@ class PackageTemplateDataForSearch extends PackageTemplateData {
 
   @override
   bool get hasHomepage => false;
+
+  @override
+  String? get relCanonicalPrefix => null;
+}
+
+class PackageTemplateDataForError extends PackageTemplateData {
+  PackageTemplateDataForError(
+      super.htmlOptions, super.packageGraph, super.package);
+
+  @override
+  String? get relCanonicalPrefix => null;
 }
 
 class CategoryTemplateData extends TemplateData<Category>

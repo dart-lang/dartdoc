@@ -77,7 +77,7 @@ class HtmlGeneratorBackend extends GeneratorBackend {
   void generatePackage(PackageGraph packageGraph, Package package) {
     super.generatePackage(packageGraph, package);
     // We have to construct the data again. This only happens once per package.
-    var data = PackageTemplateData(options, packageGraph, package);
+    var data = PackageTemplateDataForError(options, packageGraph, package);
     var dataForSearch =
         PackageTemplateDataForSearch(options, packageGraph, package);
     var content = templates.renderError(data);
