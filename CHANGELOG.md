@@ -3,14 +3,26 @@
   libraries, mark deprecated libraries and members in page `<title>` and
   `<meta name="description">` metadata, and demote deprecated elements and
   libraries in search index rankings.
+* Library and category redirect stubs now honor `--rel-canonical-prefix` and
+  leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
+* Render icons as inline SVGs instead of loading the Material Symbols web font
+  from `fonts.googleapis.com`, so icons also work offline. Custom templates
+  that still use `.material-symbols-outlined` must load the font themselves.
 * Breaking change: the `markdown` file of a category is now confined to the
   directory of the `dartdoc_options.yaml` file that defines it: `..` segments
   and absolute paths cannot leave that directory, and a symbolic link to a file
   outside of it is an error.
+* dartdoc now refuses to write a file outside of the output directory, which a
+  `{@category}` name containing `..` could previously cause, or through a
+  symbolic link.
 * Category display names are now HTML-escaped in category labels and in search
   suggestions. When highlighting search matches, the query is now matched as
   literal text; it was previously interpreted as a regular expression, so that
   a query such as `(` broke the suggestions.
+* Link Dart SDK API references to unversioned `https://api.dart.dev` URLs by
+  default.
+* Defer page scripts, applying the saved dark theme inline so pages no longer
+  flash the light theme while loading.
 * The URL produced by `linkTo.url` must now be a plain `http(s)` URL, and is
   HTML-escaped when written into links to a package's elements. An invalid URL
   is ignored with an `invalid-url` warning, and no links to the package are

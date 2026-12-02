@@ -40,7 +40,9 @@ abstract class DartdocTestBase {
 
   String get dartSdkUrlPrefix => sdkDocsUrlPrefix;
 
-  String get sdkConstraint => '>=3.7.0 <4.0.0';
+  /// The lower bound sets the default language version of the test libraries.
+  /// Primary constructors need 3.13.
+  String get sdkConstraint => '>=3.13.0 <4.0.0';
 
   /// A mapping of pub dependency names to the paths.
   ///
