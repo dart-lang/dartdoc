@@ -3,6 +3,7 @@
   libraries, mark deprecated libraries and members in page `<title>` and
   `<meta name="description">` metadata, and demote deprecated elements and
   libraries in search index rankings.
+* Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Library and category redirect stubs now honor `--rel-canonical-prefix` and
   leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
 * Render icons as inline SVGs instead of loading the Material Symbols web font

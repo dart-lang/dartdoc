@@ -77,13 +77,14 @@ class HtmlGeneratorBackend extends GeneratorBackend {
   void generatePackage(PackageGraph packageGraph, Package package) {
     super.generatePackage(packageGraph, package);
     // We have to construct the data again. This only happens once per package.
-    var data = PackageTemplateData(options, packageGraph, package);
+    var dataForError =
+        PackageTemplateDataForError(options, packageGraph, package);
     var dataForSearch =
         PackageTemplateDataForSearch(options, packageGraph, package);
-    var content = templates.renderError(data);
-    write(writer, '__404error.html', data, content);
+    var content = templates.renderError(dataForError);
+    write(writer, '__404error.html', dataForError, content);
     var searchContent = templates.renderSearchPage(dataForSearch);
-    write(writer, 'search.html', data, searchContent);
+    write(writer, 'search.html', dataForSearch, searchContent);
   }
 
   @override
