@@ -107,6 +107,9 @@ typedef T3 = (int, {String s});
 
   /// Check that a class can be referenced from the doc comment of an old-style
   /// function type alias.
+  ///
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_fromOldStyleTypedef() async {
     var library = await bootPackageWithLibrary('''
 class C {}

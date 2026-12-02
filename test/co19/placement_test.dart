@@ -394,6 +394,9 @@ typedef _IntAlias = int; /** Line 2 */
   }
 
   /// Check that doc comments can be recognized before an old-fashioned typedef.
+  ///
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_beforeTypedef5() async {
     var library = await bootPackageWithLibrary('''
 /// Line 1
@@ -406,6 +409,9 @@ typedef void Foo(); /// Line 2
 
   /// Check that block-based doc comments can be recognized before an
   /// old-fashioned typedef.
+  ///
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_beforeTypedef6() async {
     var library = await bootPackageWithLibrary('''
 /** Line 1

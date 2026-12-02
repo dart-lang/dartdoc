@@ -450,8 +450,8 @@ typedef F</** Line 1 */ T,
   /// old-style function type alias are not associated with the typedef or with
   /// its type parameters.
   ///
-  /// This is a test for the old function-type syntax, which requires
-  /// `// @dart=3.15`.
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_insideOldStyleTypedefTypeParameterList() async {
     var library = await bootLibrary('''
 // @dart=3.15
@@ -469,8 +469,8 @@ typedef void G</// Line 1
   /// an old-style function type alias are not associated with the typedef or
   /// with its type parameters.
   ///
-  /// This is a test for the old function-type syntax, which requires
-  /// `// @dart=3.15`.
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_blockInsideOldStyleTypedefTypeParameterList() async {
     var library = await bootLibrary('''
 // @dart=3.15
