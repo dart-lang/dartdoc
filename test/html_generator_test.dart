@@ -217,6 +217,249 @@ Future<int> fetchCount() async => 0;
       expect(firstBodyChild.text, contains('colorTheme'));
       expect(firstBodyChild.text, contains('dark-theme'));
     });
+
+    test('redirect stubs use rel-canonical-prefix and unescaped relative hrefs',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+      const prefix = 'https://example.com/docs';
+      var optionRoot = DartdocOptionRoot.fromOptionGenerators(
+          'dartdoc',
+          [
+            createDartdocOptions,
+            createGeneratorOptions,
+          ],
+          packageMetaProvider);
+      optionRoot.parseArguments(['--rel-canonical-prefix', prefix]);
+
+      var defaultContext =
+          DartdocGeneratorOptionContext.fromDefaultContextLocation(
+              optionRoot, resourceProvider);
+      var options = DartdocGeneratorBackendOptions.fromContext(defaultContext);
+      var outputPath = projectRoot.getFolder('doc').path;
+      var writer = DartdocFileWriter(outputPath, resourceProvider);
+      var canonicalGenerator = Generator(
+          HtmlGeneratorBackend(options, templates, writer, resourceProvider));
+
+      getConvertedFile('$projectPath/dartdoc_options.yaml')
+          .writeAsStringSync('''
+dartdoc:
+  categories:
+    cat1:
+      markdown: one.md
+      displayName: One
+''');
+      getConvertedFile('$projectPath/one.md').writeAsStringSync('# One');
+      getConvertedFile('$projectPath/lib/a.dart').writeAsStringSync('''
+/// {@category cat1}
+library a;
+
+class A {}
+''');
+      var packageGraph =
+          await utils.bootBasicPackage(projectPath, packageMetaProvider);
+      await canonicalGenerator.generate(packageGraph);
+
+      var libraryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'a', 'a-library.html'))
+          .readAsStringSync();
+      expect(libraryRedirect,
+          contains('<link rel="canonical" href="$prefix/a/" />'));
+      expect(libraryRedirect,
+          contains('<meta http-equiv="refresh" content="0; url=../a/" />'));
+      expect(libraryRedirect, contains('<a href="../a/">New URL</a>'));
+      expect(libraryRedirect, isNot(contains('&#47;')));
+
+      var categoryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'topics', 'One-topic.html'))
+          .readAsStringSync();
+      expect(
+          categoryRedirect,
+          contains(
+              '<link rel="canonical" href="$prefix/topics/cat1-topic.html" />'));
+      expect(
+          categoryRedirect,
+          contains(
+              '<meta http-equiv="refresh" content="0; url=../topics/cat1-topic.html" />'));
+      expect(categoryRedirect,
+          contains('<a href="../topics/cat1-topic.html">New URL</a>'));
+      expect(categoryRedirect, isNot(contains('&#47;')));
+    });
+
+    test('redirect stubs emit unescaped relative canonicals without prefix',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+      getConvertedFile('$projectPath/dartdoc_options.yaml')
+          .writeAsStringSync('''
+dartdoc:
+  categories:
+    cat1:
+      markdown: one.md
+      displayName: One
+''');
+      getConvertedFile('$projectPath/one.md').writeAsStringSync('# One');
+      getConvertedFile('$projectPath/lib/a.dart').writeAsStringSync('''
+/// {@category cat1}
+library a;
+
+class A {}
+''');
+      var packageGraph =
+          await utils.bootBasicPackage(projectPath, packageMetaProvider);
+      await generator.generate(packageGraph);
+
+      var outputPath = projectRoot.getFolder('doc').path;
+      var libraryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'a', 'a-library.html'))
+          .readAsStringSync();
+      expect(
+          libraryRedirect, contains('<link rel="canonical" href="../a/" />'));
+      expect(libraryRedirect, isNot(contains('&#47;')));
+
+      var categoryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'topics', 'One-topic.html'))
+          .readAsStringSync();
+      expect(
+          categoryRedirect,
+          contains(
+              '<link rel="canonical" href="../topics/cat1-topic.html" />'));
+      expect(categoryRedirect, isNot(contains('&#47;')));
+    });
+
+    test(
+        'redirect stubs escape HTML attribute delimiters with '
+        'rel-canonical-prefix',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+      const prefix = 'https://example.com/docs';
+      const categoryKey = 'x"><img src=x onerror=alert(1)>&foo';
+      const escapedCategoryKey =
+          'x&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&amp;foo';
+      var optionRoot = DartdocOptionRoot.fromOptionGenerators(
+          'dartdoc',
+          [
+            createDartdocOptions,
+            createGeneratorOptions,
+          ],
+          packageMetaProvider);
+      optionRoot.parseArguments(['--rel-canonical-prefix', prefix]);
+
+      var defaultContext =
+          DartdocGeneratorOptionContext.fromDefaultContextLocation(
+              optionRoot, resourceProvider);
+      var options = DartdocGeneratorBackendOptions.fromContext(defaultContext);
+      var outputPath = projectRoot.getFolder('doc').path;
+      var writer = DartdocFileWriter(outputPath, resourceProvider);
+      var canonicalGenerator = Generator(
+          HtmlGeneratorBackend(options, templates, writer, resourceProvider));
+
+      getConvertedFile('$projectPath/dartdoc_options.yaml')
+          .writeAsStringSync('''
+dartdoc:
+  categories:
+    '$categoryKey':
+      markdown: one.md
+      displayName: One
+''');
+      getConvertedFile('$projectPath/one.md').writeAsStringSync('# One');
+      getConvertedFile('$projectPath/lib/a&reg;.dart').writeAsStringSync('''
+/// {@category $categoryKey}
+class A {}
+''');
+      var packageGraph =
+          await utils.bootBasicPackage(projectPath, packageMetaProvider);
+      await canonicalGenerator.generate(packageGraph);
+
+      var libraryRedirect = resourceProvider
+          .getFile(
+              pathContext.join(outputPath, 'a&reg;', 'a&reg;-library.html'))
+          .readAsStringSync();
+      expect(libraryRedirect,
+          contains('<link rel="canonical" href="$prefix/a&amp;reg;/" />'));
+      expect(
+          libraryRedirect,
+          contains(
+              '<meta http-equiv="refresh" content="0; url=../a&amp;reg;/" />'));
+      expect(libraryRedirect, contains('<a href="../a&amp;reg;/">New URL</a>'));
+      expect(libraryRedirect, isNot(contains('a&reg;')));
+      expect(libraryRedirect, isNot(contains('&#47;')));
+
+      var categoryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'topics', 'One-topic.html'))
+          .readAsStringSync();
+      expect(
+          categoryRedirect,
+          contains(
+              '<link rel="canonical" href="$prefix/topics/$escapedCategoryKey-topic.html" />'));
+      expect(
+          categoryRedirect,
+          contains(
+              '<meta http-equiv="refresh" content="0; url=../topics/$escapedCategoryKey-topic.html" />'));
+      expect(
+          categoryRedirect,
+          contains(
+              '<a href="../topics/$escapedCategoryKey-topic.html">New URL</a>'));
+      expect(categoryRedirect, isNot(contains('<img')));
+      expect(categoryRedirect, isNot(contains('&#47;')));
+    });
+
+    test(
+        'redirect stubs escape HTML attribute delimiters without '
+        'rel-canonical-prefix',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+      const categoryKey = 'x"><img src=x onerror=alert(1)>&foo';
+      const escapedCategoryKey =
+          'x&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&amp;foo';
+      getConvertedFile('$projectPath/dartdoc_options.yaml')
+          .writeAsStringSync('''
+dartdoc:
+  categories:
+    '$categoryKey':
+      markdown: one.md
+      displayName: One
+''');
+      getConvertedFile('$projectPath/one.md').writeAsStringSync('# One');
+      getConvertedFile('$projectPath/lib/a&reg;.dart').writeAsStringSync('''
+/// {@category $categoryKey}
+class A {}
+''');
+      var packageGraph =
+          await utils.bootBasicPackage(projectPath, packageMetaProvider);
+      await generator.generate(packageGraph);
+
+      var outputPath = projectRoot.getFolder('doc').path;
+      var libraryRedirect = resourceProvider
+          .getFile(
+              pathContext.join(outputPath, 'a&reg;', 'a&reg;-library.html'))
+          .readAsStringSync();
+      expect(libraryRedirect,
+          contains('<link rel="canonical" href="../a&amp;reg;/" />'));
+      expect(
+          libraryRedirect,
+          contains(
+              '<meta http-equiv="refresh" content="0; url=../a&amp;reg;/" />'));
+      expect(libraryRedirect, contains('<a href="../a&amp;reg;/">New URL</a>'));
+      expect(libraryRedirect, isNot(contains('a&reg;')));
+      expect(libraryRedirect, isNot(contains('&#47;')));
+
+      var categoryRedirect = resourceProvider
+          .getFile(pathContext.join(outputPath, 'topics', 'One-topic.html'))
+          .readAsStringSync();
+      expect(
+          categoryRedirect,
+          contains(
+              '<link rel="canonical" href="../topics/$escapedCategoryKey-topic.html" />'));
+      expect(
+          categoryRedirect,
+          contains(
+              '<meta http-equiv="refresh" content="0; url=../topics/$escapedCategoryKey-topic.html" />'));
+      expect(
+          categoryRedirect,
+          contains(
+              '<a href="../topics/$escapedCategoryKey-topic.html">New URL</a>'));
+      expect(categoryRedirect, isNot(contains('<img')));
+      expect(categoryRedirect, isNot(contains('&#47;')));
+    });
   });
 }
 
