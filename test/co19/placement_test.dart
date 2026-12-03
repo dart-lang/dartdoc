@@ -394,18 +394,24 @@ typedef _IntAlias = int; /** Line 2 */
   }
 
   /// Check that doc comments can be recognized before an old-fashioned typedef.
+  ///
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_beforeTypedef5() async {
     var library = await bootPackageWithLibrary('''
 /// Line 1
 typedef void Foo(); /// Line 2
 /// Line 3
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('Foo');
     expect(td.documentation, 'Line 1');
   }
 
   /// Check that block-based doc comments can be recognized before an
   /// old-fashioned typedef.
+  ///
+  /// Old-style typedefs become an error in Dart 4.0
+  /// (dart-lang/language#2901), so this test pins a 3.x language version.
   void test_beforeTypedef6() async {
     var library = await bootPackageWithLibrary('''
 /** Line 1
@@ -413,7 +419,7 @@ typedef void Foo(); /// Line 2
 typedef void Foo(); /** Line 2 */
 /** Line 3
  */
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('Foo');
     expect(td.documentation, 'Line 1');
   }
@@ -425,7 +431,7 @@ typedef void Foo(); /** Line 2 */
 /// Line 1
 typedef void _Foo(); /// Line 2
 /// Line 3
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('_Foo');
     expect(td.documentation, 'Line 1');
   }
@@ -439,7 +445,7 @@ typedef void _Foo(); /// Line 2
 typedef void _Foo(); /** Line 2 */
 /** Line 3
  */
-''');
+''', libraryPreamble: '// @dart=3.15');
     var td = library.typedefs.named('_Foo');
     expect(td.documentation, 'Line 1');
   }
