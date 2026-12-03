@@ -1,4 +1,8 @@
 ## 9.1.0-wip
+* Display a deprecation warning banner on member pages of `@Deprecated`
+  libraries, mark deprecated libraries and members in page `<title>` and
+  `<meta name="description">` metadata, and demote deprecated elements and
+  libraries in search index rankings.
 * Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Library and category redirect stubs now honor `--rel-canonical-prefix` and
   leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
