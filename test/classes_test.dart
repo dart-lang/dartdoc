@@ -229,5 +229,37 @@ abstract class E<K, V> = C<K, V> with _D<K, V>;
     expect(indexAssign.canonicalModelElement!.enclosingElement!.name, 'E');
   }
 
+  void test_staticMethod_doesNotOverrideSuperclassStaticMethod() async {
+    var library = await bootPackageWithLibrary('''
+class A {
+  /// Docs for A.m.
+  static void m() {}
+}
+class B extends A {
+  static void m() {}
+}
+''');
+
+    var m = library.classes.named('B').staticMethods.named('m');
+    expect(m.overriddenElement, isNull);
+    expect(m.isOverride, isFalse);
+    expect(m.documentationFrom, [m]);
+  }
+
+  void test_instanceMethod_doesNotOverrideSuperclassStaticMethod() async {
+    var library = await bootPackageWithLibrary('''
+class A {
+  static void m() {}
+}
+class B extends A {
+  void m() {}
+}
+''');
+
+    var m = library.classes.named('B').instanceMethods.named('m');
+    expect(m.overriddenElement, isNull);
+    expect(m.isOverride, isFalse);
+  }
+
   // TODO(srawlins): Test everything else about classes.
 }
