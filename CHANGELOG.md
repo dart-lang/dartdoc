@@ -41,6 +41,10 @@
 * Add the `unscoped-doc-reference` warning, off by default, for comment references that dartdoc resolves but the analyzer does not.
 * Add the `doc-reference-target-differs` warning, off by default, for comment references that dartdoc and the analyzer resolve to different elements.
 * Show where inherited documentation comes from: an element that displays the documentation of a member it overrides now has a "Documentation inherited from" note linking to that member.
+* Static methods no longer count as overrides: a static method with the same
+  name as a superclass method (such as `List.castFrom`) is not labeled as an
+  override and does not take its documentation, and neither does an instance
+  method with the same name as a superclass static method.
 
 ## 9.0.11
 * Resolve prefixes through `PrefixElement.scopeLibraries`. This fixes a crash on comment references through a prefixed `@docImport`, such as `[widgets]` or `[widgets.Widget]`.
