@@ -261,5 +261,24 @@ class B extends A {
     expect(m.isOverride, isFalse);
   }
 
+  void test_instanceMethod_skipsSuperclassStaticMethod() async {
+    var library = await bootPackageWithLibrary('''
+class A {
+  void m() {}
+}
+class B {
+  static void m() {}
+}
+class C extends B implements A {
+  @override
+  void m() {}
+}
+''');
+
+    var m = library.classes.named('C').instanceMethods.named('m');
+    expect(m.overriddenElement!.enclosingElement.name, 'A');
+    expect(m.isOverride, isTrue);
+  }
+
   // TODO(srawlins): Test everything else about classes.
 }
