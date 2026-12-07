@@ -10,8 +10,19 @@ import '../dartdoc_test_base.dart';
 import '../src/test_descriptor_utils.dart' as d;
 import '../src/utils.dart';
 
-abstract class TemplateTestBase extends DartdocTestBase {
-  String get packageName;
+class TemplateTestBase extends DartdocTestBase {
+  final String _packageName;
+
+  TemplateTestBase({
+    String packageName = '',
+    super.libraryName,
+    super.sdkConstraint,
+    super.pubDependencyPaths,
+    super.experiments,
+    super.skipUnreachableSdkLibraries,
+  }) : _packageName = packageName;
+
+  String get packageName => _packageName;
 
   /// Creates a package on disk with the given singular library [content], and
   /// generates the docs.
