@@ -58,41 +58,39 @@ void main() {
       return list;
     }
 
-    List<Map<String, Object?>> searchIndex() => toJson([
-          {'qualifiedName': 'foo', 'kind': Kind.library.index},
-          {'qualifiedName': 'foo.Foo', 'kind': Kind.class_.index},
-          {'qualifiedName': 'foo.Bar', 'kind': Kind.class_.index},
-          {'qualifiedName': 'foo.Bart', 'kind': Kind.class_.index},
-          {'qualifiedName': 'foo.HelloFoo', 'kind': Kind.class_.index},
-          {'qualifiedName': 'bar.Bar.foo', 'kind': Kind.method.index},
-          {'qualifiedName': 'foo.Foo.method', 'kind': Kind.method.index},
-          {
-            'qualifiedName': 'foo.Bar.method',
-            'kind': Kind.method.index,
-            'overriddenDepth': 1,
-          },
-          {
-            'qualifiedName': 'foo.Baz.method',
-            'kind': Kind.method.index,
-            'overriddenDepth': 2,
-          },
-          {
-            'qualifiedName': 'FOO',
-            'kind': Kind.library.index,
-            'packageRank': 0,
-          },
-          {
-            'qualifiedName': 'foo.FOO',
-            'kind': Kind.class_.index,
-            'packageRank': 0,
-          },
-        ]);
+    final searchIndex = toJson([
+      {'qualifiedName': 'foo', 'kind': Kind.library.index},
+      {'qualifiedName': 'foo.Foo', 'kind': Kind.class_.index},
+      {'qualifiedName': 'foo.Bar', 'kind': Kind.class_.index},
+      {'qualifiedName': 'foo.Bart', 'kind': Kind.class_.index},
+      {'qualifiedName': 'foo.HelloFoo', 'kind': Kind.class_.index},
+      {'qualifiedName': 'bar.Bar.foo', 'kind': Kind.method.index},
+      {'qualifiedName': 'foo.Foo.method', 'kind': Kind.method.index},
+      {
+        'qualifiedName': 'foo.Bar.method',
+        'kind': Kind.method.index,
+        'overriddenDepth': 1,
+      },
+      {
+        'qualifiedName': 'foo.Baz.method',
+        'kind': Kind.method.index,
+        'overriddenDepth': 2,
+      },
+      {
+        'qualifiedName': 'FOO',
+        'kind': Kind.library.index,
+        'packageRank': 0,
+      },
+      {
+        'qualifiedName': 'foo.FOO',
+        'kind': Kind.class_.index,
+        'packageRank': 0,
+      },
+    ]);
+    final index = Index(searchIndex.map(IndexItem.fromMap).toList());
 
-    List<String> matchNames(String query) {
-      final indexList = searchIndex().map(IndexItem.fromMap).toList();
-      final index = Index(indexList);
-      return index.find(query).map((e) => e.qualifiedName).toList();
-    }
+    List<String> matchNames(String query) =>
+        index.find(query).map((e) => e.qualifiedName).toList();
 
     test('test_doesNotMatchOnlyOneCharacter', () {
       expect(
