@@ -220,8 +220,7 @@ int x = 0;
 }
 
 class _DocReferenceTargetDiffersTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'target';
+  _DocReferenceTargetDiffersTest() : super(libraryName: 'target');
 
   bool _hasDiffersWarning(Warnable warnable, String reference) =>
       warnable.packageGraph.packageWarningCounter.hasWarning(

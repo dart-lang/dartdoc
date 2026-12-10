@@ -304,8 +304,7 @@ var f() {}
 }
 
 class _ExtensionMethodsExportTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'extension_methods';
+  _ExtensionMethodsExportTest() : super(libraryName: 'extension_methods');
 
   late Package package;
 

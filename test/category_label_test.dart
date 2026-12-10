@@ -48,8 +48,7 @@ void main() {
 }
 
 class _CategoryLabelTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'categories';
+  _CategoryLabelTest() : super(libraryName: 'categories');
 
   /// A display name which contains every character with a meaning in HTML
   /// text or in a double-quoted attribute.

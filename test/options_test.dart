@@ -604,8 +604,7 @@ class Foo {
 }
 
 class _OptionsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'options';
+  _OptionsTest() : super(libraryName: 'options');
 
   static const packageName = 'test_package';
 

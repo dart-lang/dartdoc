@@ -126,8 +126,7 @@ int x = 0;
 }
 
 class _UnscopedDocReferenceTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'unscoped';
+  _UnscopedDocReferenceTest() : super(libraryName: 'unscoped');
 
   bool _hasUnscopedWarning(Warnable warnable, String reference) =>
       warnable.packageGraph.packageWarningCounter

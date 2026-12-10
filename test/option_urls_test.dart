@@ -294,15 +294,14 @@ class C {}
 }
 
 class _OptionUrlsTest extends DartdocTestBase {
+  _OptionUrlsTest()
+      : super(
+          libraryName: 'victim',
+          pubDependencyPaths: const {'other_dep': './vendor/other_dep'},
+        );
+
   /// Breaks out of an `href="..."` attribute if written into HTML unescaped.
   static const attributeBreakingUrl = 'x"><img src=x onerror=alert(1)><a x="';
-
-  @override
-  String get libraryName => 'victim';
-
-  @override
-  Map<String, String> get pubDependencyPaths =>
-      const {'other_dep': './vendor/other_dep'};
 
   /// Boots the package being documented with a dependency `other_dep` whose
   /// `dartdoc_options.yaml` is [depDartdocOptions].

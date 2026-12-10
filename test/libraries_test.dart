@@ -355,11 +355,11 @@ A doc comment.
 }
 
 class _LibrariesInAdditionalPackageTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'libraries';
-
-  @override
-  Map<String, String> get pubDependencyPaths => const {'two': './vendor/two'};
+  _LibrariesInAdditionalPackageTest()
+      : super(
+          libraryName: 'libraries',
+          pubDependencyPaths: const {'two': './vendor/two'},
+        );
 
   /// Boots up a package with an additional dependency package inside.
   ///

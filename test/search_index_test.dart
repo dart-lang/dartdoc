@@ -136,13 +136,13 @@ library;
 }
 
 class _SearchIndexTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'index_json';
-
-  /// We need the "unreachable" SDK libraries in order to include the non-"core"
-  /// ones like 'dart:io'.
-  @override
-  bool get skipUnreachableSdkLibraries => false;
+  _SearchIndexTest()
+      : super(
+          libraryName: 'index_json',
+          // We need the "unreachable" SDK libraries in order to include the
+          // non-"core" ones like 'dart:io'.
+          skipUnreachableSdkLibraries: false,
+        );
 
   /// Returns the JSON-decoded text of the search index which is generated with
   /// the elements from [libraryContent].
