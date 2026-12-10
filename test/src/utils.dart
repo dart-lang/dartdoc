@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:analyzer/file_system/file_system.dart';
@@ -21,6 +22,7 @@ import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/model_utils.dart';
 import 'package:dartdoc/src/package_meta.dart';
 import 'package:dartdoc/src/warnings.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
@@ -399,6 +401,35 @@ extension PackageExtension on Package {
   /// Gathers all functions found across a package.
   Iterable<ModelFunction> get functions => libraries.wherePublic
       .expand((library) => library.functions.whereDocumented);
+}
+
+/// Runs a test that is expected to fail and fails if it unexpectedly passes.
+///
+/// Mirrors `test_reflective_loader`'s `@FailingTest` behavior.
+@isTest
+void failingTest(
+  String description,
+  FutureOr<void> Function() body, {
+  required String reason,
+}) {
+  test(description, () async {
+    var failed = false;
+    await runZonedGuarded(
+      () async {
+        try {
+          await body();
+        } catch (_) {
+          failed = true;
+        }
+      },
+      (error, stackTrace) {
+        failed = true;
+      },
+    );
+    if (!failed) {
+      fail('Test passed - expected to fail ($reason).');
+    }
+  });
 }
 
 /// Extension methods just for tests.

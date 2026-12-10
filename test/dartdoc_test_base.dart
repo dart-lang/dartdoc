@@ -23,12 +23,35 @@ class DartdocTestBaseFailure implements Exception {
   String toString() => message;
 }
 
-abstract class DartdocTestBase {
+class DartdocTestBase {
+  final String _libraryName;
+  final String _sdkConstraint;
+  final Map<String, String> _pubDependencyPaths;
+  final List<String> _experiments;
+  final bool _skipUnreachableSdkLibraries;
+
+  DartdocTestBase({
+    // TODO(goderbauer): Make `libraryName` required once the
+    // test_reflective_loader migration is complete.
+    String libraryName = '',
+    String sdkConstraint = '>=3.13.0 <4.0.0',
+    Map<String, String> pubDependencyPaths = const {},
+    List<String> experiments = const [
+      'enhanced-parts',
+      'primary-constructors',
+    ],
+    bool skipUnreachableSdkLibraries = true,
+  })  : _libraryName = libraryName,
+        _sdkConstraint = sdkConstraint,
+        _pubDependencyPaths = pubDependencyPaths,
+        _experiments = experiments,
+        _skipUnreachableSdkLibraries = skipUnreachableSdkLibraries;
+
   late final PackageMetaProvider packageMetaProvider;
   late final MemoryResourceProvider resourceProvider;
   late String packagePath;
 
-  String get libraryName;
+  String get libraryName => _libraryName;
 
   String get placeholder => '%%__HTMLBASE_dartdoc_internal__%%';
 
@@ -42,19 +65,16 @@ abstract class DartdocTestBase {
 
   /// The lower bound sets the default language version of the test libraries.
   /// Primary constructors need 3.13.
-  String get sdkConstraint => '>=3.13.0 <4.0.0';
+  String get sdkConstraint => _sdkConstraint;
 
   /// A mapping of pub dependency names to the paths.
   ///
   /// These are written out to a pubspec file using `path` keys.
-  Map<String, String> get pubDependencyPaths => const {};
+  Map<String, String> get pubDependencyPaths => _pubDependencyPaths;
 
-  List<String> get experiments => [
-        'enhanced-parts',
-        'primary-constructors',
-      ];
+  List<String> get experiments => _experiments;
 
-  bool get skipUnreachableSdkLibraries => true;
+  bool get skipUnreachableSdkLibraries => _skipUnreachableSdkLibraries;
 
   late StringBuffer outBuffer;
   late StringBuffer errBuffer;
