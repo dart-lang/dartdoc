@@ -474,12 +474,13 @@ class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
     final referenceLabelData =
         _parseFullReferenceLabel(parser.source, parser.pos);
 
+    List<md.Node>? parsedText;
     final nodes = super.close(
       parser,
       opener,
       closer,
       tag: tag,
-      getChildren: getChildren,
+      getChildren: () => parsedText = getChildren(),
     );
 
     if (nodes == null || referenceLabelData == null) {
@@ -513,11 +514,19 @@ class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
     }
 
     final escapedReferenceLabel = _htmlEscape.convert(referenceLabel);
-    if (child.text != escapedReferenceLabel) {
+    final textNodes = parsedText;
+    if (child.text != escapedReferenceLabel ||
+        textNodes == null ||
+        identical(children, textNodes)) {
       return rewrittenNodes;
     }
 
-    children[0] = md.Text(_htmlEscape.convert(referenceText));
+    // Reuse the parsed link text to preserve inline Markdown such as code spans.
+    if ((rewrittenNode.tag, textNodes)
+        case ('code', [md.Element(tag: 'code')])) {
+      return textNodes;
+    }
+    children.replaceRange(0, 1, textNodes);
     return rewrittenNodes;
   }
 

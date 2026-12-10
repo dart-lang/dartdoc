@@ -3,24 +3,22 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ReferenceStyleLinksTest);
-  });
-}
+  group('ReferenceStyleLinksTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class ReferenceStyleLinksTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'reference_style_links';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'reference_style_links');
+      await testBase.setUp();
+    });
 
-  void test_referenceStyleLink_withDefinedReference_usesMarkdownLink() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceStyleLink_withDefinedReference_usesMarkdownLink',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// The [banana][Bananas] is fine.
   ///
@@ -29,17 +27,18 @@ class C {
 }
 ''');
 
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(
-      m.documentationAsHtml,
-      '<p>The <a href="http://example.com/bananas" '
-      'title="example of bananas">banana</a> is fine.</p>',
-    );
-  }
+      expect(
+        m.documentationAsHtml,
+        '<p>The <a href="http://example.com/bananas" '
+        'title="example of bananas">banana</a> is fine.</p>',
+      );
+    });
 
-  void test_referenceStyleLink_withoutDefinition_fallsBackToDocLink() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceStyleLink_withoutDefinition_fallsBackToDocLink',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Foo {
   static int get bar => 0;
 }
@@ -50,17 +49,18 @@ class C {
 }
 ''');
 
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(
-      m.documentationAsHtml,
-      contains(RegExp('<a href="[^"]+">Foo\\.current\\.bar</a>')),
-    );
-    expect(m.documentationAsHtml, isNot(contains('>Foo.bar</a>')));
-  }
+      expect(
+        m.documentationAsHtml,
+        '<p>Link <a href="${testBase.linkPrefix}/Foo/bar.html">'
+        'Foo.current.bar</a>.</p>',
+      );
+    });
 
-  void test_referenceStyleLink_withoutDefinition_preservesFirstLabel() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceStyleLink_withoutDefinition_preservesFirstLabel',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Platform {
   static Platform get current => Platform();
   String get nativePlatform => 'linux';
@@ -72,13 +72,45 @@ class C {
 }
 ''');
 
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(
-      m.documentationAsHtml,
-      contains(RegExp('<a href="[^"]+">Platform\\.current</a>')),
-    );
-    expect(
-        m.documentationAsHtml, isNot(contains('>Platform.nativePlatform</a>')));
-  }
+      expect(
+        m.documentationAsHtml,
+        '<p><a href="${testBase.linkPrefix}/Platform/nativePlatform.html">'
+        'Platform.current</a></p>',
+      );
+    });
+
+    test('test_referenceStyleLink_withoutDefinition_preservesInlineCode',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
+class Platform {
+  static Platform get current => Platform();
+  String get nativePlatform => 'linux';
+}
+
+class C {
+  /// [`Platform.current.nativePlatform`][Platform.nativePlatform]
+  void m() {}
+}
+''');
+
+      var m = library.classes.named('C').instanceMethods.named('m');
+
+      expect(
+        m.documentationAsHtml,
+        '<p><a href="${testBase.linkPrefix}/Platform/nativePlatform.html">'
+        '<code>Platform.current.nativePlatform</code></a></p>',
+      );
+    });
+
+    test('unresolved reference with an inline-code label', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// [`shown`][Missing]
+class C {}
+''');
+      expect(library.classes.named('C').documentationAsHtml,
+          '<p><code>shown</code></p>');
+    });
+  });
 }
