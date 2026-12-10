@@ -5,7 +5,6 @@
 import 'package:args/args.dart';
 import 'package:dartdoc/src/dartdoc_options.dart';
 import 'package:dartdoc/src/failure.dart';
-import 'package:dartdoc/src/logging.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -428,23 +427,13 @@ class C1 {}
   }
 
   void test_helpOption_resultsInPrintedHelp() async {
-    startLogging(
-      isJson: false,
-      isQuiet: false,
-      showProgress: false,
-      outSink: outBuffer,
-      errSink: errBuffer,
-    );
-    parseOptions(packageMetaProvider, ['--help']);
-
     expect(
-      outBuffer.toString().split('\n'),
-      containsAll([
-        'Generate HTML documentation for Dart libraries.',
-        matches('^-h, --help[ ]+Show command help.')
-      ]),
+      () => parseOptions(packageMetaProvider, ['--help']),
+      prints(allOf(
+        contains('Generate HTML documentation for Dart libraries.'),
+        matches(RegExp(r'^-h, --help[ ]+Show command help\.', multiLine: true)),
+      )),
     );
-    expect(errBuffer.toString(), isEmpty);
   }
 
   void test_quietOption_resultsInNoProgressOrOtherLogging() async {
@@ -624,15 +613,9 @@ class Foo {
   }
 
   void test_versionOption_resultsInPrintedVersion() async {
-    startLogging(
-      isJson: false,
-      isQuiet: false,
-      showProgress: false,
-      outSink: outBuffer,
-      errSink: errBuffer,
+    expect(
+      () => parseOptions(packageMetaProvider, ['--version']),
+      prints(matches(r'dartdoc version: \d+.\d+.\d+')),
     );
-    parseOptions(packageMetaProvider, ['--version']);
-
-    expect(outBuffer.toString(), matches(r'dartdoc version: \d+.\d+.\d+'));
   }
 }
