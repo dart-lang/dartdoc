@@ -3,41 +3,37 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    if (recordsAllowed) {
-      defineReflectiveTests(RecordTest);
-    }
-  });
-}
+  if (recordsAllowed) {
+    group('RecordTest', () {
+      late DartdocTestBase testBase;
 
-@reflectiveTest
-class RecordTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'records';
+      setUp(() async {
+        testBase = DartdocTestBase(libraryName: 'records');
+        await testBase.setUp();
+      });
 
-  void test_noFields() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_noFields', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 void f(() r) {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.parameters.first.modelType;
-    expect(recordType.linkedName, equals('()'));
-    expect(recordType.nameWithGenerics, equals('Record'));
-  }
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.parameters.first.modelType;
+        expect(recordType.linkedName, equals('()'));
+        expect(recordType.nameWithGenerics, equals('Record'));
+      });
 
-  void test_nullableReturn() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_nullableReturn', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 (int)? f() {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.returnType;
-    expect(recordType.linkedName, matchesCompressed(r'''
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.returnType;
+        expect(recordType.linkedName, matchesCompressed(r'''
         \(
           <span class="field">
             <span class="type-annotation">
@@ -46,16 +42,16 @@ void f(() r) {}
           </span>
         \)?
       '''));
-    expect(recordType.nameWithGenerics, equals('Record?'));
-  }
+        expect(recordType.nameWithGenerics, equals('Record?'));
+      });
 
-  void test_onePositionalField() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_onePositionalField', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 void f((int) r) {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.parameters.first.modelType;
-    expect(recordType.linkedName, matchesCompressed(r'''
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.parameters.first.modelType;
+        expect(recordType.linkedName, matchesCompressed(r'''
         \(
           <span class="field">
             <span class="type-annotation">
@@ -64,16 +60,16 @@ void f((int) r) {}
           </span>
         \)
       '''));
-    expect(recordType.nameWithGenerics, equals('Record'));
-  }
+        expect(recordType.nameWithGenerics, equals('Record'));
+      });
 
-  void test_positionalFields() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_positionalFields', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 void f((int, String) r) {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.parameters.first.modelType;
-    expect(recordType.linkedName, matchesCompressed(r'''
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.parameters.first.modelType;
+        expect(recordType.linkedName, matchesCompressed(r'''
         \(
           <span class="field">
             <span class="type-annotation">
@@ -87,16 +83,16 @@ void f((int, String) r) {}
           </span>
         \)
       '''));
-    expect(recordType.nameWithGenerics, equals('Record'));
-  }
+        expect(recordType.nameWithGenerics, equals('Record'));
+      });
 
-  void test_namedFields() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_namedFields', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 void f(({int bbb, String aaa}) record) {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.parameters.first.modelType;
-    expect(recordType.linkedName, matchesCompressed(r'''
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.parameters.first.modelType;
+        expect(recordType.linkedName, matchesCompressed(r'''
         \(
           <span class="field">
             \{
@@ -114,16 +110,16 @@ void f(({int bbb, String aaa}) record) {}
           </span>
         \)
       '''));
-    expect(recordType.nameWithGenerics, equals('Record'));
-  }
+        expect(recordType.nameWithGenerics, equals('Record'));
+      });
 
-  void test_positionalAndNamedFields() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_positionalAndNamedFields', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 void f((int one, String two, {int ccc, String aaa, int bbb}) record) {}
 ''');
-    var fFunction = library.functions.named('f');
-    var recordType = fFunction.modelType.parameters.first.modelType;
-    expect(recordType.linkedName, matchesCompressed(r'''
+        var fFunction = library.functions.named('f');
+        var recordType = fFunction.modelType.parameters.first.modelType;
+        expect(recordType.linkedName, matchesCompressed(r'''
         \(
           <span class="field">
             <span class="type-annotation">
@@ -157,6 +153,8 @@ void f((int one, String two, {int ccc, String aaa, int bbb}) record) {}
           </span>
         \)
       '''));
-    expect(recordType.nameWithGenerics, equals('Record'));
+        expect(recordType.nameWithGenerics, equals('Record'));
+      });
+    });
   }
 }

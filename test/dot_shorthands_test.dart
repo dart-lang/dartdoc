@@ -2,24 +2,21 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(DotShorthandsTest);
-  });
-}
+  group('DotShorthandsTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class DotShorthandsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'dot_shorthands';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'dot_shorthands');
+      await testBase.setUp();
+    });
 
-  void test_doc_dot_shorthand_property_access_success() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_property_access_success', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum Color {
   red, green
 }
@@ -30,18 +27,18 @@ class C {
 
 }
 ''');
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(m.hasDocumentationComment, true);
-    expect(
-      m.documentationAsHtml,
-      '<p><a href="$linkPrefix/Color.html">Color</a> can be referenced but '
-      '<code>.red</code> cannot.</p>',
-    );
-  }
+      expect(m.hasDocumentationComment, true);
+      expect(
+        m.documentationAsHtml,
+        '<p><a href="${testBase.linkPrefix}/Color.html">Color</a> can be referenced but '
+        '<code>.red</code> cannot.</p>',
+      );
+    });
 
-  void test_doc_dot_shorthand_constructor_invocation_success() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_constructor_invocation_success', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Cannot link [.c()]
   void m(String p) {}
@@ -49,17 +46,17 @@ class C {
   C.c();
 }
 ''');
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(m.hasDocumentationComment, true);
-    expect(
-      m.documentationAsHtml,
-      '<p>Cannot link <code>.c()</code></p>',
-    );
-  }
+      expect(m.hasDocumentationComment, true);
+      expect(
+        m.documentationAsHtml,
+        '<p>Cannot link <code>.c()</code></p>',
+      );
+    });
 
-  void test_doc_dot_shorthand_method_invocation_success() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_method_invocation_success', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Cannot link [.f()]
   void m(String p) {}
@@ -68,19 +65,19 @@ class C {
   static C f() => C();
 }
 ''');
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(m.hasDocumentationComment, true);
-    expect(
-      m.documentationAsHtml,
-      '<p>Cannot link <code>.f()</code></p>',
-    );
-  }
+      expect(m.hasDocumentationComment, true);
+      expect(
+        m.documentationAsHtml,
+        '<p>Cannot link <code>.f()</code></p>',
+      );
+    });
 
-  void test_doc_dot_shorthand_default_values_success() async {
-    // For now parameter default values are not linked so this test is just to
-    // make sure we don't crash.
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_default_values_success', () async {
+      // For now parameter default values are not linked so this test is just to
+      // make sure we don't crash.
+      var library = await testBase.bootPackageWithLibrary('''
 enum Color {
   red, green
 }
@@ -89,15 +86,15 @@ class C {
   void m({Color c = .red}) {}
 }
 ''');
-    var m = library.classes.named('C').instanceMethods.named('m');
+      var m = library.classes.named('C').instanceMethods.named('m');
 
-    expect(m.hasDocumentationComment, false);
-  }
+      expect(m.hasDocumentationComment, false);
+    });
 
-  void test_doc_dot_shorthand_annotation_success() async {
-    // For now parameters in annotations are not linked so this test is just to
-    // make sure we don't crash.
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_annotation_success', () async {
+      // For now parameters in annotations are not linked so this test is just to
+      // make sure we don't crash.
+      var library = await testBase.bootPackageWithLibrary('''
 enum Color {
   red, green
 }
@@ -110,22 +107,23 @@ class C {
 @C(.red)
 void m(){}
 ''');
-    var m = library.functions.named('m');
+      var m = library.functions.named('m');
 
-    expect(m.hasAnnotations, true);
-  }
+      expect(m.hasAnnotations, true);
+    });
 
-  void test_doc_dot_shorthand_const_init_success() async {
-    // Constant initializers are not linked so this test is just to make sure we
-    // don't crash.
-    var library = await bootPackageWithLibrary('''
+    test('test_doc_dot_shorthand_const_init_success', () async {
+      // Constant initializers are not linked so this test is just to make sure we
+      // don't crash.
+      var library = await testBase.bootPackageWithLibrary('''
 enum Color {
   red, green
 }
 const Color favColor = .green;
 ''');
-    var m = library.constants.named('favColor');
+      var m = library.constants.named('favColor');
 
-    expect(m.hasDocumentation, false);
-  }
+      expect(m.hasDocumentation, false);
+    });
+  });
 }
