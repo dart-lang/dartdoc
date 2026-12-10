@@ -31,6 +31,8 @@ class DartdocTestBase {
   final bool _skipUnreachableSdkLibraries;
 
   DartdocTestBase({
+    // TODO(goderbauer): Make `libraryName` required once the
+    // test_reflective_loader migration is complete.
     String libraryName = '',
     String sdkConstraint = '>=3.13.0 <4.0.0',
     Map<String, String> pubDependencyPaths = const {},

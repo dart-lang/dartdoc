@@ -14,12 +14,10 @@ class TemplateTestBase extends DartdocTestBase {
   final String _packageName;
 
   TemplateTestBase({
+    // TODO(goderbauer): Make `packageName` and `libraryName` required once the
+    // test_reflective_loader migration is complete.
     String packageName = '',
     super.libraryName,
-    super.sdkConstraint,
-    super.pubDependencyPaths,
-    super.experiments,
-    super.skipUnreachableSdkLibraries,
   }) : _packageName = packageName;
 
   String get packageName => _packageName;
