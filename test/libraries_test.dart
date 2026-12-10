@@ -215,8 +215,6 @@ class C {}
     });
   });
 
-  // TODO(srawlins): Migrate to test_reflective_loader tests.
-
   test('A named library', () async {
     var packageMetaProvider = testPackageMetaProvider;
 

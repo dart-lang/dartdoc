@@ -208,6 +208,3 @@ static const aTopLevelConst = 37;
     });
   });
 }
-
-// TODO(srawlins): Sort members after a code review for the
-// test_reflective_loader migration.
