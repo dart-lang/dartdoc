@@ -153,7 +153,7 @@ enum PackageWarning implements Comparable<PackageWarning> {
 
   ignoredCanonicalFor(
     'ignored-canonical-for',
-    "library says it is {@canonicalFor {0}} but {0} can't be canonical "
+    "library says it is {@canonicalFor {0}} but it can't be canonical "
         'there',
     shortHelp:
         'A @canonicalFor tag refers to a library which this symbol can not be '
@@ -202,6 +202,37 @@ enum PackageWarning implements Comparable<PackageWarning> {
         'class, enclosing library, or at the top level of any documented '
         'library with the package',
     referredFromPrefix: 'in documentation inherited from',
+  ),
+  unscopedDocReference(
+    'unscoped-doc-reference',
+    'doc reference [{0}] is not in scope',
+    shortHelp:
+        'A comment reference was resolved by dartdoc, but is not in scope '
+        'according to the analyzer',
+    longHelp: "The reference is only resolved by dartdoc's own lookup, which "
+        'also searches beyond Dart scope (for example, all documented '
+        'libraries, and the parameters of other members). The analyzer, and '
+        'the comment_references lint, do not resolve it. Make the name '
+        'visible in scope, for example with an import or a `@docImport`, or '
+        'qualify the reference. Parameters are never linked; write them in '
+        'backticks instead.',
+    referredFromPrefix: 'in documentation inherited from',
+    defaultWarningMode: PackageWarningMode.ignore,
+  ),
+  docReferenceTargetDiffers(
+    'doc-reference-target-differs',
+    'doc reference {0}',
+    shortHelp:
+        'A comment reference was resolved by dartdoc to a different element '
+        'than the analyzer resolves it to',
+    longHelp: "Dartdoc's own lookup links the reference to one element, but "
+        'the analyzer resolves the same reference, in the scope where the '
+        'comment is written, to another. This happens for example when '
+        'inherited documentation names a member that the inheriting class '
+        'overrides, or when a name in an enclosing scope shadows the intended '
+        'one. Qualify the reference to name the intended element.',
+    referredFromPrefix: 'in documentation inherited from',
+    defaultWarningMode: PackageWarningMode.ignore,
   ),
   unknownMacro(
     'unknown-macro',
@@ -270,6 +301,13 @@ enum PackageWarning implements Comparable<PackageWarning> {
         'An example file referenced by a dartdoc directive was not found',
   ),
 
+  missingExampleRegion(
+    'missing-example-region',
+    'example region not found: {0}',
+    shortHelp:
+        'An example region referenced by a dartdoc directive was not found',
+  ),
+
   // The message for this warning can contain many punctuation and other
   // symbols, so bracket with a triple quote for defense.
   typeAsHtml(
@@ -294,6 +332,15 @@ enum PackageWarning implements Comparable<PackageWarning> {
     'tool execution failed: {0}',
     shortHelp: 'Unable to execute external tool.',
     defaultWarningMode: PackageWarningMode.error,
+  ),
+  invalidUrl(
+    'invalid-url',
+    'ignoring a URL which is not a plain http(s) URL: {0}',
+    shortHelp: 'A URL from `dartdoc_options.yaml` was not a plain http(s) URL '
+        'and was ignored.',
+    longHelp: 'The URL is written into the generated HTML as the target of a '
+        'link. Only plain http(s) URLs are accepted; anything else is not '
+        'linked to.',
   ),
   deprecated(
     'deprecated',
@@ -381,6 +428,8 @@ enum PackageWarningMode {
 /// check.
 const Set<PackageWarning> skipWarningIfNotDocumentedFor = {
   PackageWarning.unresolvedDocReference,
+  PackageWarning.unscopedDocReference,
+  PackageWarning.docReferenceTargetDiffers,
   PackageWarning.typeAsHtml
 };
 

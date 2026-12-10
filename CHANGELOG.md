@@ -1,3 +1,80 @@
+## 9.1.0-wip
+* Omit `rel="canonical"` on `search.html` and `__404error.html`.
+* Library and category redirect stubs now honor `--rel-canonical-prefix` and
+  leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
+* Render icons as inline SVGs instead of loading the Material Symbols web font
+  from `fonts.googleapis.com`, so icons also work offline. Custom templates
+  that still use `.material-symbols-outlined` must load the font themselves.
+* Fix missing output from the standalone dartdoc executable for `--help` and
+  `--version`.
+* Breaking change: the `markdown` file of a category is now confined to the
+  directory of the `dartdoc_options.yaml` file that defines it: `..` segments
+  and absolute paths cannot leave that directory, and a symbolic link to a file
+  outside of it is an error.
+* dartdoc now refuses to write a file outside of the output directory, which a
+  `{@category}` name containing `..` could previously cause, or through a
+  symbolic link.
+* Category display names are now HTML-escaped in category labels and in search
+  suggestions. When highlighting search matches, the query is now matched as
+  literal text; it was previously interpreted as a regular expression, so that
+  a query such as `(` broke the suggestions.
+* Link Dart SDK API references to unversioned `https://api.dart.dev` URLs by
+  default.
+* Defer page scripts, applying the saved dark theme inline so pages no longer
+  flash the light theme while loading.
+* The URL produced by `linkTo.url` must now be a plain `http(s)` URL, and is
+  HTML-escaped when written into links to a package's elements. An invalid URL
+  is ignored with an `invalid-url` warning, and no links to the package are
+  generated.
+* The URL produced by `linkToSource.uriTemplate` must now be a plain `http(s)`
+  URL, and is HTML-escaped when written into the "view source" link. An invalid
+  URL is ignored with a new `invalid-url` warning.
+* Support standalone AOT compilation (`dart install` / `dart compile exe`) by resolving the Dart SDK via `package:cli_util` and embedding `lib/resources/` in `html_resources.g.dart`.
+* Import `package:analyzer/dart/ast/ast.dart` with explicit `show` names, so
+  that new analyzer AST classes (such as `TopLevelVariable`) do not conflict
+  with dartdoc model classes.
+* Use function type syntax for parameters whose type is a function instead of the older "function-typed parameter" syntax.
+* Breaking change: A doc comment is treated as library documentation only
+  when it is placed before a `library` directive, as required by the Dart
+  documentation comment specification. A doc comment before the first `import`,
+  `export`, or `part` directive of a library without a `library` directive is
+  now ignored. Add a `library` directive to keep such documentation (the
+  `dangling_library_doc_comments` lint reports these cases).
+* Add the `unscoped-doc-reference` warning, off by default, for comment references that dartdoc resolves but the analyzer does not.
+* Add the `doc-reference-target-differs` warning, off by default, for comment references that dartdoc and the analyzer resolve to different elements.
+* Show where inherited documentation comes from: an element that displays the documentation of a member it overrides now has a "Documentation inherited from" note linking to that member.
+
+## 9.0.11
+* Resolve prefixes through `PrefixElement.scopeLibraries`. This fixes a crash on comment references through a prefixed `@docImport`, such as `[widgets]` or `[widgets.Widget]`.
+
+## 9.0.10
+* Widen the `{@example}` code fence to enclose examples which themselves contain a code fence.
+* Warn when the label on an `{@example}` file's `#endregion` names an open region other than the innermost one.
+* Require analyzer 14.5.0.
+
+## 9.0.9
+* Require analyzer 14.1.0 APIs.
+
+## 9.0.8
+* Fix a `RangeError` caused by string offset drift when parsing `@docImport` in files with `\r\n` line endings.
+
+## 9.0.7
+* Add built-in CSS styling for the `<callout-box>` HTML tag.
+* Add a copy button to all fenced code blocks in generated documentation.
+
+## 9.0.6
+* Require analyzer 13.0.2 APIs.
+* Introduce the {@example} directive for embedding external files, with support for extracting specific code blocks via #region tags.
+
+## 9.0.5
+* Cache `ElementType` instantiations in `PackageGraph`, improving overall
+  speed by ~6.2% on large packages.
+* Fix canonicalization for explicit top-level getters and prioritize
+  `{@canonicalFor}` tags over the local public library shortcut.
+* Fix link generation for remote and re-exported symbols
+* Require analyzer 12.0.0 APIs.
+
+
 ## 9.0.4
 * Fix a bug where experiment flags passed via command-line were ignored.
 * Support specifying experimental features in `dartdoc_options.yaml`.

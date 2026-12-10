@@ -3,29 +3,24 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    if (extensionTypesAllowed) {
-      defineReflectiveTests(ExtensionTypesTest);
-    }
-  });
-}
+  if (extensionTypesAllowed) {
+    group('ExtensionTypesTest', () {
+      late DartdocTestBase testBase;
 
-@reflectiveTest
-class ExtensionTypesTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'extension_types';
+      setUp(() async {
+        testBase = DartdocTestBase(libraryName: 'extension_types');
+        await testBase.setUp();
+      });
 
-  // TODO(srawlins): Test superinterfaces, references to members which exist via
-  // `implements`, references to primary constructor.
-
-  void test_extensionTypeHasReference() async {
-    var library = await bootPackageWithLibrary('''
+      // TODO(srawlins): Test superinterfaces, references to members which exist via
+      // `implements`, references to primary constructor.
+      test('test_extensionTypeHasReference', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 /// Doc referring to [C].
 extension type ET<T extends num>(int it) implements num {
   void m() {}
@@ -34,17 +29,17 @@ extension type ET<T extends num>(int it) implements num {
 class C {}
 ''');
 
-    var et = library.extensionTypes.named('ET');
-    expect(et.fullyQualifiedName, 'extension_types.ET');
-    expect(
-      et.documentationAsHtml,
-      '<p>Doc referring to '
-      '<a href="${placeholder}extension_types/C-class.html">C</a>.</p>',
-    );
-  }
+        var et = library.extensionTypes.named('ET');
+        expect(et.fullyQualifiedName, 'extension_types.ET');
+        expect(
+          et.documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/C-class.html">C</a>.</p>',
+        );
+      });
 
-  void test_extensionTypeMemberHasReference() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_extensionTypeMemberHasReference', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
   /// Doc referring to [C].
   void m() {}
@@ -53,17 +48,17 @@ extension type ET(int it) {
 class C {}
 ''');
 
-    var et = library.extensionTypes.named('ET');
-    expect(et.fullyQualifiedName, 'extension_types.ET');
-    expect(
-      et.instanceMethods.named('m').documentationAsHtml,
-      '<p>Doc referring to '
-      '<a href="${placeholder}extension_types/C-class.html">C</a>.</p>',
-    );
-  }
+        var et = library.extensionTypes.named('ET');
+        expect(et.fullyQualifiedName, 'extension_types.ET');
+        expect(
+          et.instanceMethods.named('m').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/C-class.html">C</a>.</p>',
+        );
+      });
 
-  void test_member_isNotOverride() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_member_isNotOverride', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 abstract class MyInterface {
   void m();
   int get sign;
@@ -74,16 +69,16 @@ extension type ET(int it) implements MyInterface {
 }
 ''');
 
-    var et = library.extensionTypes.named('ET');
-    var m = et.instanceMethods.named('m');
-    expect(m.isOverride, isFalse);
+        var et = library.extensionTypes.named('ET');
+        var m = et.instanceMethods.named('m');
+        expect(m.isOverride, isFalse);
 
-    var sign = et.instanceFields.named('sign');
-    expect(sign.isOverride, isFalse);
-  }
+        var sign = et.instanceFields.named('sign');
+        expect(sign.isOverride, isFalse);
+      });
 
-  void test_referenceToExtensionType() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_referenceToExtensionType', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
   void m() {}
 }
@@ -92,16 +87,18 @@ extension type ET(int it) {
 class C {}
 ''');
 
-    expect(
-      library.classes.named('C').documentationAsHtml,
-      '<p>Doc referring to '
-      '<a href="${placeholder}extension_types/ET-extension-type.html">ET</a>.</p>',
-    );
-  }
+        expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/ET-extension-type.html">ET</a>.</p>',
+        );
+      });
 
-  @FailingTest(reason: 'Not implemented yet')
-  void test_referenceToExtensionTypeConstructor() async {
-    var library = await bootPackageWithLibrary('''
+      failingTest(
+        'test_referenceToExtensionTypeConstructor',
+        reason: 'Not implemented yet',
+        () async {
+          var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
   ET.named(int it);
 }
@@ -110,15 +107,16 @@ extension type ET(int it) {
 class C {}
 ''');
 
-    expect(
-      library.classes.named('C').documentationAsHtml,
-      '<p>Doc referring to '
-      '<a href="${placeholder}extension_types/ET/named.html">ET.named</a>.</p>',
-    );
-  }
+          expect(
+            library.classes.named('C').documentationAsHtml,
+            '<p>Doc referring to '
+            '<a href="${testBase.placeholder}extension_types/ET/named.html">ET.named</a>.</p>',
+          );
+        },
+      );
 
-  void test_referenceToExtensionTypeMember() async {
-    var library = await bootPackageWithLibrary('''
+      test('test_referenceToExtensionTypeMember', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
   void m() {}
 }
@@ -127,10 +125,12 @@ extension type ET(int it) {
 class C {}
 ''');
 
-    expect(
-      library.classes.named('C').documentationAsHtml,
-      '<p>Doc referring to '
-      '<a href="${placeholder}extension_types/ET/m.html">ET.m</a>.</p>',
-    );
+        expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/ET/m.html">ET.m</a>.</p>',
+        );
+      });
+    });
   }
 }

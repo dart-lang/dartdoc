@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:analyzer/file_system/file_system.dart';
@@ -21,6 +22,7 @@ import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/model_utils.dart';
 import 'package:dartdoc/src/package_meta.dart';
 import 'package:dartdoc/src/warnings.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
@@ -35,6 +37,12 @@ final _pathContext = _resourceProvider.pathContext;
 
 final String platformVersionString = Platform.version.split(' ').first;
 final Version platformVersion = Version.parse(platformVersionString);
+
+/// The URL prefix of the links dartdoc generates into the SDK API docs.
+///
+/// This mirrors the `'Dart'` entry in [createDartdocOptions]'s default `sdks`
+/// map. If that rule changes, this must change with it.
+const String sdkDocsUrlPrefix = 'https://api.dart.dev';
 
 final Folder testPackageToolError = _resourceProvider.getFolder(_pathContext
     .absolute(_pathContext.normalize('testing/test_package_tool_error')));
@@ -146,10 +154,12 @@ PackageMetaProvider get testPackageMetaProvider {
 
 /// Writes additional files for a mock SDK.
 ///
-/// Included is a "version" file and an "api_readme.md" file.
+/// Included is a "version" file and an "api_readme.md" file. The version is
+/// that of the SDK running the tests, because the analyzer rejects
+/// `// @dart=X.Y` overrides newer than the host SDK.
 void writeMockSdkFiles(Folder sdkFolder) {
-  sdkFolder.getChildAssumingFile('version').writeAsStringSync('3.10.6');
-  sdkFolder.getChildAssumingFile('api_readme.md').writeAsStringSync(
+  sdkFolder.getFile('version').writeAsStringSync(platformVersionString);
+  sdkFolder.getFile('api_readme.md').writeAsStringSync(
       'Welcome to the [Dart](https://dart.dev/) API reference documentation');
 
   _writeMockSdkBinFiles(sdkFolder);
@@ -158,10 +168,10 @@ void writeMockSdkFiles(Folder sdkFolder) {
 /// Dartdoc has a few indicator files it uses to verify that a directory
 /// represents a Dart SDK. These include "bin/dart" and "bin/pub".
 void _writeMockSdkBinFiles(Folder root) {
-  var sdkBinFolder = root.getChildAssumingFolder('bin');
-  sdkBinFolder.getChildAssumingFile('dart').writeAsStringSync('');
-  var sdkIncludeFolder = root.getChildAssumingFolder('include');
-  sdkIncludeFolder.getChildAssumingFile('dart_version.h').writeAsStringSync('');
+  var sdkBinFolder = root.getFolder('bin');
+  sdkBinFolder.getFile('dart').writeAsStringSync('');
+  var sdkIncludeFolder = root.getFolder('include');
+  sdkIncludeFolder.getFile('dart_version.h').writeAsStringSync('');
 }
 
 /// Writes a package named [packageName], with [resourceProvider], to the
@@ -183,11 +193,8 @@ homepage: https://github.com/dart-lang
   var pathContext = resourceProvider.pathContext;
   var projectsFolder = resourceProvider.getFolder(pathContext.canonicalize(
       ResourceProviderExtension(resourceProvider).convertPath('/projects')));
-  var projectFolder = projectsFolder.getChildAssumingFolder(packageName)
-    ..create();
-  projectFolder
-      .getChildAssumingFile('pubspec.yaml')
-      .writeAsStringSync(pubspecContent);
+  var projectFolder = projectsFolder.getFolder(packageName)..create();
+  projectFolder.getFile('pubspec.yaml').writeAsStringSync(pubspecContent);
   var buffer = StringBuffer('''
 {
   "configVersion": 2,
@@ -217,10 +224,10 @@ homepage: https://github.com/dart-lang
 }
 ''');
   projectFolder
-      .getChildAssumingFolder('.dart_tool')
-      .getChildAssumingFile('package_config.json')
+      .getFolder('.dart_tool')
+      .getFile('package_config.json')
       .writeAsStringSync(buffer.toString());
-  projectFolder.getChildAssumingFolder('lib').create();
+  projectFolder.getFolder('lib').create();
 
   return projectFolder;
 }
@@ -394,6 +401,35 @@ extension PackageExtension on Package {
   /// Gathers all functions found across a package.
   Iterable<ModelFunction> get functions => libraries.wherePublic
       .expand((library) => library.functions.whereDocumented);
+}
+
+/// Runs a test that is expected to fail and fails if it unexpectedly passes.
+///
+/// Mirrors `test_reflective_loader`'s `@FailingTest` behavior.
+@isTest
+void failingTest(
+  String description,
+  FutureOr<void> Function() body, {
+  required String reason,
+}) {
+  test(description, () async {
+    var failed = false;
+    await runZonedGuarded(
+      () async {
+        try {
+          await body();
+        } catch (_) {
+          failed = true;
+        }
+      },
+      (error, stackTrace) {
+        failed = true;
+      },
+    );
+    if (!failed) {
+      fail('Test passed - expected to fail ($reason).');
+    }
+  });
 }
 
 /// Extension methods just for tests.

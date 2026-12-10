@@ -7,6 +7,7 @@ library;
 
 import 'package:dartdoc/src/model/kind.dart';
 import 'package:dartdoc/src/model/model.dart';
+import 'package:dartdoc/src/utils.dart';
 
 typedef ContainerSidebar = String Function(
     Container, TemplateDataWithContainer);
@@ -82,7 +83,14 @@ abstract class TemplateDataBase {
   /// link URLs.
   String get htmlBase;
 
-  String get bareHref => (self.href ?? '').replaceAll(htmlBasePlaceholder, '');
+  /// [self.href] without [htmlBasePlaceholder], escaped for a double-quoted
+  /// HTML attribute while keeping `/` unescaped.
+  String get bareHref => htmlAttributeEscape
+      .convert((self.href ?? '').replaceAll(htmlBasePlaceholder, ''));
+
+  /// [self.href] escaped for a double-quoted HTML attribute while keeping `/`
+  /// unescaped.
+  String get escapedHref => htmlAttributeEscape.convert(self.href ?? '');
 }
 
 /// Implementation for template data which is rendered one directory down from
@@ -191,6 +199,17 @@ class PackageTemplateDataForSearch extends PackageTemplateData {
 
   @override
   bool get hasHomepage => false;
+
+  @override
+  String? get relCanonicalPrefix => null;
+}
+
+class PackageTemplateDataForError extends PackageTemplateData {
+  PackageTemplateDataForError(
+      super.htmlOptions, super.packageGraph, super.package);
+
+  @override
+  String? get relCanonicalPrefix => null;
 }
 
 class CategoryTemplateData extends TemplateData<Category>

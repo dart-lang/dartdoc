@@ -77,13 +77,14 @@ class HtmlGeneratorBackend extends GeneratorBackend {
   void generatePackage(PackageGraph packageGraph, Package package) {
     super.generatePackage(packageGraph, package);
     // We have to construct the data again. This only happens once per package.
-    var data = PackageTemplateData(options, packageGraph, package);
+    var dataForError =
+        PackageTemplateDataForError(options, packageGraph, package);
     var dataForSearch =
         PackageTemplateDataForSearch(options, packageGraph, package);
-    var content = templates.renderError(data);
-    write(writer, '__404error.html', data, content);
+    var content = templates.renderError(dataForError);
+    write(writer, '__404error.html', dataForError, content);
     var searchContent = templates.renderSearchPage(dataForSearch);
-    write(writer, 'search.html', data, searchContent);
+    write(writer, 'search.html', dataForSearch, searchContent);
   }
 
   @override
@@ -102,20 +103,18 @@ class HtmlGeneratorBackend extends GeneratorBackend {
   }
 
   Future<void> _copyResources(FileWriter writer) async {
-    var resourcesDir = options.resourcesDir ??
-        (await resourceProvider.getResourceFolder(_dartdocResourcePrefix)).path;
+    var resourcesDir = options.resourcesDir;
     for (var resourceFileName in resources.resourceNames) {
       var destinationPath = _pathJoin('static-assets', resourceFileName);
-      var sourcePath = _pathJoin(resourcesDir, resourceFileName);
-      writer.writeBytes(
-        destinationPath,
-        resourceProvider.getFile(sourcePath).readAsBytesSync(),
-      );
+      var bytes = resourcesDir != null
+          ? resourceProvider
+              .getFile(_pathJoin(resourcesDir, resourceFileName))
+              .readAsBytesSync()
+          : await resourceProvider.loadResourceBytes(resourceFileName);
+      writer.writeBytes(destinationPath, bytes);
     }
   }
 
   String _pathJoin(String a, String b) =>
       resourceProvider.pathContext.join(a, b);
-
-  static const _dartdocResourcePrefix = 'package:dartdoc/resources';
 }

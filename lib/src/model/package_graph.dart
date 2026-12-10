@@ -5,8 +5,22 @@
 import 'dart:collection';
 
 import 'package:analyzer/dart/analysis/analysis_context.dart';
-import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/ast.dart'
+    show
+        BlockClassBody,
+        BlockEnumBody,
+        ClassDeclaration,
+        Declaration,
+        EnumDeclaration,
+        ExtensionDeclaration,
+        ExtensionTypeDeclaration,
+        FieldDeclaration,
+        LibraryDirective,
+        MixinDeclaration,
+        PrimaryConstructorBody,
+        TopLevelVariableDeclaration;
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/source/source.dart';
 import 'package:analyzer/source/timestamped_data.dart' show TimestampedData;
@@ -14,6 +28,7 @@ import 'package:analyzer/source/timestamped_data.dart' show TimestampedData;
 import 'package:analyzer/src/generated/sdk.dart' show DartSdk, SdkLibrary;
 import 'package:collection/collection.dart';
 import 'package:dartdoc/src/dartdoc_options.dart';
+import 'package:dartdoc/src/element_type.dart';
 import 'package:dartdoc/src/failure.dart';
 import 'package:dartdoc/src/logging.dart';
 import 'package:dartdoc/src/model/model.dart';
@@ -213,14 +228,13 @@ class PackageGraph with Referable {
       for (var directive in unit.directives.whereType<LibraryDirective>()) {
         // There should be only one library directive. If there are more, there
         // is no harm in grabbing ModelNode for each.
-        var commentData = directive.documentationComment?.data;
         _modelNodes.putIfAbsent(
             resolvedLibrary.element,
             () => ModelNode(
                   directive,
                   resolvedLibrary.element,
                   _analysisContext,
-                  commentData: commentData,
+                  comment: directive.documentationComment,
                 ));
       }
 
@@ -233,11 +247,13 @@ class PackageGraph with Referable {
             }
           case EnumDeclaration():
             if (declaration.declaredFragment?.element.isPublic ?? false) {
-              for (var constant in declaration.body.constants) {
-                _populateModelNodeFor(constant);
-              }
-              for (var member in declaration.body.members) {
-                _populateModelNodeFor(member);
+              if (declaration.body case BlockEnumBody body) {
+                for (var constant in body.constants) {
+                  _populateModelNodeFor(constant);
+                }
+                for (var member in body.members) {
+                  _populateModelNodeFor(member);
+                }
               }
             }
           case MixinDeclaration(body: BlockClassBody(:var members)):
@@ -246,8 +262,10 @@ class PackageGraph with Referable {
             }
           case ExtensionDeclaration():
             if (declaration.declaredFragment?.element.isPublic ?? false) {
-              for (var member in declaration.body.members) {
-                _populateModelNodeFor(member);
+              if (declaration.body case BlockClassBody body) {
+                for (var member in body.members) {
+                  _populateModelNodeFor(member);
+                }
               }
             }
           case ExtensionTypeDeclaration():
@@ -264,11 +282,15 @@ class PackageGraph with Referable {
   }
 
   void _populateModelNodeFor(Declaration declaration) {
-    var commentData = declaration.documentationComment?.data;
+    var comment = declaration.documentationComment;
 
     void addModelNode(Declaration declaration) {
       var e = declaration.declaredFragment?.element;
       if (e == null) {
+        // Primary constructor bodies are considered class members,
+        // but the primary constructor header declaration itself is
+        // what declares the element, and what DartDoc needs.
+        if (declaration is PrimaryConstructorBody) return;
         throw StateError("Expected '$declaration' to declare an element");
       }
       _modelNodes.putIfAbsent(
@@ -277,7 +299,7 @@ class PackageGraph with Referable {
           declaration,
           e,
           _analysisContext,
-          commentData: commentData,
+          comment: comment,
         ),
       );
     }
@@ -378,6 +400,12 @@ class PackageGraph with Referable {
   final Map<String, String> _htmlFragments = {};
   bool allLibrariesAdded = false;
 
+  /// Cache of [ElementType]s instantiated during documentation generation.
+  ///
+  /// Key is a record of `(DartType, Library?, InstantiatedTypeAliasElement?)`.
+  final elementTypeCache =
+      <(DartType, Library?, InstantiatedTypeAliasElement?), ElementType>{};
+
   /// Whether the local documentation has been built, which is only complete
   /// after all of the work in [_precacheLocalDocs] is done.
   bool _localDocumentationBuilt = false;
@@ -453,6 +481,8 @@ class PackageGraph with Referable {
       PackageWarning.ignoredCanonicalFor ||
       PackageWarning.packageOrderGivesMissingPackageName ||
       PackageWarning.unresolvedDocReference ||
+      PackageWarning.unscopedDocReference ||
+      PackageWarning.docReferenceTargetDiffers ||
       PackageWarning.unknownMacro ||
       PackageWarning.unknownHtmlFragment ||
       PackageWarning.brokenLink ||
@@ -462,9 +492,11 @@ class PackageGraph with Referable {
       PackageWarning.internalError ||
       PackageWarning.missingFromSearchIndex ||
       PackageWarning.missingExampleFile ||
+      PackageWarning.missingExampleRegion ||
       PackageWarning.typeAsHtml ||
       PackageWarning.invalidParameter ||
       PackageWarning.toolError ||
+      PackageWarning.invalidUrl ||
       PackageWarning.deprecated =>
         kind.messageFor([message])
     };
@@ -511,8 +543,8 @@ class PackageGraph with Referable {
   ///
   /// [alreadyTagged] is used internall to prevent visiting in cycles.
   void _tagExportsFor(
-    final Library publicLibrary,
-    final LibraryElement libraryElement, {
+    Library publicLibrary,
+    LibraryElement libraryElement, {
     Set<(Library, LibraryElement)>? alreadyTagged,
   }) {
     alreadyTagged ??= {};
@@ -976,49 +1008,4 @@ class InheritableElementsKey {
   final Library library;
 
   InheritableElementsKey(this.element, this.library);
-}
-
-extension on Comment {
-  /// A mapping of all comment references to their various data.
-  CommentData get data {
-    var docImportsData = <CommentDocImportData>[];
-    for (var docImport in docImports) {
-      docImportsData.add(
-        CommentDocImportData(
-            offset: docImport.offset, end: docImport.import.end),
-      );
-    }
-
-    var referencesData = <String, CommentReferenceData>{};
-    for (var reference in references) {
-      var referable = reference.expression;
-      String name;
-      Element? staticElement;
-      if (referable case PropertyAccess(:var propertyName)) {
-        var target = referable.target;
-        if (target is! PrefixedIdentifier) continue;
-        name = '${target.name}.${propertyName.name}';
-        staticElement = propertyName.element;
-      } else if (referable case PrefixedIdentifier(:var identifier)) {
-        name = referable.name;
-        staticElement = identifier.element;
-      } else if (referable case SimpleIdentifier()) {
-        name = referable.name;
-        staticElement = referable.element;
-      } else {
-        continue;
-      }
-
-      if (staticElement != null && !referencesData.containsKey(name)) {
-        referencesData[name] = CommentReferenceData(
-          staticElement,
-          name,
-          referable.offset,
-          referable.length,
-        );
-      }
-    }
-    return CommentData(
-        offset: offset, docImports: docImportsData, references: referencesData);
-  }
 }

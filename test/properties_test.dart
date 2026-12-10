@@ -7,51 +7,48 @@ import 'package:dartdoc/src/model/attribute.dart';
 import 'package:dartdoc/src/model/field.dart';
 import 'package:dartdoc/src/model/library.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(PropertiesTest);
-  });
-}
+  group('PropertiesTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class PropertiesTest extends DartdocTestBase {
-  @override
-  final libraryName = 'properties';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'properties');
+      await testBase.setUp();
+    });
 
-  void test_field() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
 }
 ''');
-    var x = library.instanceField('C', 'x');
-    expect(x.name, equals('x'));
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    expect(x.isPublic, isTrue);
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('C', 'x');
+      expect(x.name, equals('x'));
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      expect(x.isPublic, isTrue);
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_nodoc() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_nodoc', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// @nodoc Comment.
   int x = 0;
 }
 ''');
-    var x = library.instanceField('C', 'x');
-    expect(x.name, equals('x'));
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    expect(x.isPublic, isFalse);
-  }
+      var x = library.instanceField('C', 'x');
+      expect(x.name, equals('x'));
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      expect(x.isPublic, isFalse);
+    });
 
-  void test_field_overridesField() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesField', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -63,13 +60,13 @@ class D extends C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_field_overridesField_inheritedDocComment() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesField_inheritedDocComment', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -80,12 +77,12 @@ class D extends C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_overridesGetter_withDocComment() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesGetter_withDocComment', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int get x => 0;
@@ -96,12 +93,12 @@ class D extends C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_overridesField_fromSuperclassConstraint() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesField_fromSuperclassConstraint', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -112,12 +109,12 @@ mixin M on C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('M', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('M', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_inherited_fromExtendedType_andMixin() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_inherited_fromExtendedType_andMixin', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -130,12 +127,12 @@ mixin M on C {
 
 class D extends C with M {}
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_inherited_fromTransitiveExtended_andMixin() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_inherited_fromTransitiveExtended_andMixin', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -152,18 +149,19 @@ mixin M on C {
 // from [C].
 class E extends D with M {}
 ''');
-    var x = library.instanceField('E', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-    expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
-    expect(x.documentationFrom, hasLength(1));
-    expect(
-      x.documentationFrom.single,
-      library.classes.named('C').instanceFields.named('x').getter,
-    );
-  }
+      var x = library.instanceField('E', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+      expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
+      expect(x.documentationFrom, hasLength(1));
+      expect(
+        x.documentationFrom.single,
+        library.classes.named('C').instanceFields.named('x').getter,
+      );
+    });
 
-  void test_field_inherited_fromExtened_andFromTransitiveExtended() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_inherited_fromExtened_andFromTransitiveExtended',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -180,19 +178,19 @@ mixin M on C {}
 // from [C].
 class E extends D with M {}
 ''');
-    var x = library.instanceField('E', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-    expect(x.canonicalEnclosingContainer, library.classes.named('D'));
-    expect(x.documentationFrom, hasLength(1));
-    expect(
-      x.documentationFrom.single,
-      library.classes.named('C').instanceFields.named('x').getter,
-    );
-  }
+      var x = library.instanceField('E', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+      expect(x.canonicalEnclosingContainer, library.classes.named('D'));
+      expect(x.documentationFrom, hasLength(1));
+      expect(
+        x.documentationFrom.single,
+        library.classes.named('C').instanceFields.named('x').getter,
+      );
+    });
 
-  void
-      test_field_inherited_fromExtended_andFromTransitiveExtended_andMixin() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_inherited_fromExtended_andFromTransitiveExtended_andMixin',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -212,19 +210,19 @@ mixin M on C {
 // from [C].
 class E extends D with M {}
 ''');
-    var x = library.instanceField('E', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-    expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
-    expect(x.documentationFrom, hasLength(1));
-    expect(
-      x.documentationFrom.single,
-      library.classes.named('C').instanceFields.named('x').getter,
-    );
-  }
+      var x = library.instanceField('E', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+      expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
+      expect(x.documentationFrom, hasLength(1));
+      expect(
+        x.documentationFrom.single,
+        library.classes.named('C').instanceFields.named('x').getter,
+      );
+    });
 
-  void
-      test_field_overrides_fromExtended_andTransitiveExtended_andMixin() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overrides_fromExtended_andTransitiveExtended_andMixin',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -246,18 +244,18 @@ class E extends D with M {
   int x = 0;
 }
 ''');
-    var x = library.instanceField('E', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-    expect(x.canonicalEnclosingContainer, library.classes.named('E'));
-    expect(x.documentationFrom, hasLength(1));
-    expect(
-      x.documentationFrom.single,
-      library.classes.named('C').instanceFields.named('x').getter,
-    );
-  }
+      var x = library.instanceField('E', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+      expect(x.canonicalEnclosingContainer, library.classes.named('E'));
+      expect(x.documentationFrom, hasLength(1));
+      expect(
+        x.documentationFrom.single,
+        library.classes.named('C').instanceFields.named('x').getter,
+      );
+    });
 
-  void test_field_overridesSetter_withDocComment() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesSetter_withDocComment', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   set x(int value) {}
@@ -268,13 +266,13 @@ class D extends C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    // TODO(srawlins): This doesn't seem right.
-    expect(x.documentationAsHtml, '');
-  }
+      var x = library.instanceField('D', 'x');
+      // TODO(srawlins): This doesn't seem right.
+      expect(x.documentationAsHtml, '');
+    });
 
-  void test_field_overridesField_inheritedImplementation() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesField_inheritedImplementation', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -282,12 +280,12 @@ class C {
 
 class D extends C {}
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_field_overridesGetterSetterPair() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_overridesGetterSetterPair', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int get x => 0;
@@ -301,39 +299,39 @@ class D extends C {
   int x = 1;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_getter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int get x => 0;
 }
 ''');
-    var x = library.instanceGetter('C', 'x');
-    expect(x.name, equals('x'));
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    expect(x.isPublic, isTrue);
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceGetter('C', 'x');
+      expect(x.name, equals('x'));
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      expect(x.isPublic, isTrue);
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_getter_nodoc_preservedOnSyntheticField() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_nodoc_preservedOnSyntheticField', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// @nodoc Comment.
   int get x => 0;
 }
 ''');
-    var x = library.instanceField('C', 'x');
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    expect(x.isPublic, isFalse);
-    expect(x.documentationAsHtml, '');
-  }
+      var x = library.instanceField('C', 'x');
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      expect(x.isPublic, isFalse);
+      expect(x.documentationAsHtml, '');
+    });
 
-  void test_getter_overridesGetter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_overridesGetter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int get x => 0;
@@ -344,13 +342,13 @@ class D extends C {
   int get x => 0;
 }
 ''');
-    var x = library.instanceGetter('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceGetter('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_getter_overridesGetter_withNoDoc() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_overridesGetter_withNoDoc', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// @nodoc Comment.
   int get x => 0;
@@ -361,16 +359,16 @@ class D extends C {
   int get x => 0;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.isPublic, true);
-    expect(x.hasPublicGetter, true);
-    expect(x.readOnly, true);
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.isPublic, true);
+      expect(x.hasPublicGetter, true);
+      expect(x.readOnly, true);
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_getter_overridesField_withDocComment() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_overridesField_withDocComment', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -380,13 +378,13 @@ class D extends C {
   int get x => 0;
 }
 ''');
-    var x = library.instanceGetter('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceGetter('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_getter_overridesField_withNodoc() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_overridesField_withNodoc', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// @nodoc Comment.
   int x = 0;
@@ -397,43 +395,43 @@ class D extends C {
   int get x => 0;
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.isPublic, true);
-    expect(x.readOnly, true);
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-    expect(x.annotations, isNot(contains(Attribute.inheritedSetter)));
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.isPublic, true);
+      expect(x.readOnly, true);
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+      expect(x.annotations, isNot(contains(Attribute.inheritedSetter)));
+    });
 
-  void test_setter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   set x(int value) {}
 }
 ''');
-    var x = library.instanceSetter('C', 'x=');
-    expect(x.name, equals('x='));
-    expect(x.fullyQualifiedName, 'properties.C.x=');
-    expect(x.isPublic, isTrue);
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceSetter('C', 'x=');
+      expect(x.name, equals('x='));
+      expect(x.fullyQualifiedName, 'properties.C.x=');
+      expect(x.isPublic, isTrue);
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_setter_nodoc_preservedOnSyntheticField() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setter_nodoc_preservedOnSyntheticField', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// @nodoc Comment.
   set x(int value) {}
 }
 ''');
-    var x = library.instanceField('C', 'x');
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    expect(x.isPublic, isFalse);
-    expect(x.documentationAsHtml, '');
-  }
+      var x = library.instanceField('C', 'x');
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      expect(x.isPublic, isFalse);
+      expect(x.documentationAsHtml, '');
+    });
 
-  void test_setter_overridesSetter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setter_overridesSetter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   set x(int value) {}
@@ -444,13 +442,13 @@ class D extends C {
   set x(int value) {}
 }
 ''');
-    var x = library.instanceSetter('D', 'x=');
-    expect(x.fullyQualifiedName, 'properties.D.x=');
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceSetter('D', 'x=');
+      expect(x.fullyQualifiedName, 'properties.D.x=');
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_setter_overridesField() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setter_overridesField', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -461,14 +459,14 @@ class D extends C {
   set x(int value) {}
 }
 ''');
-    var x = library.instanceSetter('D', 'x=');
-    expect(x.fullyQualifiedName, 'properties.D.x=');
-    // TODO(srawlins): Should this include the getter part from the super-field?
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceSetter('D', 'x=');
+      expect(x.fullyQualifiedName, 'properties.D.x=');
+      // TODO(srawlins): Should this include the getter part from the super-field?
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_getterSetterPair() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getterSetterPair', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int get x => 0;
@@ -477,15 +475,15 @@ class C {
   set x(int value) {}
 }
 ''');
-    // We can access the synthetic field created by the getter/setter pair.
-    var x = library.instanceField('C', 'x');
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    // Only the comment from the getter is used.
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      // We can access the synthetic field created by the getter/setter pair.
+      var x = library.instanceField('C', 'x');
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      // Only the comment from the getter is used.
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  void test_getterSetterPair_getterHasNoDocComment() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getterSetterPair_getterHasNoDocComment', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   int get x => 0;
 
@@ -493,14 +491,14 @@ class C {
   set x(int value) {}
 }
 ''');
-    var x = library.instanceField('C', 'x');
-    expect(x.fullyQualifiedName, 'properties.C.x');
-    // TODO(srawlins): Is this correct?
-    expect(x.documentationAsHtml, '<p>Comment 2.</p>');
-  }
+      var x = library.instanceField('C', 'x');
+      expect(x.fullyQualifiedName, 'properties.C.x');
+      // TODO(srawlins): Is this correct?
+      expect(x.documentationAsHtml, '<p>Comment 2.</p>');
+    });
 
-  void test_getterSetterPair_overridesField() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getterSetterPair_overridesField', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -514,13 +512,14 @@ class D extends C {
   set x(int value) {}
 }
 ''');
-    var x = library.instanceField('D', 'x');
-    expect(x.fullyQualifiedName, 'properties.D.x');
-    expect(x.documentationAsHtml, '<p>Comment.</p>');
-  }
+      var x = library.instanceField('D', 'x');
+      expect(x.fullyQualifiedName, 'properties.D.x');
+      expect(x.documentationAsHtml, '<p>Comment.</p>');
+    });
 
-  // TODO(srawlins): Test split inheritance.
-  // TODO(srawlins): Test top-level fields, getters, setters.
+    // TODO(srawlins): Test split inheritance.
+    // TODO(srawlins): Test top-level fields, getters, setters.
+  });
 }
 
 extension on Library {

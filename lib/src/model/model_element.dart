@@ -24,6 +24,7 @@ import 'package:dartdoc/src/render/parameter_renderer.dart';
 import 'package:dartdoc/src/runtime_stats.dart';
 import 'package:dartdoc/src/source_linker.dart';
 import 'package:dartdoc/src/type_utils.dart';
+import 'package:dartdoc/src/utils.dart';
 import 'package:dartdoc/src/warnings.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p show Context;
@@ -383,7 +384,8 @@ abstract class ModelElement
   late final List<Annotation> annotations = List.unmodifiable([
     if (library case var library?)
       for (var m in element.metadata.annotations)
-        if (m.isVisibleAnnotation) Annotation(m, library, packageGraph)
+        if (m.isVisibleAnnotation && (m.isValidAtElement(element) ?? true))
+          Annotation(m, library, packageGraph)
   ]);
 
   @override
@@ -478,7 +480,10 @@ abstract class ModelElement
 
   bool get hasSourceHref => sourceHref.isNotEmpty;
 
-  late final String sourceHref = SourceLinker.fromElement(this).href();
+  /// The URL of this element's source, escaped for an HTML attribute (see
+  /// `_source_link.html`), or the empty string if there is none.
+  late final String sourceHref =
+      htmlAttributeEscape.convert(SourceLinker.fromElement(this).href());
 
   Library get canonicalLibraryOrThrow {
     final canonicalLibrary = this.canonicalLibrary;
@@ -500,12 +505,7 @@ abstract class ModelElement
     // This is not accurate if we are still constructing the Package.
     assert(packageGraph.allLibrariesAdded);
 
-    var definingLibraryIsLocalPublic =
-        packageGraph.localPublicLibraries.contains(library);
-    var possibleCanonicalLibrary = definingLibraryIsLocalPublic
-        ? library
-        : canonicalLibraryCandidate(this);
-
+    var possibleCanonicalLibrary = canonicalLibraryCandidate(this);
     if (possibleCanonicalLibrary != null) return possibleCanonicalLibrary;
 
     if (this case Inheritable(isInherited: true)) {
@@ -546,6 +546,47 @@ abstract class ModelElement
   /// This will walk up the inheritance hierarchy to find docs, if the current
   /// object doesn't have docs for this element.
   List<ModelElement> get documentationFrom => [this];
+
+  /// The elements declared elsewhere whose documentation comment is displayed
+  /// for this element, because it has none of its own.
+  ///
+  /// Empty when the documentation was written on this element itself, or on
+  /// its own accessors. Otherwise this is the member in a supertype that this
+  /// element overrides; for a property, that is the overridden getter or
+  /// setter.
+  @override
+  late final List<ModelElement> inheritedDocumentationFrom = () {
+    final seen = <String>{};
+    return [
+      for (var source in documentationFrom)
+        if (source.element != element &&
+            source.element.enclosingElement != element.enclosingElement &&
+            source.hasDocumentationComment &&
+            seen.add(source.qualifiedDisplayName))
+          source,
+    ];
+  }();
+
+  @override
+  bool get hasInheritedDocumentation => inheritedDocumentationFrom.isNotEmpty;
+
+  /// This element's name, qualified with its enclosing container's name if it
+  /// is a member of one.
+  String get qualifiedDisplayName => switch (enclosingElement) {
+        Container(:var displayName) => '$displayName.${this.displayName}',
+        _ => displayName,
+      };
+
+  /// The [qualifiedDisplayName], wrapped in an HTML link (an `<a>` tag) if
+  /// [href] is non-`null`.
+  String get linkedQualifiedName {
+    var parts = linkedNameParts;
+    var prefix = switch (enclosingElement) {
+      Container(:var displayName) => '$displayName.',
+      _ => '',
+    };
+    return '${parts.tag}$prefix${parts.text}${parts.endTag}';
+  }
 
   @override
   Element get element;
@@ -779,7 +820,9 @@ abstract class ModelElement
 
     var cssClass = isDeprecated ? ' class="deprecated"' : '';
     return (
-      tag: '<a$cssClass href="$href">',
+      // [href] is validated where it is built (`Package.documentedWhere`);
+      // escape it anyway, as it is written into an HTML attribute.
+      tag: '<a$cssClass href="${htmlAttributeEscape.convert(href)}">',
       text: displayName,
       endTag: '</a>'
     );

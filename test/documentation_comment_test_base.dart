@@ -7,17 +7,23 @@ import 'package:dartdoc/src/dartdoc_options.dart';
 import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/warnings.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart' as utils;
 
-@reflectiveTest
 class DocumentationCommentTestBase extends DartdocTestBase {
-  @override
-  String get libraryName => 'my_library';
+  final String _packageName;
 
-  String get packageName => 'my_package';
+  DocumentationCommentTestBase({
+    super.libraryName = 'my_library',
+    String packageName = 'my_package',
+    super.sdkConstraint,
+    super.pubDependencyPaths,
+    super.experiments,
+    super.skipUnreachableSdkLibraries,
+  }) : _packageName = packageName;
+
+  String get packageName => _packageName;
 
   late Folder projectRoot;
   late PackageGraph packageGraph;
@@ -33,9 +39,7 @@ class DocumentationCommentTestBase extends DartdocTestBase {
     List<String> additionalArguments = const [],
   }) async {
     projectRoot = utils.writePackage(packageName, resourceProvider);
-    projectRoot
-        .getChildAssumingFile('dartdoc_options.yaml')
-        .writeAsStringSync('''
+    projectRoot.getFile('dartdoc_options.yaml').writeAsStringSync('''
       dartdoc:
         warnings:
           - missing-code-block-language
@@ -43,8 +47,8 @@ class DocumentationCommentTestBase extends DartdocTestBase {
 
     for (var (fileName, comment) in filesAndComments) {
       projectRoot
-          .getChildAssumingFolder('lib')
-          .getChildAssumingFile(fileName)
+          .getFolder('lib')
+          .getFile(fileName)
           .writeAsStringSync('$comment\n'
               'library;');
     }

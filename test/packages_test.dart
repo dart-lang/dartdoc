@@ -10,61 +10,139 @@ import 'package:dartdoc/src/model/documentable.dart';
 import 'package:dartdoc/src/model/kind.dart';
 import 'package:dartdoc/src/package_meta.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/test_descriptor_utils.dart' as d;
 import 'src/utils.dart' as utils;
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(PackagesTest);
+  group('PackagesTest', () {
+    late DartdocTestBase testBase;
+
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'lib');
+      await testBase.setUp();
+    });
+
+    test('test_exportedElements', () async {
+      var graph = await testBase.bootPackageFromFiles(
+        [
+          d.dir('lib', [
+            d.file('lib.dart', "export 'src/impl.dart';"),
+            d.dir('src', [
+              d.file('impl.dart', 'class C {}'),
+            ]),
+          ]),
+        ],
+      );
+      var library = graph.libraries.named('lib');
+      expect(library.classes.single.name, 'C');
+    });
+
+    test('test_exportedElements_indirectlyExported', () async {
+      var graph = await testBase.bootPackageFromFiles(
+        [
+          d.dir('lib', [
+            d.file('lib.dart', "export 'src/impl.dart';"),
+            d.dir('src', [
+              d.file('impl.dart', "export 'impl2.dart';"),
+              d.file('impl2.dart', 'class C {}'),
+            ]),
+          ]),
+        ],
+      );
+      var library = graph.libraries.named('lib');
+      expect(library.classes.single.name, 'C');
+    });
+
+    test('test_exportedElements_fromPart', () async {
+      var graph = await testBase.bootPackageFromFiles(
+        [
+          d.dir('lib', [
+            d.file('lib.dart', "part 'part.dart';"),
+            d.file('part.dart', '''
+part of 'lib.dart';
+export 'src/impl.dart';
+'''),
+            d.dir('src', [
+              d.file('impl.dart', 'class C {}'),
+            ]),
+          ]),
+        ],
+      );
+      var library = graph.libraries.named('lib');
+      expect(library.qualifiedName, 'lib');
+      expect(library.classes, isNotEmpty);
+      expect(library.classes.single,
+          isA<Class>().having((c) => c.name, 'name', 'C'));
+    });
+
+    test('test_exportedElements_fromPartOfPart', () async {
+      var graph = await testBase.bootPackageFromFiles(
+        [
+          d.dir('lib', [
+            d.file('lib.dart', "part 'part1.dart';"),
+            d.file('part1.dart', '''
+part of 'lib.dart';
+part 'part2.dart';
+'''),
+            d.file('part2.dart', '''
+part of 'part1.dart';
+export 'src/impl.dart';
+'''),
+            d.dir('src', [
+              d.file('impl.dart', 'class C {}'),
+            ]),
+          ]),
+        ],
+      );
+      var library = graph.libraries.named('lib');
+      expect(library.qualifiedName, 'lib');
+      expect(library.classes, isNotEmpty);
+      expect(library.classes.single,
+          isA<Class>().having((c) => c.name, 'name', 'C'));
+    });
   });
-
-  // TODO(srawlins): Migrate to test_reflective_loader tests.
-
-  late MemoryResourceProvider resourceProvider;
-  late PackageMetaProvider packageMetaProvider;
-  late DartdocOptionSet optionSet;
-  late Folder sdkFolder;
-
-  late Folder projectRoot;
-  late String projectPath;
-  var packageName = 'my_package';
-
-  void writeToJoinedPath(List<String> pathSegments, String content) {
-    var file = pathSegments.removeAt(pathSegments.length - 1);
-    var directory = projectRoot;
-    for (var d in pathSegments) {
-      directory = directory.getChildAssumingFolder(d);
-    }
-    directory.getChildAssumingFile(file).writeAsStringSync(content);
-  }
-
-  setUp(() async {
-    packageMetaProvider = utils.testPackageMetaProvider;
-    resourceProvider =
-        packageMetaProvider.resourceProvider as MemoryResourceProvider;
-    sdkFolder = packageMetaProvider.defaultSdkDir;
-
-    optionSet = DartdocOptionRoot.fromOptionGenerators(
-        'dartdoc', [createDartdocOptions], packageMetaProvider);
-  });
-
-  tearDown(clearPackageMetaCache);
 
   group('tests',
       onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
       () {
+    late MemoryResourceProvider resourceProvider;
+    late PackageMetaProvider packageMetaProvider;
+    late DartdocOptionSet optionSet;
+    late Folder sdkFolder;
+
+    late Folder projectRoot;
+    late String projectPath;
+    var packageName = 'my_package';
+
+    void writeToJoinedPath(List<String> pathSegments, String content) {
+      var file = pathSegments.removeAt(pathSegments.length - 1);
+      var directory = projectRoot;
+      for (var d in pathSegments) {
+        directory = directory.getFolder(d);
+      }
+      directory.getFile(file).writeAsStringSync(content);
+    }
+
+    setUp(() async {
+      packageMetaProvider = utils.testPackageMetaProvider;
+      resourceProvider =
+          packageMetaProvider.resourceProvider as MemoryResourceProvider;
+      sdkFolder = packageMetaProvider.defaultSdkDir;
+
+      optionSet = DartdocOptionRoot.fromOptionGenerators(
+          'dartdoc', [createDartdocOptions], packageMetaProvider);
+    });
+
+    tearDown(clearPackageMetaCache);
+
     group('typical package', () {
       setUp(() {
         optionSet.parseArguments([]);
         projectRoot = utils.writePackage(packageName, resourceProvider);
         projectPath = projectRoot.path;
-        projectRoot
-            .getChildAssumingFolder('lib')
-            .getChildAssumingFile('a.dart')
-            .writeAsStringSync('''
+        projectRoot.getFolder('lib').getFile('a.dart').writeAsStringSync('''
 /// Documentation comment.
 int x;
 ''');
@@ -249,18 +327,20 @@ library bar;
         optionSet.parseArguments(['--link-to-remote']);
         packageOneRoot = utils.writePackage('one', resourceProvider);
         packageOneRoot
-            .getChildAssumingFolder('lib')
-            .getChildAssumingFile('one.dart')
+            .getFolder('lib')
+            .getFile('one.dart')
             .writeAsStringSync('''
 /// Documentation comment.
 library one;
 
 class One {}
+int topLevelVariable = 0;
+typedef MyTypedef = void Function();
 ''');
-        packageOneRoot.getChildAssumingFolder('bin').create();
+        packageOneRoot.getFolder('bin').create();
         packageOneRoot
-            .getChildAssumingFolder('bin')
-            .getChildAssumingFile('script.dart')
+            .getFolder('bin')
+            .getFile('script.dart')
             .writeAsStringSync('''
 /// Documentation comment.
 library script;
@@ -271,8 +351,8 @@ class Script {}
         packageTwoRoot = utils.writePackage('two', resourceProvider,
             dependencies: {'one': packageOneRoot.path});
         packageTwoRoot
-            .getChildAssumingFolder('lib')
-            .getChildAssumingFile('two.dart')
+            .getFolder('lib')
+            .getFile('two.dart')
             .writeAsStringSync('''
 /// Documentation comment.
 library two;
@@ -284,9 +364,7 @@ class Two extends One {}
 
       test('includes remote elements when linkTo -> url is specified',
           () async {
-        packageOneRoot
-            .getChildAssumingFile('dartdoc_options.yaml')
-            .writeAsStringSync('''
+        packageOneRoot.getFile('dartdoc_options.yaml').writeAsStringSync('''
 dartdoc:
   linkTo:
     url: 'https://mypub.topdomain/%n%/%v%'
@@ -304,6 +382,45 @@ dartdoc:
         var classOne = libraryOne.classes.named('One');
         expect(packageOne.documentedWhere, equals(DocumentLocation.remote));
         expect(classOne.href,
+            equals('https://mypub.topdomain/one/0.0.1/one/One-class.html'));
+      });
+
+      test('includes remote elements for re-exported symbols', () async {
+        packageOneRoot.getFile('dartdoc_options.yaml').writeAsStringSync('''
+dartdoc:
+  linkTo:
+    url: 'https://mypub.topdomain/%n%/%v%'
+''');
+        packageTwoRoot
+            .getFolder('lib')
+            .getFile('two.dart')
+            .writeAsStringSync('''
+/// Documentation comment.
+library two;
+export 'package:one/one.dart';
+
+class Two extends One {}
+''');
+        var packageGraph = await utils.bootBasicPackage(
+            packageTwoRoot.path, packageMetaProvider,
+            additionalArguments: ['--link-to-remote']);
+
+        var packageTwo = packageGraph.defaultPackage;
+        var libraryTwo =
+            packageTwo.allLibraries.lastWhere((l) => l.name == 'two');
+
+        var topLevelVar = libraryTwo.properties.named('topLevelVariable');
+        expect(
+            topLevelVar.href,
+            equals(
+                'https://mypub.topdomain/one/0.0.1/one/topLevelVariable.html'));
+
+        var myTypedef = libraryTwo.typedefs.named('MyTypedef');
+        expect(myTypedef.href,
+            equals('https://mypub.topdomain/one/0.0.1/one/MyTypedef.html'));
+
+        var oneClass = libraryTwo.classes.named('One');
+        expect(oneClass.href,
             equals('https://mypub.topdomain/one/0.0.1/one/One-class.html'));
       });
 
@@ -453,12 +570,12 @@ int x;
         for (var name in names) {
           var root = utils.writePackage(name, resourceProvider);
           root
-              .getChildAssumingFolder('lib')
-              .getChildAssumingFile('$name.dart')
+              .getFolder('lib')
+              .getFile('$name.dart')
               .writeAsStringSync('var a = 1;');
           defaultPackageRoot
-              .getChildAssumingFolder('lib')
-              .getChildAssumingFile('$name.dart')
+              .getFolder('lib')
+              .getFile('$name.dart')
               .writeAsStringSync('''
 import 'package:$name/$name.dart';
 var b = a;
@@ -497,89 +614,4 @@ var b = a;
       });
     });
   });
-}
-
-@reflectiveTest
-class PackagesTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'lib';
-
-  void test_exportedElements() async {
-    var graph = await bootPackageFromFiles(
-      [
-        d.dir('lib', [
-          d.file('lib.dart', "export 'src/impl.dart';"),
-          d.dir('src', [
-            d.file('impl.dart', 'class C {}'),
-          ]),
-        ]),
-      ],
-    );
-    var library = graph.libraries.named('lib');
-    expect(library.classes.single.name, 'C');
-  }
-
-  void test_exportedElements_indirectlyExported() async {
-    var graph = await bootPackageFromFiles(
-      [
-        d.dir('lib', [
-          d.file('lib.dart', "export 'src/impl.dart';"),
-          d.dir('src', [
-            d.file('impl.dart', "export 'impl2.dart';"),
-            d.file('impl2.dart', 'class C {}'),
-          ]),
-        ]),
-      ],
-    );
-    var library = graph.libraries.named('lib');
-    expect(library.classes.single.name, 'C');
-  }
-
-  void test_exportedElements_fromPart() async {
-    var graph = await bootPackageFromFiles(
-      [
-        d.dir('lib', [
-          d.file('lib.dart', "part 'part.dart';"),
-          d.file('part.dart', '''
-part of 'lib.dart';
-export 'src/impl.dart';
-'''),
-          d.dir('src', [
-            d.file('impl.dart', 'class C {}'),
-          ]),
-        ]),
-      ],
-    );
-    var library = graph.libraries.named('lib');
-    expect(library.qualifiedName, 'lib');
-    expect(library.classes, isNotEmpty);
-    expect(library.classes.single,
-        isA<Class>().having((c) => c.name, 'name', 'C'));
-  }
-
-  void test_exportedElements_fromPartOfPart() async {
-    var graph = await bootPackageFromFiles(
-      [
-        d.dir('lib', [
-          d.file('lib.dart', "part 'part1.dart';"),
-          d.file('part1.dart', '''
-part of 'lib.dart';
-part 'part2.dart';
-'''),
-          d.file('part2.dart', '''
-part of 'part1.dart';
-export 'src/impl.dart';
-'''),
-          d.dir('src', [
-            d.file('impl.dart', 'class C {}'),
-          ]),
-        ]),
-      ],
-    );
-    var library = graph.libraries.named('lib');
-    expect(library.qualifiedName, 'lib');
-    expect(library.classes, isNotEmpty);
-    expect(library.classes.single,
-        isA<Class>().having((c) => c.name, 'name', 'C'));
-  }
 }

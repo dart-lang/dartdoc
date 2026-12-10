@@ -19,45 +19,45 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'co19_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(BlockBasedDocCommentsTest);
-  });
-}
+  group('BlockBasedDocCommentsTest', () {
+    late Co19TestBase testBase;
 
-@reflectiveTest
-class BlockBasedDocCommentsTest extends Co19TestBase {
-  /// Check that the content within the delimiters is treated as the
-  /// documentation.
-  void test_content() async {
-    await writePackageWithCommentedLibrary('''
+    setUp(() async {
+      testBase = Co19TestBase();
+      await testBase.setUp();
+    });
+
+    // Check that the content within the delimiters is treated as the
+    // documentation.
+    test('test_content', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1.
  * Line 2.
  */
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Line 1.
 Line 2.'''));
-  }
+    });
 
-  /// Check that the content within the delimiters is treated as the
-  /// documentation. Test single-line comment.
-  void test_singleLine() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that the content within the delimiters is treated as the
+    // documentation. Test single-line comment.
+    test('test_singleLine', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1. */
 ''');
-    expectDocComment(equals('Line 1.'));
-  }
+      testBase.expectDocComment(equals('Line 1.'));
+    });
 
-  /// Check that leading asterisk without trailing whitespace is stripped
-  void test_contentNoTrailingWhitespace1() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4151 is resolved.');
-    return;
+    // Check that leading asterisk without trailing whitespace is stripped
+    test('test_contentNoTrailingWhitespace1', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4151 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /**Line 1.
 //  *Line 2.
@@ -66,13 +66,13 @@ Line 2.'''));
 //     expectDocComment(equals('''
 // Line 1.
 // Line 2.'''));
-  }
+    });
 
-  /// Check that only a leading asterisk is stripped
-  void test_contentNoTrailingWhitespace2() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4151 is resolved.');
-    return;
+    // Check that only a leading asterisk is stripped
+    test('test_contentNoTrailingWhitespace2', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4151 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /***Line 1.
 //  **Line 2.
@@ -82,13 +82,13 @@ Line 2.'''));
 // *Line 1.
 // *Line 2.
 // *'''));
-  }
+    });
 
-  /// Check that leading whitespace followed by a single asterisk is stripped
-  void test_leadingWhitespace() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4150 is resolved.');
-    return;
+    // Check that leading whitespace followed by a single asterisk is stripped
+    test('test_leadingWhitespace', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4150 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /** Line 1.
 //       * Line 2.
@@ -97,27 +97,27 @@ Line 2.'''));
 //     expectDocComment(equals('''
 // Line 1.
 // Line 2.'''));
-  }
+    });
 
-  /// Check empty lines after asterisk are preserved
-  void test_leavesBlankLines() async {
-    await writePackageWithCommentedLibrary('''
+    // Check empty lines after asterisk are preserved
+    test('test_leavesBlankLines', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1.
  *
  * Line 2.
  */
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Line 1.
 
 Line 2.'''));
-  }
+    });
 
-  /// Check that any whitespace immediately following the asterisk is stripped
-  void test_removeWhitespaceAfterAsterisk() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4156 is resolved.');
-    return;
+    // Check that any whitespace immediately following the asterisk is stripped
+    test('test_removeWhitespaceAfterAsterisk', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4156 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /**  Line 1.
 //  *     Line 2.
@@ -126,13 +126,13 @@ Line 2.'''));
 //     expectDocComment(equals('''
 // Line 1.
 // Line 2.'''));
-  }
+    });
 
-  /// Check that line after /** with no leading `*` is left unchanged
-  void test_noAsteriskLinePreserved() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4157 is resolved.');
-    return;
+    // Check that line after /** with no leading `*` is left unchanged
+    test('test_noAsteriskLinePreserved', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4157 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /** Line 1
 //  * Line 2
@@ -149,11 +149,11 @@ Line 2.'''));
 // Line 4
 //
 // Line 5'''));
-  }
+    });
 
-  /// Check nesting block comments
-  void test_nestedBlocks() async {
-    await writePackageWithCommentedLibrary('''
+    // Check nesting block comments
+    test('test_nestedBlocks', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1.
  * /**
  * Line 2.
@@ -164,7 +164,7 @@ Line 2.'''));
  * /* Line 7 */
  */
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Line 1.
 /**
 Line 2.
@@ -173,12 +173,12 @@ Line 4.
 */ Line 5.
 */ Line 6.
 /* Line 7 */'''));
-  }
+    });
 
-  /// Check that whitespace in fenced code block (```) is preserved
-  /// Please note https://github.com/dart-lang/dartdoc/issues/4160
-  void test_whitespaceInBacktickCodeBlocks() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that whitespace in fenced code block (```) is preserved
+    // Please note https://github.com/dart-lang/dartdoc/issues/4160
+    test('test_whitespaceInBacktickCodeBlocks', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /**
  * ```
  * main() {
@@ -187,18 +187,18 @@ Line 4.
  * ```
  */
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 ```
 main() {
   print('Hello word');
 }
 ```'''));
-  }
+    });
 
-  /// Check that whitespace in fenced code block (~~~) is preserved
-  /// Please note https://github.com/dart-lang/dartdoc/issues/4160
-  void test_whitespaceInTildesCodeBlocks() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that whitespace in fenced code block (~~~) is preserved
+    // Please note https://github.com/dart-lang/dartdoc/issues/4160
+    test('test_whitespaceInTildesCodeBlocks', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /**
  * ~~~
  * main() {
@@ -207,20 +207,20 @@ main() {
  * ~~~
  */
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 ~~~
 main() {
   print('Hello word');
 }
 ~~~'''));
-  }
+    });
 
-  /// Check that inside fenced code span (`), whitespace after the leading
-  /// `*` is removed.
-  void test_whitespaceInCodeSpan() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4138 is resolved.');
-    return;
+    // Check that inside fenced code span (`), whitespace after the leading
+    // `*` is removed.
+    test('test_whitespaceInCodeSpan', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4138 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /**
 //  * `
@@ -238,5 +238,6 @@ main() {
 // print('Hello, world!');
 // }
 // `'''));
-  }
+    });
+  });
 }
