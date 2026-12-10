@@ -4,71 +4,71 @@
 
 import 'package:dartdoc/src/warnings.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'documentation_comment_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(DocumentationCommentTest);
-  });
-}
+  group('DocumentationCommentTest', () {
+    late _DocumentationCommentTest testBase;
 
-@reflectiveTest
-class DocumentationCommentTest extends DocumentationCommentTestBase {
-  void test_removesTripleSlashes() async {
-    await writePackageWithCommentedLibrary('''
+    setUp(() async {
+      testBase = _DocumentationCommentTest();
+      await testBase.setUp();
+    });
+
+    test('test_removesTripleSlashes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 /// More text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals('''
+      expect(doc, equals('''
 Text.
 More text.'''));
-  }
+    });
 
-  void test_removesSpaceAfterTripleSlashes() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_removesSpaceAfterTripleSlashes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 ///  Text.
 ///    More text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    // TODO(srawlins): Actually, the three spaces before 'More' is perhaps not
-    // the best fit. Should it only be two, to match the indent from the first
-    // line's "Text"?
-    expect(doc, equals('''
+      // TODO(srawlins): Actually, the three spaces before 'More' is perhaps not
+      // the best fit. Should it only be two, to match the indent from the first
+      // line's "Text"?
+      expect(doc, equals('''
 Text.
    More text.'''));
-  }
+    });
 
-  void test_leavesBlankLines() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_leavesBlankLines', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// More text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals('''
+      expect(doc, equals('''
 Text.
 
 More text.'''));
-  }
+    });
 
-  void test_processesAnimationDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesAnimationDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id=barHerderAnimation}
 ///
 /// End text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 
@@ -107,280 +107,281 @@ Text.
 
 
 End text.'''));
-  }
+    });
 
-  void test_rendersUnnamedAnimation() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_rendersUnnamedAnimation', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, contains('<video id="animation_1"'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, contains('<video id="animation_1"'));
+    });
 
-  void test_rendersNamedAnimation() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_rendersNamedAnimation', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id=namedAnimation}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, contains('<video id="namedAnimation"'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, contains('<video id="namedAnimation"'));
+    });
 
-  void test_rendersNamedAnimation_outOfOrder() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_rendersNamedAnimation_outOfOrder', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// First line.
 ///
 /// {@animation 100 200 id=namedAnimation http://host/path/to/video.mp4}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, contains('<video id="namedAnimation"'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, contains('<video id="namedAnimation"'));
+    });
 
-  void test_rendersNamedAnimationWithDoubleQuotes() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_rendersNamedAnimationWithDoubleQuotes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id="namedAnimation"}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, contains('<video id="namedAnimation"'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, contains('<video id="namedAnimation"'));
+    });
 
-  void test_rendersNamedAnimationWithSingleQuotes() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_rendersNamedAnimationWithSingleQuotes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id='namedAnimation'}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, contains('<video id="namedAnimation"'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, contains('<video id="namedAnimation"'));
+    });
 
-  void test_rendersMultipleAnimationsUsingUniqueIds() async {
-    await writePackageWithCommentedLibraries([
-      (
-        'a.dart',
-        '''
+    test('test_rendersMultipleAnimationsUsingUniqueIds', () async {
+      await testBase.writePackageWithCommentedLibraries([
+        (
+          'a.dart',
+          '''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4}
 /// {@animation 100 200 http://host/path/to/video2.mp4}
 ''',
-      ),
-      // A second element with unnamed animations requires unique IDs as well.
-      (
-        'b.dart',
-        '''
+        ),
+        // A second element with unnamed animations requires unique IDs as well.
+        (
+          'b.dart',
+          '''
 /// First line.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4}
 /// {@animation 100 200 http://host/path/to/video2.mp4}
 ''',
-      ),
-    ]);
-    var docA = await libraryModel.processComment();
-    var docB = packageGraph.defaultPackage.libraries[1].documentation;
+        ),
+      ]);
+      var docA = await testBase.libraryModel.processComment();
+      var docB =
+          testBase.packageGraph.defaultPackage.libraries[1].documentation;
 
-    expectNoWarnings();
-    expect(docA, contains('<video id="animation_3"'));
-    expect(docA, contains('<video id="animation_4"'));
-    expect(docB, contains('<video id="animation_1"'));
-    expect(docB, contains('<video id="animation_2"'));
-  }
+      testBase.expectNoWarnings();
+      expect(docA, contains('<video id="animation_3"'));
+      expect(docA, contains('<video id="animation_4"'));
+      expect(docB, contains('<video id="animation_1"'));
+      expect(docB, contains('<video id="animation_2"'));
+    });
 
-  void test_docImport() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// @docImport 'dart:async' as async;
 ///
 /// End text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals('''
+      expect(doc, equals('''
 Text.
 
 
 
 End text.'''));
-  }
+    });
 
-  void test_docImport_onlyLine() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_onlyLine', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// @docImport 'dart:async' as async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals(''));
-  }
+      expect(doc, equals(''));
+    });
 
-  void test_docImport_onlyLine_moreWhitespace() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_onlyLine_moreWhitespace', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 ///   @docImport   'dart:async'   as   async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals(''));
-  }
+      expect(doc, equals(''));
+    });
 
-  void test_docImport_consecutiveLines() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_consecutiveLines', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// @docImport 'dart:async' as async;
 /// @docImport 'dart:isolate' as isolate;
 /// @docImport 'dart:math' as math;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals(''));
-  }
+      expect(doc, equals(''));
+    });
 
-  void test_docImport_multipleLines() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_multipleLines', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// One.
 /// @docImport 'dart:async' as async;
 /// Two.
 /// @docImport 'dart:isolate' as isolate;
 /// Three.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals('''
+      expect(doc, equals('''
 One.
 
 Two.
 
 Three.'''));
-  }
+    });
 
-  void test_docImport_precedingText() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_precedingText', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 // Copyright such-and-such.
 
 /// @docImport 'dart:async' as async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, equals(''));
-  }
+      expect(doc, equals(''));
+    });
 
-  void test_docImport_overshoot() async {
-    // Force \r\n line endings to simulate index drift if the analyzer normalizes it to \n.
-    // We use many lines to ensure the shift overshoots the string length and throws RangeError.
-    var lines = List.generate(50, (i) => '/// Line $i').join('\n');
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_overshoot', () async {
+      // Force \r\n line endings to simulate index drift if the analyzer normalizes it to \n.
+      // We use many lines to ensure the shift overshoots the string length and throws RangeError.
+      var lines = List.generate(50, (i) => '/// Line $i').join('\n');
+      await testBase.writePackageWithCommentedLibrary('''
 $lines
 /// @docImport 'dart:async' as async;
 '''
-        .replaceAll('\n', '\r\n'));
-    var doc = libraryModel.documentation;
+          .replaceAll('\n', '\r\n'));
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, List.generate(50, (i) => 'Line $i').join('\n'));
-  }
+      expect(doc, List.generate(50, (i) => 'Line $i').join('\n'));
+    });
 
-  void test_docImport_ignoreLine() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_ignoreLine', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 var x = 1;
 /// Line 1
 // ignore: something
 /// Line 2
 /// @docImport 'dart:async' as async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2''');
-  }
+    });
 
-  void test_docImport_ignoreLine_justBeforeDocImport() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_ignoreLine_justBeforeDocImport', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Line 1
 /// Line 2
 // ignore: something
 /// @docImport 'dart:async' as async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2''');
-  }
+    });
 
-  void test_docImport_ignoreBlock() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_ignoreBlock', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Line 1
 /// Line 2
 /* ignore: something */
 /// @docImport 'dart:async' as async;
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2''');
-  }
+    });
 
-  void test_docImport_blockForm() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_blockForm', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1
  * Line 2
  @docImport 'dart:async' as async;
  */
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2''');
-  }
+    });
 
-  void test_docImport_blockForm2() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_blockForm2', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1
  * Line 2
  @docImport 'dart:async' as async;
  @docImport 'dart:math' as math;
  */
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2''');
-  }
+    });
 
-  void test_docImport_blockForm_interleavedComment() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_docImport_blockForm_interleavedComment', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /** Line 1
  * Line 2
  /* ignore: something */
  @docImport 'dart:async' as async;
  */
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expect(doc, '''
+      expect(doc, '''
 Line 1
 Line 2
 /* ignore: something */''');
-  }
+    });
 
-  void test_animationDirectiveHasFewerThanThreeArguments() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasFewerThanThreeArguments', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 http://host/path/to/video.mp4 id=barHerderAnimation}
@@ -388,18 +389,18 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'Invalid @animation directive, "{@animation 100 '
-          'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
-          'Animation directives must be of the form "{@animation WIDTH '
-          'HEIGHT URL [id=ID]}"'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'Invalid @animation directive, "{@animation 100 '
+            'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
+            'Animation directives must be of the form "{@animation WIDTH '
+            'HEIGHT URL [id=ID]}"'),
+      );
+    });
 
-  void test_animationDirectiveHasMoreThanFourArguments() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasMoreThanFourArguments', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200 300 400 http://host/path/to/video.mp4 id=barHerderAnimation}
@@ -407,18 +408,18 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'Invalid @animation directive, "{@animation 100 200 300 400 '
-          'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
-          'Animation directives must be of the form "{@animation WIDTH '
-          'HEIGHT URL [id=ID]}"'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'Invalid @animation directive, "{@animation 100 200 300 400 '
+            'http://host/path/to/video.mp4 id=barHerderAnimation}"\n'
+            'Animation directives must be of the form "{@animation WIDTH '
+            'HEIGHT URL [id=ID]}"'),
+      );
+    });
 
-  void test_animationDirectiveHasNonUniqueIdentifier() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasNonUniqueIdentifier', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id=barHerderAnimation}
@@ -427,15 +428,16 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning('An animation has a non-unique identifier, '
-          '"barHerderAnimation". Animation identifiers must be unique.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'An animation has a non-unique identifier, '
+            '"barHerderAnimation". Animation identifiers must be unique.'),
+      );
+    });
 
-  void test_animationDirectiveHasAnInvalidIdentifier() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasAnInvalidIdentifier', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 id=not-valid}
@@ -443,17 +445,17 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'An animation has an invalid identifier, "not-valid". The '
-          'identifier can only contain letters, numbers and underscores, and '
-          'must not begin with a number.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'An animation has an invalid identifier, "not-valid". The '
+            'identifier can only contain letters, numbers and underscores, and '
+            'must not begin with a number.'),
+      );
+    });
 
-  void test_animationDirectiveHasMalformedWidth() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasMalformedWidth', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100px 200 http://host/path/to/video.mp4 id=barHerderAnimation}
@@ -461,16 +463,16 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'An animation has an invalid width (barHerderAnimation), '
-          '"100px". The width must be an integer.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'An animation has an invalid width (barHerderAnimation), '
+            '"100px". The width must be an integer.'),
+      );
+    });
 
-  void test_animationDirectiveHasMalformedHeight() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasMalformedHeight', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200px http://host/path/to/video.mp4 id=barHerderAnimation}
@@ -478,16 +480,16 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'An animation has an invalid height (barHerderAnimation), '
-          '"200px". The height must be an integer.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'An animation has an invalid height (barHerderAnimation), '
+            '"200px". The height must be an integer.'),
+      );
+    });
 
-  void test_animationDirectiveHasUnknownParameter() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_animationDirectiveHasUnknownParameter', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@animation 100 200 http://host/path/to/video.mp4 name=barHerderAnimation}
@@ -495,16 +497,16 @@ Line 2
 /// End text.
 ''');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'The {@animation ...} directive was called with invalid '
-          'parameters. FormatException: Could not find an option named'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'The {@animation ...} directive was called with invalid '
+            'parameters. FormatException: Could not find an option named'),
+      );
+    });
 
-  void test_processesTemplateDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesTemplateDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@template abc}
@@ -513,53 +515,53 @@ Line 2
 ///
 /// End text.
 ''');
-    var doc = await libraryModel.processComment();
+      var doc = await testBase.libraryModel.processComment();
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 {@macro abc}
 
 End text.'''));
-  }
+    });
 
-  void test_processesLeadingTemplateDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesLeadingTemplateDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// {@template abc}
 /// Template text.
 /// {@endtemplate}
 ///
 /// End text.
 ''');
-    var doc = await libraryModel.processComment();
+      var doc = await testBase.libraryModel.processComment();
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 {@macro abc}
 
 End text.'''));
-  }
+    });
 
-  void test_processesTrailingTemplateDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesTrailingTemplateDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@template abc}
 /// Template text.
 /// {@endtemplate}
 ''');
-    var doc = await libraryModel.processComment();
+      var doc = await testBase.libraryModel.processComment();
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 {@macro abc}'''));
-  }
+    });
 
-  void test_processesTemplateDirectiveWithoutBlankLineFollowing() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesTemplateDirectiveWithoutBlankLineFollowing', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@template abc}
@@ -567,252 +569,258 @@ Text.
 /// {@endtemplate}
 /// End text.
 ''');
-    var doc = await libraryModel.processComment();
+      var doc = await testBase.libraryModel.processComment();
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 {@macro abc}
 End text.'''));
-  }
+    });
 
-  void test_allowsWhitespaceAroundTemplateDirectiveName() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_allowsWhitespaceAroundTemplateDirectiveName', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// {@template    abc    }
 /// Template text.
 /// {@endtemplate}
 ''');
-    var doc = await libraryModel.processComment();
+      var doc = await testBase.libraryModel.processComment();
 
-    expectNoWarnings();
-    expect(doc, equals('{@macro abc}'));
-  }
+      testBase.expectNoWarnings();
+      expect(doc, equals('{@macro abc}'));
+    });
 
-  void test_leavesInjectHtmlDirectiveUnprocessedWhenDisabled() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_leavesInjectHtmlDirectiveUnprocessedWhenDisabled', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@inject-html}<script></script>{@end-inject-html}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 {@inject-html}<script></script>{@end-inject-html}'''));
-  }
+    });
 
-  void test_leavesToolUnprocessedWhenDisabled() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_leavesToolUnprocessedWhenDisabled', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@tool date}{@end-tool}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 {@tool date}{@end-tool}'''));
-  }
+    });
 
-  void test_processesInjectHtmlDirectiveWhenEnabled() async {
-    await writePackageWithCommentedLibrary(
-      additionalArguments: ['--inject-html'],
-      '''
+    test('test_processesInjectHtmlDirectiveWhenEnabled', () async {
+      await testBase.writePackageWithCommentedLibrary(
+        additionalArguments: ['--inject-html'],
+        '''
 /// Text.
 ///
 /// {@inject-html}<script></script>{@end-inject-html}
 ''',
-    );
-    libraryModel = packageGraph.defaultPackage.libraries.first;
-    var doc = libraryModel.documentation;
+      );
+      testBase.libraryModel =
+          testBase.packageGraph.defaultPackage.libraries.first;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(doc, equals('''
+      testBase.expectNoWarnings();
+      expect(doc, equals('''
 Text.
 
 
 <dartdoc-html>6829def5ec06d211fa90fe69a58213ae901f3ee4</dartdoc-html>
 '''));
-  }
+    });
 
-  void test_processesYoutubeDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesYoutubeDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@youtube 100 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}
 ///
 /// End text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(
-      doc,
-      matches(
-        RegExp(
-          '^Text.\n\n+'
-          r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*\n\n+'
-          r'End text.$',
-          multiLine: true,
-          dotAll: true,
+      testBase.expectNoWarnings();
+      expect(
+        doc,
+        matches(
+          RegExp(
+            '^Text.\n\n+'
+            r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*\n\n+'
+            r'End text.$',
+            multiLine: true,
+            dotAll: true,
+          ),
         ),
-      ),
-    );
-  }
+      );
+    });
 
-  void test_processesLeadingYoutubeDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesLeadingYoutubeDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// {@youtube 100 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}
 ///
 /// End text.
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(
-      doc,
-      matches(
-        RegExp(
-          r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*\n\n+'
-          r'End text.$',
-          multiLine: true,
-          dotAll: true,
+      testBase.expectNoWarnings();
+      expect(
+        doc,
+        matches(
+          RegExp(
+            r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*\n\n+'
+            r'End text.$',
+            multiLine: true,
+            dotAll: true,
+          ),
         ),
-      ),
-    );
-  }
+      );
+    });
 
-  void test_processesTrailingYoutubeDirective() async {
-    await writePackageWithCommentedLibrary('''
+    test('test_processesTrailingYoutubeDirective', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// {@youtube 100 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}
 ''');
-    var doc = libraryModel.documentation;
+      var doc = testBase.libraryModel.documentation;
 
-    expectNoWarnings();
-    expect(
-      doc,
-      matches(
-        RegExp(
-          '^Text.\n\n+'
-          r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*$',
-          multiLine: true,
-          dotAll: true,
+      testBase.expectNoWarnings();
+      expect(
+        doc,
+        matches(
+          RegExp(
+            '^Text.\n\n+'
+            r'<iframe src="https://www.youtube.com/embed/oHg5SJYRHA0\?rel=0".*</iframe>\s*$',
+            multiLine: true,
+            dotAll: true,
+          ),
         ),
-      ),
-    );
-  }
+      );
+    });
 
-  void test_youtubeDirectiveHasLessThanThreeArguments() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasLessThanThreeArguments', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning('Invalid @youtube directive, '
-          '"{@youtube 100 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
-          'YouTube directives must be of the form '
-          '"{@youtube WIDTH HEIGHT URL}"'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning('Invalid @youtube directive, '
+            '"{@youtube 100 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
+            'YouTube directives must be of the form '
+            '"{@youtube WIDTH HEIGHT URL}"'),
+      );
+    });
 
-  void test_youtubeDirectiveHasMoreThanThreeArguments() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 200 300 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasMoreThanThreeArguments', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 200 300 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning('Invalid @youtube directive, '
-          '"{@youtube 100 200 300 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
-          'YouTube directives must be of the form '
-          '"{@youtube WIDTH HEIGHT URL}"'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning('Invalid @youtube directive, '
+            '"{@youtube 100 200 300 https://www.youtube.com/watch?v=oHg5SJYRHA0}"\n'
+            'YouTube directives must be of the form '
+            '"{@youtube WIDTH HEIGHT URL}"'),
+      );
+    });
 
-  void test_youtubeDirectiveHasMalformedWidth() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100px 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasMalformedWidth', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100px 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'A @youtube directive has an invalid width, "100px". '
-          'The width must be a positive integer.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'A @youtube directive has an invalid width, "100px". '
+            'The width must be a positive integer.'),
+      );
+    });
 
-  void test_youtubeDirectiveHasNegativeWidth() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube -100 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasNegativeWidth', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube -100 200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'The {@youtube ...} directive was called with invalid '
-          'parameters. FormatException: Could not find an option with '
-          'short name "-1".'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'The {@youtube ...} directive was called with invalid '
+            'parameters. FormatException: Could not find an option with '
+            'short name "-1".'),
+      );
+    });
 
-  void test_youtubeDirectiveHasMalformedHeight() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 200px https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasMalformedHeight', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 200px https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'A @youtube directive has an invalid height, "200px". The height '
-          'must be a positive integer.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'A @youtube directive has an invalid height, "200px". The height '
+            'must be a positive integer.'),
+      );
+    });
 
-  void test_youtubeDirectiveHasNegativeHeight() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 -200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasNegativeHeight', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 -200 https://www.youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning(
-          'The {@youtube ...} directive was called with invalid '
-          'parameters. FormatException: Could not find an option with '
-          'short name "-2".'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'The {@youtube ...} directive was called with invalid '
+            'parameters. FormatException: Could not find an option with '
+            'short name "-2".'),
+      );
+    });
 
-  void test_youtubeDirectiveHasInvalidUrl() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 200 https://www.not-youtube.com/watch?v=oHg5SJYRHA0}');
+    test('test_youtubeDirectiveHasInvalidUrl', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 200 https://www.not-youtube.com/watch?v=oHg5SJYRHA0}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning('A @youtube directive has an invalid URL: '
-          '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0". Supported '
-          'YouTube URLs have the following format: '
-          'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'A @youtube directive has an invalid URL: '
+            '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0". Supported '
+            'YouTube URLs have the following format: '
+            'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
+      );
+    });
 
-  void test_youtubeDirectiveHasUrlWithExtraQueryParameters() async {
-    await writePackageWithCommentedLibrary(
-        '/// {@youtube 100 200 https://www.not-youtube.com/watch?v=oHg5SJYRHA0&a=1}');
+    test('test_youtubeDirectiveHasUrlWithExtraQueryParameters', () async {
+      await testBase.writePackageWithCommentedLibrary(
+          '/// {@youtube 100 200 https://www.not-youtube.com/watch?v=oHg5SJYRHA0&a=1}');
 
-    expect(
-      libraryModel,
-      hasInvalidParameterWarning('A @youtube directive has an invalid URL: '
-          '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0&a=1". '
-          'Supported YouTube URLs have the following format: '
-          'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
-    );
-  }
+      expect(
+        testBase.libraryModel,
+        testBase.hasInvalidParameterWarning(
+            'A @youtube directive has an invalid URL: '
+            '"https://www.not-youtube.com/watch?v=oHg5SJYRHA0&a=1". '
+            'Supported YouTube URLs have the following format: '
+            'https://www.youtube.com/watch?v=oHg5SJYRHA0.'),
+      );
+    });
 
+    // TODO(srawlins): More unit tests: @tool.
+  });
+}
+
+class _DocumentationCommentTest extends DocumentationCommentTestBase {
   Matcher hasInvalidParameterWarning(String message) =>
       hasWarning(PackageWarning.invalidParameter, message);
-
-// TODO(srawlins): More unit tests: @tool.
 }

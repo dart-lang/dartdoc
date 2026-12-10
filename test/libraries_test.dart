@@ -6,16 +6,213 @@ import 'package:analyzer/file_system/memory_file_system.dart';
 import 'package:analyzer_testing/utilities/extensions/resource_provider.dart';
 import 'package:dartdoc/src/model/model.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/test_descriptor_utils.dart' as d;
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(LibrariesTest);
-    defineReflectiveTests(LibrariesInAdditionalPackageTest);
+  group('LibrariesTest', () {
+    late DartdocTestBase testBase;
+
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'libraries');
+      await testBase.setUp();
+    });
+
+    test('test_publicLibrary', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        'var x = 1;',
+        libraryFilePath: 'lib/library.dart',
+      );
+
+      expect(library.name, 'libraries');
+      expect(library.qualifiedName, 'libraries');
+      expect(library.href, '${testBase.placeholder}libraries/');
+    });
+
+    test('test_library_containsClassWithSameNameAsDartSdk', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        'export "dart:io";',
+        libraryFilePath: 'lib/library.dart',
+      );
+
+      expect(library.classes.named('FileSystemEntity').linkedName,
+          '<a href="${testBase.dartSdkUrlPrefix}/dart-io/FileSystemEntity-class.html">FileSystemEntity</a>');
+    });
+
+    test('test_publicLibrary_unnamed', () async {
+      var library = (await testBase
+              .bootPackageFromFiles([d.file('lib/lib1.dart', 'library;')]))
+          .libraries
+          .named('lib1');
+
+      expect(library.name, 'lib1');
+      expect(library.qualifiedName, 'lib1');
+      expect(library.href, '${testBase.placeholder}lib1/');
+      expect(library.redirectingPath, 'lib1/lib1-library.html');
+    });
+
+    test('test_exportedLibrary', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        'var x = 1;',
+        libraryFilePath: 'lib/src/library.dart',
+        extraFiles: [
+          d.dir('lib', [
+            d.file('public.dart', '''
+export 'src/library.dart';
+''')
+          ]),
+        ],
+      );
+      expect(library.qualifiedName, 'libraries');
+      expect(library.name, 'libraries');
+      expect(library.href, '${testBase.placeholder}public/');
+    });
+
+    test('test_documentationComment_beforeLibraryDirective', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/// Docs for the library.
+library;
+
+/// Not library docs.
+import 'dart:async';
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.hasDocumentationComment, isTrue);
+      expect(library.documentation, 'Docs for the library.');
+    });
+
+    test('test_documentationComment_beforeNamedLibraryDirective', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/// Docs for the library.
+library lib1;
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.documentation, 'Docs for the library.');
+    });
+
+    // Without a `library` directive, the analyzer attaches the doc comment of
+    // the first directive to the library. The documentation comment
+    // specification does not recognize that placement, so dartdoc ignores it.
+    test('test_documentationComment_noLibraryDirective_beforeImport', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/// Not library docs.
+import 'dart:async';
+
+class C {}
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.hasDocumentationComment, isFalse);
+      expect(library.documentationComment, isNull);
+      expect(library.documentation, isEmpty);
+      expect(library.classes.named('C').documentation, isEmpty);
+    });
+
+    test('test_documentationComment_noLibraryDirective_beforeExport', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/** Not library docs. */
+export 'dart:async' show Future;
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.hasDocumentationComment, isFalse);
+      expect(library.documentation, isEmpty);
+    });
+
+    test('test_documentationComment_noLibraryDirective_beforePart', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/// Not library docs.
+part 'lib1_part.dart';
+'''),
+        d.file('lib/lib1_part.dart', '''
+part of 'lib1.dart';
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.hasDocumentationComment, isFalse);
+      expect(library.documentation, isEmpty);
+    });
+
+    test('test_documentationComment_noDirectives', () async {
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', '''
+/// Docs for C.
+class C {}
+'''),
+      ]))
+          .libraries
+          .named('lib1');
+
+      expect(library.hasDocumentationComment, isFalse);
+      expect(library.documentation, isEmpty);
+      expect(library.classes.named('C').documentation, 'Docs for C.');
+    });
+  });
+  group('LibrariesInAdditionalPackageTest', () {
+    late _LibrariesInAdditionalPackageTest testBase;
+
+    setUp(() async {
+      testBase = _LibrariesInAdditionalPackageTest();
+      await testBase.setUp();
+    });
+
+    test('test_dependencyPackageLibrary_noLibraryDirective', () async {
+      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+          d.file('lib/lib2.dart', '// No content.'));
+      var library = graph.libraries.named('lib2');
+
+      expect(library.name, 'lib2');
+      expect(library.qualifiedName, 'lib2');
+      expect(library.href, '${testBase.placeholder}package-two_lib2/');
+      expect(
+        library.redirectingPath,
+        'package-two_lib2/package-two_lib2-library.html',
+      );
+    });
+
+    test('test_dependencyPackageLibrary_unnamedLibraryDirective', () async {
+      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+          d.file('lib/lib2.dart', 'library;'));
+      var library = graph.libraries.named('lib2');
+
+      expect(library.name, 'lib2');
+      expect(library.qualifiedName, 'lib2');
+      expect(library.href, '${testBase.placeholder}package-two_lib2/');
+      expect(
+        library.redirectingPath,
+        'package-two_lib2/package-two_lib2-library.html',
+      );
+    });
+
+    test('test_dependencyPackageLibrary_namedLibraryDirective', () async {
+      var graph = await testBase.bootPackageWithInnerPackageLibrary(
+          d.file('lib/lib2.dart', 'library lib2;'));
+      var library = graph.libraries.named('lib2');
+
+      expect(library.name, 'lib2');
+      expect(library.qualifiedName, 'lib2');
+      expect(library.href, '${testBase.placeholder}lib2/');
+      expect(library.redirectingPath, 'lib2/lib2-library.html');
+    });
   });
 
   // TODO(srawlins): Migrate to test_reflective_loader tests.
@@ -159,161 +356,7 @@ A doc comment.
   });
 }
 
-@reflectiveTest
-class LibrariesTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'libraries';
-
-  void test_publicLibrary() async {
-    var library = await bootPackageWithLibrary(
-      'var x = 1;',
-      libraryFilePath: 'lib/library.dart',
-    );
-
-    expect(library.name, 'libraries');
-    expect(library.qualifiedName, 'libraries');
-    expect(library.href, '${placeholder}libraries/');
-  }
-
-  void test_library_containsClassWithSameNameAsDartSdk() async {
-    var library = await bootPackageWithLibrary(
-      'export "dart:io";',
-      libraryFilePath: 'lib/library.dart',
-    );
-
-    expect(library.classes.named('FileSystemEntity').linkedName,
-        '<a href="$dartSdkUrlPrefix/dart-io/FileSystemEntity-class.html">FileSystemEntity</a>');
-  }
-
-  void test_publicLibrary_unnamed() async {
-    var library =
-        (await bootPackageFromFiles([d.file('lib/lib1.dart', 'library;')]))
-            .libraries
-            .named('lib1');
-
-    expect(library.name, 'lib1');
-    expect(library.qualifiedName, 'lib1');
-    expect(library.href, '${placeholder}lib1/');
-    expect(library.redirectingPath, 'lib1/lib1-library.html');
-  }
-
-  void test_exportedLibrary() async {
-    var library = await bootPackageWithLibrary(
-      'var x = 1;',
-      libraryFilePath: 'lib/src/library.dart',
-      extraFiles: [
-        d.dir('lib', [
-          d.file('public.dart', '''
-export 'src/library.dart';
-''')
-        ]),
-      ],
-    );
-    expect(library.qualifiedName, 'libraries');
-    expect(library.name, 'libraries');
-    expect(library.href, '${placeholder}public/');
-  }
-
-  void test_documentationComment_beforeLibraryDirective() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/// Docs for the library.
-library;
-
-/// Not library docs.
-import 'dart:async';
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.hasDocumentationComment, isTrue);
-    expect(library.documentation, 'Docs for the library.');
-  }
-
-  void test_documentationComment_beforeNamedLibraryDirective() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/// Docs for the library.
-library lib1;
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.documentation, 'Docs for the library.');
-  }
-
-  /// Without a `library` directive, the analyzer attaches the doc comment of
-  /// the first directive to the library. The documentation comment
-  /// specification does not recognize that placement, so dartdoc ignores it.
-  void test_documentationComment_noLibraryDirective_beforeImport() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/// Not library docs.
-import 'dart:async';
-
-class C {}
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.hasDocumentationComment, isFalse);
-    expect(library.documentationComment, isNull);
-    expect(library.documentation, isEmpty);
-    expect(library.classes.named('C').documentation, isEmpty);
-  }
-
-  void test_documentationComment_noLibraryDirective_beforeExport() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/** Not library docs. */
-export 'dart:async' show Future;
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.hasDocumentationComment, isFalse);
-    expect(library.documentation, isEmpty);
-  }
-
-  void test_documentationComment_noLibraryDirective_beforePart() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/// Not library docs.
-part 'lib1_part.dart';
-'''),
-      d.file('lib/lib1_part.dart', '''
-part of 'lib1.dart';
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.hasDocumentationComment, isFalse);
-    expect(library.documentation, isEmpty);
-  }
-
-  void test_documentationComment_noDirectives() async {
-    var library = (await bootPackageFromFiles([
-      d.file('lib/lib1.dart', '''
-/// Docs for C.
-class C {}
-'''),
-    ]))
-        .libraries
-        .named('lib1');
-
-    expect(library.hasDocumentationComment, isFalse);
-    expect(library.documentation, isEmpty);
-    expect(library.classes.named('C').documentation, 'Docs for C.');
-  }
-}
-
-@reflectiveTest
-class LibrariesInAdditionalPackageTest extends DartdocTestBase {
+class _LibrariesInAdditionalPackageTest extends DartdocTestBase {
   @override
   String get libraryName => 'libraries';
 
@@ -347,44 +390,5 @@ version: 0.0.1
         '--auto-include-dependencies',
       ],
     );
-  }
-
-  void test_dependencyPackageLibrary_noLibraryDirective() async {
-    var graph = await bootPackageWithInnerPackageLibrary(
-        d.file('lib/lib2.dart', '// No content.'));
-    var library = graph.libraries.named('lib2');
-
-    expect(library.name, 'lib2');
-    expect(library.qualifiedName, 'lib2');
-    expect(library.href, '${placeholder}package-two_lib2/');
-    expect(
-      library.redirectingPath,
-      'package-two_lib2/package-two_lib2-library.html',
-    );
-  }
-
-  void test_dependencyPackageLibrary_unnamedLibraryDirective() async {
-    var graph = await bootPackageWithInnerPackageLibrary(
-        d.file('lib/lib2.dart', 'library;'));
-    var library = graph.libraries.named('lib2');
-
-    expect(library.name, 'lib2');
-    expect(library.qualifiedName, 'lib2');
-    expect(library.href, '${placeholder}package-two_lib2/');
-    expect(
-      library.redirectingPath,
-      'package-two_lib2/package-two_lib2-library.html',
-    );
-  }
-
-  void test_dependencyPackageLibrary_namedLibraryDirective() async {
-    var graph = await bootPackageWithInnerPackageLibrary(
-        d.file('lib/lib2.dart', 'library lib2;'));
-    var library = graph.libraries.named('lib2');
-
-    expect(library.name, 'lib2');
-    expect(library.qualifiedName, 'lib2');
-    expect(library.href, '${placeholder}lib2/');
-    expect(library.redirectingPath, 'lib2/lib2-library.html');
   }
 }

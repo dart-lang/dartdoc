@@ -5,44 +5,41 @@
 import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/render/parameter_renderer.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(TypesTest);
-  });
-}
+  group('TypesTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class TypesTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'types';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'types');
+      await testBase.setUp();
+    });
 
-  void test_setter_functionTypedParameter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setter_functionTypedParameter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   set f(p(int a, List<int> b)) {}
 }
 ''');
-    var f = library.field('C', 'f');
-    expect(f.modelType.linkedName, matchesCompressed('''
+      var f = library.field('C', 'f');
+      expect(f.modelType.linkedName, matchesCompressed('''
         dynamic Function
         <span class="signature">\\(
           <span class="parameter" id="p-param-a">
             <span class="type-annotation">
-              <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+              <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
             </span>
             <span class="parameter-name">a</span>,
           </span>
           <span class="parameter" id="p-param-b">
             <span class="type-annotation">
-              <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+              <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
               <span class="signature">&lt;<wbr>
                 <span class="type-parameter">
-                  <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+                  <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
                 </span>&gt;
               </span>
             </span>
@@ -50,161 +47,163 @@ class C {
           </span>\\)
         </span>
       '''));
-  }
+    });
 
-  void test_field_substitutedTypes() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_field_substitutedTypes', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {
   List<T>? f;
 }
 class D extends C<int> {}
 ''');
-    var f = library.field('D', 'f');
-    expect(f.modelType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var f = library.field('D', 'f');
+      expect(f.modelType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_getter_substitutedTypes() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_getter_substitutedTypes', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {
   List<T> get f => [];
 }
 class D extends C<int> {}
 ''');
-    var f = library.field('D', 'f').getter!;
-    expect(f.modelType.returnType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var f = library.field('D', 'f').getter!;
+      expect(f.modelType.returnType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_setterParameter_substitutedTypes() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_setterParameter_substitutedTypes', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {
   set f(List<T> p) {}
 }
 class D extends C<int> {}
 ''');
-    var f = library.field('D', 'f').setter!;
-    expect(f.parameters.first.modelType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var f = library.field('D', 'f').setter!;
+      expect(f.parameters.first.modelType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_methodReturnType() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_methodReturnType', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 abstract class C {
   List<int> m();
 }
 ''');
-    var m = library.method('C', 'm');
-    expect(m.modelType.returnType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var m = library.method('C', 'm');
+      expect(m.modelType.returnType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_methodReturnType_substitutedTypes() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_methodReturnType_substitutedTypes', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 abstract class C<T> {
   List<T> m();
 }
 class D extends C<int> {}
 ''');
-    var m = library.method('D', 'm');
-    expect(m.modelType.returnType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var m = library.method('D', 'm');
+      expect(m.modelType.returnType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_methodReturnType_parameterizedTypedef() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_methodReturnType_parameterizedTypedef', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 typedef String TD<T>(T p);
 abstract class C {
   TD<int> m();
 }
 ''');
-    var m = library.method('C', 'm');
-    expect(m.modelType.returnType.linkedName, matchesCompressed('''
+      var m = library.method('C', 'm');
+      expect(m.modelType.returnType.linkedName, matchesCompressed('''
         <a href="${htmlBasePlaceholder}types/TD.html">TD</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_methodReturnType_substitutedTypes_parameterizedTypedef() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_methodReturnType_substitutedTypes_parameterizedTypedef',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 typedef String TD<T>(T p);
 abstract class C<T> {
   TD<T> m();
 }
 class D extends C<int> {}
 ''');
-    var m = library.method('D', 'm');
-    expect(m.modelType.returnType.linkedName, matchesCompressed('''
+      var m = library.method('D', 'm');
+      expect(m.modelType.returnType.linkedName, matchesCompressed('''
         <a href="${htmlBasePlaceholder}types/TD.html">TD</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
 
-  void test_operatorTypes_substitutedTypes() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_operatorTypes_substitutedTypes', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 abstract class C<T> {
   List<T> operator +(List<T> p);
 }
 class D extends C<int> {}
 ''');
-    var plus = library.operator('D', 'operator +');
-    expect(plus.modelType.returnType.linkedName, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var plus = library.operator('D', 'operator +');
+      expect(plus.modelType.returnType.linkedName, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-    var renderedParameter =
-        ParameterRendererHtml().renderLinkedParams(plus.parameters);
-    expect(renderedParameter, matchesCompressed('''
-        <a href="$dartCoreUrlPrefix/List-class.html">List</a>
+      var renderedParameter =
+          ParameterRendererHtml().renderLinkedParams(plus.parameters);
+      expect(renderedParameter, matchesCompressed('''
+        <a href="${testBase.dartCoreUrlPrefix}/List-class.html">List</a>
         <span class="signature">&lt;<wbr>
           <span class="type-parameter">
-            <a href="$dartCoreUrlPrefix/int-class.html">int</a>
+            <a href="${testBase.dartCoreUrlPrefix}/int-class.html">int</a>
           </span>&gt;
         </span>
       '''));
-  }
+    });
+  });
 }
 
 extension on Library {

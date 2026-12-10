@@ -5,210 +5,213 @@
 import 'package:dartdoc/src/markdown_processor.dart';
 import 'package:dartdoc/src/model/model.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/test_descriptor_utils.dart' as d;
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ExtensionMethodsTest);
-    defineReflectiveTests(ExtensionMethodsExportTest);
-  });
-}
+  group('ExtensionMethodsTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class ExtensionMethodsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'extension_methods';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'extension_methods');
+      await testBase.setUp();
+    });
 
-  void test_applicability_extensionOnClass_couldApplyToSameClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnClass_couldApplyToSameClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {}
 extension Ex on C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void test_applicability_extensionOnClass_couldApplyToDifferentClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnClass_couldApplyToDifferentClass',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {}
 extension Ex on int {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
+    });
 
-  void test_applicability_extensionOnClass_couldApplyToSubclass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnClass_couldApplyToSubclass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {}
 class D extends C {}
 extension Ex on C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
+    });
 
-  void test_applicability_extensionOnClass_couldApplyToInstantiation() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnClass_couldApplyToInstantiation',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 extension Ex on C<int> {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void
-      test_applicability_extensionOnClass_couldApplyToSubclassInstantiation() async {
-    var library = await bootPackageWithLibrary('''
+    test(
+        'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 class D<T> extends C<T> {}
 extension Ex on C<int> {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
+    });
 
-  void
-      test_applicability_extensionOnClass_couldApplyToSubclassInstantiation2() async {
-    var library = await bootPackageWithLibrary('''
+    test(
+        'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation2',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 class D extends C<String> {}
 extension Ex on C<int> {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('D')), isFalse);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('D')), isFalse);
+    });
 
-  void test_applicability_extensionOnObject_couldApplyToClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnObject_couldApplyToClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on Object {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void test_applicability_extensionOnObject_couldApplyToMixin() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnObject_couldApplyToMixin', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on Object {}
 mixin M {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.mixins.named('M')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.mixins.named('M')), isTrue);
+    });
 
-  void test_applicability_extensionOnDynamic_couldApplyToClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnDynamic_couldApplyToClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on dynamic {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void test_applicability_extensionOnDynamic_alwaysApplies() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnDynamic_alwaysApplies', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on dynamic {}
 ''');
-    expect(library.extensions.named('Ex').alwaysApplies, isTrue);
-  }
+      expect(library.extensions.named('Ex').alwaysApplies, isTrue);
+    });
 
-  void test_applicability_extensionOnVoid_couldApplyToClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnVoid_couldApplyToClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on void {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void test_applicability_extensionOnNull_couldApplyToClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnNull_couldApplyToClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on Null {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
+    });
 
-  void test_applicability_extensionOnTypeVariable_couldApplyToClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnTypeVariable_couldApplyToClass',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex<T> on T {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+    });
 
-  void test_applicability_extensionOnTypeVariable_alwaysApplies() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_applicability_extensionOnTypeVariable_alwaysApplies', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex<T> on T {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.alwaysApplies, isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.alwaysApplies, isTrue);
+    });
 
-  void
-      test_applicability_extensionOnTypeVariableWithBound_couldApplyToSubtypeOfBound() async {
-    var library = await bootPackageWithLibrary('''
+    test(
+        'test_applicability_extensionOnTypeVariableWithBound_couldApplyToSubtypeOfBound',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {}
 class D extends C {}
 extension Ex<T extends C> on T {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
+    });
 
-  void
-      test_applicability_extensionOnTypeVariableWithBound_couldApplyToUnrelated() async {
-    var library = await bootPackageWithLibrary('''
+    test(
+        'test_applicability_extensionOnTypeVariableWithBound_couldApplyToUnrelated',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex<T extends num> on T {}
 class C {}
 ''');
-    var ex = library.extensions.named('Ex');
-    expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
-  }
+      var ex = library.extensions.named('Ex');
+      expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
+    });
 
-  void test_referenceToExtension() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceToExtension', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on int {}
 
 /// Text [Ex].
 var f() {}
 ''');
 
-    var f = library.functions.named('f');
-    expect(f.fullyQualifiedName, 'extension_methods.f');
-    expect(
-      f.documentationAsHtml,
-      contains('<a href="$linkPrefix/Ex.html">Ex</a>'),
-    );
-  }
+      var f = library.functions.named('f');
+      expect(f.fullyQualifiedName, 'extension_methods.f');
+      expect(
+        f.documentationAsHtml,
+        contains('<a href="${testBase.linkPrefix}/Ex.html">Ex</a>'),
+      );
+    });
 
-  void test_referenceToMissingElement_onExtensionMember() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceToMissingElement_onExtensionMember', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension E on int {
   /// Text [NotFound] text.
   int get f => 7;
 }
 ''');
 
-    var f = library.extensions.first.instanceFields.first;
-    expect(f.fullyQualifiedName, 'extension_methods.E.f');
-    // We are primarily testing that dartdoc does not crash when trying to
-    // resolve an unknown reference, from the position of an extension member.
-    expect(
-      f.documentationAsHtml,
-      contains('<p>Text <code>NotFound</code> text.</p>'),
-    );
-  }
+      var f = library.extensions.first.instanceFields.first;
+      expect(f.fullyQualifiedName, 'extension_methods.E.f');
+      // We are primarily testing that dartdoc does not crash when trying to
+      // resolve an unknown reference, from the position of an extension member.
+      expect(
+        f.documentationAsHtml,
+        contains('<p>Text <code>NotFound</code> text.</p>'),
+      );
+    });
 
-  void test_referenceToExtensionMethod() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceToExtensionMethod', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on int {
   void m() {}
 }
@@ -217,16 +220,16 @@ extension Ex on int {
 var f() {}
 ''');
 
-    var f = library.functions.named('f');
-    expect(f.fullyQualifiedName, 'extension_methods.f');
-    expect(
-      f.documentationAsHtml,
-      contains('<a href="$linkPrefix/Ex/m.html">Ex.m</a>'),
-    );
-  }
+      var f = library.functions.named('f');
+      expect(f.fullyQualifiedName, 'extension_methods.f');
+      expect(
+        f.documentationAsHtml,
+        contains('<a href="${testBase.linkPrefix}/Ex/m.html">Ex.m</a>'),
+      );
+    });
 
-  void test_referenceToExtensionGetter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceToExtensionGetter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on int {
   bool get b => true;
 }
@@ -235,16 +238,16 @@ extension Ex on int {
 var f() {}
 ''');
 
-    var f = library.functions.named('f');
-    expect(f.fullyQualifiedName, 'extension_methods.f');
-    expect(
-      f.documentationAsHtml,
-      contains('<a href="$linkPrefix/Ex/b.html">Ex.b</a>'),
-    );
-  }
+      var f = library.functions.named('f');
+      expect(f.fullyQualifiedName, 'extension_methods.f');
+      expect(
+        f.documentationAsHtml,
+        contains('<a href="${testBase.linkPrefix}/Ex/b.html">Ex.b</a>'),
+      );
+    });
 
-  void test_referenceToExtensionSetter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_referenceToExtensionSetter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension Ex on int {
   set b(int value) {}
 }
@@ -253,19 +256,54 @@ extension Ex on int {
 var f() {}
 ''');
 
-    var f = library.functions.named('f');
-    expect(f.fullyQualifiedName, 'extension_methods.f');
-    expect(
-      f.documentationAsHtml,
-      contains('<a href="$linkPrefix/Ex/b.html">Ex.b</a>'),
-    );
-  }
+      var f = library.functions.named('f');
+      expect(f.fullyQualifiedName, 'extension_methods.f');
+      expect(
+        f.documentationAsHtml,
+        contains('<a href="${testBase.linkPrefix}/Ex/b.html">Ex.b</a>'),
+      );
+    });
 
-  // TODO(srawlins): Test everything else about extensions.
+    // TODO(srawlins): Test everything else about extensions.
+  });
+  group('ExtensionMethodsExportTest', () {
+    late _ExtensionMethodsExportTest testBase;
+
+    setUp(() async {
+      testBase = _ExtensionMethodsExportTest();
+      await testBase.setUp();
+    });
+
+    test('test_reexportWithShow', () async {
+      await testBase.setupWith("export 'src/lib.dart' show C, Ex;");
+
+      var ex = testBase.package.extensions.named('Ex');
+      var m = ex.instanceMethods.named('m');
+      testBase.expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
+      testBase.expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
+    });
+
+    test('test_reexportWithHide', () async {
+      await testBase.setupWith("export 'src/lib.dart' hide A;");
+
+      var ex = testBase.package.extensions.named('Ex');
+      var m = ex.instanceMethods.named('m');
+      testBase.expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
+      testBase.expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
+    });
+
+    test('test_reexportFull', () async {
+      await testBase.setupWith("export 'src/lib.dart';");
+
+      var ex = testBase.package.extensions.named('Ex');
+      var m = ex.instanceMethods.named('m');
+      testBase.expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
+      testBase.expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
+    });
+  });
 }
 
-@reflectiveTest
-class ExtensionMethodsExportTest extends DartdocTestBase {
+class _ExtensionMethodsExportTest extends DartdocTestBase {
   @override
   String get libraryName => 'extension_methods';
 
@@ -313,32 +351,5 @@ var f() {}
       ])
     ]);
     package = packageGraph.defaultPackage;
-  }
-
-  void test_reexportWithShow() async {
-    await setupWith("export 'src/lib.dart' show C, Ex;");
-
-    var ex = package.extensions.named('Ex');
-    var m = ex.instanceMethods.named('m');
-    expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
-    expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
-  }
-
-  void test_reexportWithHide() async {
-    await setupWith("export 'src/lib.dart' hide A;");
-
-    var ex = package.extensions.named('Ex');
-    var m = ex.instanceMethods.named('m');
-    expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
-    expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
-  }
-
-  void test_reexportFull() async {
-    await setupWith("export 'src/lib.dart';");
-
-    var ex = package.extensions.named('Ex');
-    var m = ex.instanceMethods.named('m');
-    expectReferenceValidFromF('Ex', ex, '%one/Ex.html');
-    expectReferenceValidFromF('Ex.m', m, '%one/Ex/m.html');
   }
 }

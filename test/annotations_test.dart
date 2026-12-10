@@ -4,61 +4,58 @@
 
 import 'package:dartdoc/src/model/model.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(AnnotationTest);
-  });
-}
+  group('AnnotationTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class AnnotationTest extends DartdocTestBase {
-  @override
-  final libraryName = 'annotations';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'annotations');
+      await testBase.setUp();
+    });
 
-  void test_deprecatedConstant() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_deprecatedConstant', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 @deprecated
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="$dartCoreUrlPrefix/deprecated-constant.html">deprecated</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="$dartCoreUrlPrefix/deprecated-constant.html">deprecated</a>',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${testBase.dartCoreUrlPrefix}/deprecated-constant.html">deprecated</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${testBase.dartCoreUrlPrefix}/deprecated-constant.html">deprecated</a>',
+      );
+    });
 
-  void test_DeprecatedConstructorCall() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_DeprecatedConstructorCall', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 @Deprecated('text')
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="$dartCoreUrlPrefix/Deprecated/Deprecated.html">Deprecated</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="$dartCoreUrlPrefix/Deprecated/Deprecated.html">Deprecated</a>'
-      '(&#39;text&#39;)',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${testBase.dartCoreUrlPrefix}/Deprecated/Deprecated.html">Deprecated</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${testBase.dartCoreUrlPrefix}/Deprecated/Deprecated.html">Deprecated</a>'
+        '(&#39;text&#39;)',
+      );
+    });
 
-  void test_locallyDeclaredConstant() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstant', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation();
 }
@@ -68,23 +65,23 @@ const myAnnotation = MyAnnotation();
 @myAnnotation
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="${htmlBasePlaceholder}annotations/myAnnotation-constant.html">'
-      'myAnnotation</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="${htmlBasePlaceholder}annotations/myAnnotation-constant.html">'
-      'myAnnotation</a>',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${htmlBasePlaceholder}annotations/myAnnotation-constant.html">'
+        'myAnnotation</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${htmlBasePlaceholder}annotations/myAnnotation-constant.html">'
+        'myAnnotation</a>',
+      );
+    });
 
-  void test_locallyDeclaredConstant_private() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstant_private', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation();
 }
@@ -94,12 +91,12 @@ const _myAnnotation = MyAnnotation();
 @_myAnnotation
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, false);
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, false);
+    });
 
-  void test_locallyDeclaredStaticConstant() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredStaticConstant', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation();
 }
@@ -111,23 +108,23 @@ class C {
 @C.myAnnotation
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="${htmlBasePlaceholder}annotations/C/myAnnotation-constant.html">'
-      'myAnnotation</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="${htmlBasePlaceholder}annotations/C/myAnnotation-constant.html">'
-      'myAnnotation</a>',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${htmlBasePlaceholder}annotations/C/myAnnotation-constant.html">'
+        'myAnnotation</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${htmlBasePlaceholder}annotations/C/myAnnotation-constant.html">'
+        'myAnnotation</a>',
+      );
+    });
 
-  void test_locallyDeclaredStaticConstant_private() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredStaticConstant_private', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation();
 }
@@ -139,12 +136,12 @@ class C {
 @C._myAnnotation
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, false);
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, false);
+    });
 
-  void test_locallyDeclaredStaticConstant_privateClass() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredStaticConstant_privateClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation();
 }
@@ -156,12 +153,12 @@ class _C {
 @_C.myAnnotation
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, false);
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, false);
+    });
 
-  void test_locallyDeclaredConstructorCall() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstructorCall', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation(bool b);
 }
@@ -169,23 +166,23 @@ class MyAnnotation {
 @MyAnnotation(true)
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.html">'
-      'MyAnnotation</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.html">'
-      'MyAnnotation</a>(true)',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.html">'
+        'MyAnnotation</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.html">'
+        'MyAnnotation</a>(true)',
+      );
+    });
 
-  void test_locallyDeclaredConstructorCall_private() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstructorCall_private', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class _MyAnnotation {
   const _MyAnnotation(bool b);
 }
@@ -193,12 +190,12 @@ class _MyAnnotation {
 @_MyAnnotation(true)
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, false);
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, false);
+    });
 
-  void test_locallyDeclaredConstructorCall_named() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstructorCall_named', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation.named(bool b);
 }
@@ -206,23 +203,23 @@ class MyAnnotation {
 @MyAnnotation.named(true)
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.named.html">'
-      'MyAnnotation.named</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.named.html">'
-      'MyAnnotation.named</a>(true)',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.named.html">'
+        'MyAnnotation.named</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${htmlBasePlaceholder}annotations/MyAnnotation/MyAnnotation.named.html">'
+        'MyAnnotation.named</a>(true)',
+      );
+    });
 
-  void test_locallyDeclaredConstructorCall_named_private() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_locallyDeclaredConstructorCall_named_private', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyAnnotation {
   const MyAnnotation._named(bool b);
 }
@@ -230,12 +227,12 @@ class MyAnnotation {
 @MyAnnotation._named(true)
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, false);
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, false);
+    });
 
-  void test_genericConstructorCall() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_genericConstructorCall', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Ann<T> {
   final T f;
   const Ann(this.f);
@@ -244,18 +241,19 @@ class Ann<T> {
 @Ann(true)
 int value = 0;
 ''');
-    var valueVariable = library.properties.named('value');
-    expect(valueVariable.hasAnnotations, true);
-    var annotation = valueVariable.annotations.single;
-    expect(
-      annotation.linkedName,
-      '<a href="${htmlBasePlaceholder}annotations/Ann/Ann.html">Ann</a>',
-    );
-    expect(
-      annotation.linkedNameWithParameters,
-      '@<a href="${htmlBasePlaceholder}annotations/Ann/Ann.html">Ann</a>'
-      '&lt;<a href="$dartCoreUrlPrefix/bool-class.html">bool</a>&gt;'
-      '(true)',
-    );
-  }
+      var valueVariable = library.properties.named('value');
+      expect(valueVariable.hasAnnotations, true);
+      var annotation = valueVariable.annotations.single;
+      expect(
+        annotation.linkedName,
+        '<a href="${htmlBasePlaceholder}annotations/Ann/Ann.html">Ann</a>',
+      );
+      expect(
+        annotation.linkedNameWithParameters,
+        '@<a href="${htmlBasePlaceholder}annotations/Ann/Ann.html">Ann</a>'
+        '&lt;<a href="${testBase.dartCoreUrlPrefix}/bool-class.html">bool</a>&gt;'
+        '(true)',
+      );
+    });
+  });
 }
