@@ -17,49 +17,49 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'co19_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(LineBasedDocCommentsTest);
-  });
-}
+  group('LineBasedDocCommentsTest', () {
+    late Co19TestBase testBase;
 
-@reflectiveTest
-class LineBasedDocCommentsTest extends Co19TestBase {
-  /// Check that the parser removes the three slashes and all leading
-  /// whitespace
-  void test_removesTripleSlashes() async {
-    await writePackageWithCommentedLibrary('''
+    setUp(() async {
+      testBase = Co19TestBase();
+      await testBase.setUp();
+    });
+
+    // Check that the parser removes the three slashes and all leading
+    // whitespace
+    test('test_removesTripleSlashes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 /// More text.
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Text.
 More text.'''));
-  }
+    });
 
-  /// Check empty lines after three slashes are preserved
-  void test_leavesBlankLines() async {
-    await writePackageWithCommentedLibrary('''
+    // Check empty lines after three slashes are preserved
+    test('test_leavesBlankLines', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 ///
 /// More text.
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Text.
 
 More text.'''));
-  }
+    });
 
-  /// Check that the parser removes the three slashes and all leading
-  /// whitespace
-  void test_removesSpaceAfterTripleSlashes() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4137 is resolved.');
-    return;
+    // Check that the parser removes the three slashes and all leading
+    // whitespace
+    test('test_removesSpaceAfterTripleSlashes', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4137 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // ///  Text.
 // ///    More text.
@@ -67,11 +67,11 @@ More text.'''));
 //     expectDocComment(equals('''
 // Text.
 // More text.'''));
-  }
+    });
 
-  /// Check that interrupting blank lines and starting with `// ` are ignored.
-  void test_interruptingLinesIgnored() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that interrupting blank lines and starting with `// ` are ignored.
+    test('test_interruptingLinesIgnored', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
 //
 /// More text.
@@ -80,31 +80,31 @@ More text.'''));
 
 /// And more.
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Text.
 More text.
 And more text.
 And more.'''));
-  }
+    });
 
-  /// Check that the doc comment starts after `///` even if there is no trailing
-  /// whitespace.
-  void test_noTrailingWhitespace() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that the doc comment starts after `///` even if there is no trailing
+    // whitespace.
+    test('test_noTrailingWhitespace', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 //// Text.
 /////More text.
 ///And more.
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 / Text.
 //More text.
 And more.'''));
-  }
+    });
 
-  /// Check that inside fenced code blocks (```), whitespace after the leading
-  /// `///` is preserved
-  void test_whitespaceInBacktickCodeBlocks() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that inside fenced code blocks (```), whitespace after the leading
+    // `///` is preserved
+    test('test_whitespaceInBacktickCodeBlocks', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// ```
 /// void main() {
 ///   /// This line prints "Hello, world!"
@@ -112,19 +112,19 @@ And more.'''));
 /// }
 /// ```
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 ```
 void main() {
   /// This line prints "Hello, world!"
   print('Hello, world!');
 }
 ```'''));
-  }
+    });
 
-  /// Check that inside fenced code blocks (~~~), whitespace after the leading
-  /// `///` is preserved
-  void test_whitespaceInTildesCodeBlocks() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that inside fenced code blocks (~~~), whitespace after the leading
+    // `///` is preserved
+    test('test_whitespaceInTildesCodeBlocks', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// ~~~
 /// void main() {
 ///   /// This line prints "Hello, world!"
@@ -132,21 +132,21 @@ void main() {
 /// }
 /// ~~~
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 ~~~
 void main() {
   /// This line prints "Hello, world!"
   print('Hello, world!');
 }
 ~~~'''));
-  }
+    });
 
-  /// Check that inside fenced code span (`), whitespace after the leading
-  /// `///` is removed.
-  void test_whitespaceInCodeSpan() async {
-    markTestSkipped('Skipping until issue '
-        'https://github.com/dart-lang/dartdoc/issues/4138 is resolved.');
-    return;
+    // Check that inside fenced code span (`), whitespace after the leading
+    // `///` is removed.
+    test('test_whitespaceInCodeSpan', () async {
+      markTestSkipped('Skipping until issue '
+          'https://github.com/dart-lang/dartdoc/issues/4138 is resolved.');
+      return;
 //     await writePackageWithCommentedLibrary('''
 // /// `
 // /// void main() {
@@ -162,16 +162,17 @@ void main() {
 // print('Hello, world!');
 // }
 // `'''));
-  }
+    });
 
-  /// Check that the parser removes leading whitespace before the three slashes
-  void test_whitespaceBeforeTripleSlashes() async {
-    await writePackageWithCommentedLibrary('''
+    // Check that the parser removes leading whitespace before the three slashes
+    test('test_whitespaceBeforeTripleSlashes', () async {
+      await testBase.writePackageWithCommentedLibrary('''
 /// Text.
    /// More text.
 ''');
-    expectDocComment(equals('''
+      testBase.expectDocComment(equals('''
 Text.
 More text.'''));
-  }
+    });
+  });
 }

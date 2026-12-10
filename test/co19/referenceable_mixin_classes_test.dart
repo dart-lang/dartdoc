@@ -13,37 +13,35 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../src/utils.dart';
 import 'co19_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(ReferenceableMixinClassesTest);
-  });
-}
+  // Verifies that mixin classes are referenceable elements, i.e. that a
+  // reference `[MC]` in a doc comment is resolved to the mixin class `MC` and
+  // rendered as a link to the documentation page of the mixin class.
+  group('ReferenceableMixinClassesTest', () {
+    late _ReferenceableMixinClassesTest testBase;
 
-/// Verifies that mixin classes are referenceable elements, i.e. that a
-/// reference `[MC]` in a doc comment is resolved to the mixin class `MC` and
-/// rendered as a link to the documentation page of the mixin class.
-@reflectiveTest
-class ReferenceableMixinClassesTest extends Co19TestBase {
-  String get _linkToMC => '<a href="$linkPrefix/MC-class.html">MC</a>';
+    setUp(() async {
+      testBase = _ReferenceableMixinClassesTest();
+      await testBase.setUp();
+    });
 
-  /// Check that a mixin class can be referenced from its own doc comment.
-  void test_fromItself() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that a mixin class can be referenced from its own doc comment.
+    test('test_fromItself', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 /// Reference to [MC].
 mixin class MC {}
 ''');
-    expect(library.classes.named('MC').documentationAsHtml,
-        '<p>Reference to $_linkToMC.</p>');
-  }
+      expect(library.classes.named('MC').documentationAsHtml,
+          '<p>Reference to ${testBase._linkToMC}.</p>');
+    });
 
-  /// Check that mixin classes with class modifiers can be referenced.
-  void test_mixinClassModifiers() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that mixin classes with class modifiers can be referenced.
+    test('test_mixinClassModifiers', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 mixin class MC1 {}
 base mixin class MC2 {}
 abstract mixin class MC3 {}
@@ -52,36 +50,41 @@ abstract base mixin class MC4 {}
 /// [MC1], [MC2], [MC3], [MC4].
 void f() {}
 ''');
-    var links = [
-      for (var i = 1; i <= 4; i++)
-        '<a href="$linkPrefix/MC$i-class.html">MC$i</a>'
-    ];
-    expect(library.functions.named('f').documentationAsHtml,
-        '<p>${links.join(', ')}.</p>');
-  }
+      var links = [
+        for (var i = 1; i <= 4; i++)
+          '<a href="${testBase.linkPrefix}/MC$i-class.html">MC$i</a>'
+      ];
+      expect(library.functions.named('f').documentationAsHtml,
+          '<p>${links.join(', ')}.</p>');
+    });
 
-  /// Check that a generic mixin class can be referenced by its name.
-  void test_genericMixinClass() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that a generic mixin class can be referenced by its name.
+    test('test_genericMixinClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 mixin class MC<T extends num, R> {}
 
 /// Reference to [MC].
 void f() {}
 ''');
-    expect(library.functions.named('f').documentationAsHtml,
-        '<p>Reference to $_linkToMC.</p>');
-  }
+      expect(library.functions.named('f').documentationAsHtml,
+          '<p>Reference to ${testBase._linkToMC}.</p>');
+    });
 
-  /// Check that a mixin class declared in the `dart:core` library can be
-  /// referenced.
-  void test_dartCoreMixinClass() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that a mixin class declared in the `dart:core` library can be
+    // referenced.
+    test('test_dartCoreMixinClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 /// Reference to [Iterable].
 void f() {}
 ''');
-    expect(
-        library.functions.named('f').documentationAsHtml,
-        '<p>Reference to '
-        '<a href="$dartCoreUrlPrefix/Iterable-class.html">Iterable</a>.</p>');
-  }
+      expect(
+          library.functions.named('f').documentationAsHtml,
+          '<p>Reference to '
+          '<a href="${testBase.dartCoreUrlPrefix}/Iterable-class.html">Iterable</a>.</p>');
+    });
+  });
+}
+
+class _ReferenceableMixinClassesTest extends Co19TestBase {
+  String get _linkToMC => '<a href="$linkPrefix/MC-class.html">MC</a>';
 }
