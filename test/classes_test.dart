@@ -227,6 +227,57 @@ abstract class E<K, V> = C<K, V> with _D<K, V>;
       expect(indexAssign.canonicalModelElement!.enclosingElement!.name, 'E');
     });
 
+    test('test_staticMethod_doesNotOverrideSuperclassStaticMethod', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+class A {
+  /// Docs for A.m.
+  static void m() {}
+}
+class B extends A {
+  static void m() {}
+}
+''');
+
+      var m = library.classes.named('B').staticMethods.named('m');
+      expect(m.overriddenElement, isNull);
+      expect(m.isOverride, isFalse);
+      expect(m.documentationFrom, [m]);
+    });
+
+    test('test_instanceMethod_doesNotOverrideSuperclassStaticMethod', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+class A {
+  static void m() {}
+}
+class B extends A {
+  void m() {}
+}
+''');
+
+      var m = library.classes.named('B').instanceMethods.named('m');
+      expect(m.overriddenElement, isNull);
+      expect(m.isOverride, isFalse);
+    });
+
+    test('test_instanceMethod_skipsSuperclassStaticMethod', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+class A {
+  void m() {}
+}
+class B {
+  static void m() {}
+}
+class C extends B implements A {
+  @override
+  void m() {}
+}
+''');
+
+      var m = library.classes.named('C').instanceMethods.named('m');
+      expect(m.overriddenElement!.enclosingElement.name, 'A');
+      expect(m.isOverride, isTrue);
+    });
+
     // TODO(srawlins): Test everything else about classes.
   });
 }
