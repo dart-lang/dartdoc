@@ -218,9 +218,12 @@ class _Search {
     ..style.display = 'none'
     ..setAttribute('aria-expanded', 'false');
 
-  void showEnterMessage() => moreResults.textContent = _suggestionLength > 10
-      ? 'Press "Enter" key to see all $_suggestionLength results'
-      : '';
+  /// Shows the "see all results" hint, unless a suggestion is selected, in
+  /// which case hitting enter opens that suggestion instead.
+  void showEnterMessage() => moreResults.textContent =
+      selectedElement.isBlurred && _suggestionLength > 10
+          ? 'Press "Enter" key to see all $_suggestionLength results'
+          : '';
 
   /// Updates the suggestions displayed below the search bar to [suggestions].
   ///
@@ -397,6 +400,7 @@ class _Search {
           storedValue = null;
         }
 
+        showEnterMessage();
         event.preventDefault();
       }.toJS,
     );

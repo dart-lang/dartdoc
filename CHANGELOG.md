@@ -44,6 +44,8 @@
 * Add the `doc-reference-target-differs` warning, off by default, for comment references that dartdoc and the analyzer resolve to different elements.
 * Show where inherited documentation comes from: an element that displays the documentation of a member it overrides now has a "Documentation inherited from" note linking to that member.
 * Do not treat static methods as overrides or inherit documentation from them.
+* Hide the search hint to press "Enter" to see all results while a suggestion
+  is selected, as pressing "Enter" then opens that suggestion.
 
 ## 9.0.11
 * Resolve prefixes through `PrefixElement.scopeLibraries`. This fixes a crash on comment references through a prefixed `@docImport`, such as `[widgets]` or `[widgets.Widget]`.
