@@ -997,8 +997,8 @@ Future<void> validateFormat() async {
   ]);
   if (processResult.exitCode != 0) {
     var output = [
-      processResult.stdout.toString().trim(),
-      processResult.stderr.toString().trim(),
+      (processResult.stdout as String).trim(),
+      (processResult.stderr as String).trim(),
     ].where((s) => s.isNotEmpty).join('\n');
     throw StateError('''
 Not all files are formatted:
