@@ -5,6 +5,8 @@
   theme when the dark mode toggle has never been used.
 * Preserve the label and its Markdown formatting when a reference-style link
   falls back to a Dart element.
+* Hide the search hint to press "Enter" to see all results while a suggestion
+  is selected, as pressing "Enter" then opens that suggestion.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
