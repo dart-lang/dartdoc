@@ -988,6 +988,7 @@ Future<void> validateFormat() async {
     'format',
     '-o',
     'none',
+    '--set-exit-if-changed',
     'bin',
     'lib',
     'test',
@@ -995,10 +996,14 @@ Future<void> validateFormat() async {
     'web',
   ]);
   if (processResult.exitCode != 0) {
+    var output = [
+      (processResult.stdout as String).trim(),
+      (processResult.stderr as String).trim(),
+    ].where((s) => s.isNotEmpty).join('\n');
     throw StateError('''
 Not all files are formatted:
 
-    ${processResult.stderr}
+$output
 ''');
   }
 }
