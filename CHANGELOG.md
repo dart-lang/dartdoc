@@ -1,5 +1,7 @@
 ## 10.1.0-wip
 * Require analyzer 14.8.0.
+* Follow the `prefers-color-scheme` setting of the browser for the initial
+  theme when the dark mode toggle has never been used.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
