@@ -404,8 +404,6 @@ extension PackageExtension on Package {
 }
 
 /// Runs a test that is expected to fail and fails if it unexpectedly passes.
-///
-/// Mirrors `test_reflective_loader`'s `@FailingTest` behavior.
 @isTest
 void failingTest(
   String description,

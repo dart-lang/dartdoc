@@ -12,18 +12,16 @@ import 'dartdoc_test_base.dart';
 import 'src/utils.dart' as utils;
 
 class DocumentationCommentTestBase extends DartdocTestBase {
-  final String _packageName;
+  final String packageName;
 
   DocumentationCommentTestBase({
     super.libraryName = 'my_library',
-    String packageName = 'my_package',
+    this.packageName = 'my_package',
     super.sdkConstraint,
     super.pubDependencyPaths,
     super.experiments,
     super.skipUnreachableSdkLibraries,
-  }) : _packageName = packageName;
-
-  String get packageName => _packageName;
+  });
 
   late Folder projectRoot;
   late PackageGraph packageGraph;
