@@ -263,10 +263,15 @@ class MarkdownDocument extends md.Document {
   /// Creates a document which resolves comment references as stemming from
   /// [element].
   factory MarkdownDocument.withElementLinkResolver(Warnable element) {
+    md.Node? linkResolver(String name, [String? _]) =>
+        _makeLinkNode(name, element);
     return MarkdownDocument._(
-      inlineSyntaxes: _markdownSyntaxes,
+      inlineSyntaxes: [
+        ..._markdownSyntaxes,
+        _LinkSyntaxWithPreservedReferenceText(linkResolver),
+      ],
       blockSyntaxes: _markdownBlockSyntaxes,
-      linkResolver: (String name, [String? _]) => _makeLinkNode(name, element),
+      linkResolver: linkResolver,
     );
   }
 
@@ -451,6 +456,58 @@ class MarkdownDocument extends md.Document {
       names.insert(0, e.displayName);
     }
     return names.join('.');
+  }
+}
+
+/// A custom markdown link syntax that preserves first-label text for fallback
+/// doc links of the form `[text][target]`.
+class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
+  md.Node? _resolvedNode;
+
+  factory _LinkSyntaxWithPreservedReferenceText(md.Resolver resolve) {
+    late final _LinkSyntaxWithPreservedReferenceText syntax;
+    syntax = _LinkSyntaxWithPreservedReferenceText._(
+        (label, [text]) => syntax._resolvedNode = resolve(label, text));
+    return syntax;
+  }
+
+  _LinkSyntaxWithPreservedReferenceText._(md.Resolver resolve)
+      : super(linkResolver: resolve);
+
+  @override
+  Iterable<md.Node>? close(
+    md.InlineParser parser,
+    covariant md.SimpleDelimiter opener,
+    md.Delimiter? closer, {
+    required List<md.Node> Function() getChildren,
+    String? tag,
+  }) {
+    final textEnd = parser.pos;
+    List<md.Node>? parsedText;
+    try {
+      final nodes = super.close(parser, opener, closer,
+          tag: tag, getChildren: () => parsedText = getChildren());
+      final resolved = _resolvedNode;
+      final textNodes = parsedText;
+      // For a resolver result, LinkSyntax stops at the first ']' for a shortcut
+      // reference and two characters later for a collapsed reference. A full
+      // reference consumes a nonempty second label and its brackets.
+      if (parser.pos <= textEnd + 2 ||
+          resolved is! md.Element ||
+          !identical(nodes?.singleOrNull, resolved) ||
+          textNodes == null) {
+        return nodes;
+      }
+
+      // For a full reference without a link destination, render the label as-is.
+      if (resolved.tag == 'code') return textNodes;
+      resolved.children!
+        ..clear()
+        ..addAll(textNodes);
+      return nodes;
+    } finally {
+      _resolvedNode = null;
+    }
   }
 }
 

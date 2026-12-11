@@ -1,4 +1,6 @@
 ## 9.1.0-wip
+* Preserve the label and its Markdown formatting when a reference-style link
+  falls back to a Dart element.
 * Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Library and category redirect stubs now honor `--rel-canonical-prefix` and
   leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
