@@ -187,7 +187,7 @@ Future<int> fetchCount() async => 0;
           contains('href="https://api.dart.dev/dart-core/int-class.html"'));
     });
 
-    test('generated pages defer scripts and apply the saved theme inline',
+    test('generated pages defer scripts and pick the theme inline',
         onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
         () async {
       getConvertedFile('$projectPath/lib/a.dart').writeAsStringSync('''
@@ -216,6 +216,7 @@ Future<int> fetchCount() async => 0;
       expect(firstBodyChild.localName, 'script');
       expect(firstBodyChild.text, contains('colorTheme'));
       expect(firstBodyChild.text, contains('dark-theme'));
+      expect(firstBodyChild.text, contains('prefers-color-scheme: dark'));
     });
 
     test('redirect stubs use rel-canonical-prefix and unescaped relative hrefs',
