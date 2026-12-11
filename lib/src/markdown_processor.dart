@@ -125,14 +125,13 @@ final RegExp _nonHtml =
 
 final HtmlEscape _htmlEscape = const HtmlEscape(HtmlEscapeMode.element);
 
-List<md.InlineSyntax> _markdownSyntaxes(md.Resolver linkResolver) => [
-      _InlineCodeSyntax(),
-      _LinkSyntaxWithPreservedReferenceText(linkResolver: linkResolver),
-      _AutolinkWithoutScheme(),
-      md.InlineHtmlSyntax(),
-      md.StrikethroughSyntax(),
-      md.AutolinkExtensionSyntax(),
-    ];
+final List<md.InlineSyntax> _markdownSyntaxes = [
+  _InlineCodeSyntax(),
+  _AutolinkWithoutScheme(),
+  md.InlineHtmlSyntax(),
+  md.StrikethroughSyntax(),
+  md.AutolinkExtensionSyntax(),
+];
 
 final List<md.BlockSyntax> _markdownBlockSyntaxes = [
   const md.AlertBlockSyntax(),
@@ -267,7 +266,10 @@ class MarkdownDocument extends md.Document {
     md.Node? linkResolver(String name, [String? _]) =>
         _makeLinkNode(name, element);
     return MarkdownDocument._(
-      inlineSyntaxes: _markdownSyntaxes(linkResolver),
+      inlineSyntaxes: [
+        ..._markdownSyntaxes,
+        _LinkSyntaxWithPreservedReferenceText(linkResolver),
+      ],
       blockSyntaxes: _markdownBlockSyntaxes,
       linkResolver: linkResolver,
     );
@@ -460,7 +462,17 @@ class MarkdownDocument extends md.Document {
 /// A custom markdown link syntax that preserves first-label text for fallback
 /// doc links of the form `[text][target]`.
 class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
-  _LinkSyntaxWithPreservedReferenceText({required super.linkResolver});
+  md.Node? _resolvedNode;
+
+  factory _LinkSyntaxWithPreservedReferenceText(md.Resolver resolve) {
+    late final _LinkSyntaxWithPreservedReferenceText syntax;
+    syntax = _LinkSyntaxWithPreservedReferenceText._(
+        (label, [text]) => syntax._resolvedNode = resolve(label, text));
+    return syntax;
+  }
+
+  _LinkSyntaxWithPreservedReferenceText._(md.Resolver resolve)
+      : super(linkResolver: resolve);
 
   @override
   Iterable<md.Node>? close(
@@ -470,109 +482,32 @@ class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
     required List<md.Node> Function() getChildren,
     String? tag,
   }) {
-    final referenceText = parser.source.substring(opener.endPos, parser.pos);
-    final referenceLabelData =
-        _parseFullReferenceLabel(parser.source, parser.pos);
-
+    final textEnd = parser.pos;
     List<md.Node>? parsedText;
-    final nodes = super.close(
-      parser,
-      opener,
-      closer,
-      tag: tag,
-      getChildren: () => parsedText = getChildren(),
-    );
-
-    if (nodes == null || referenceLabelData == null) {
-      return nodes;
-    }
-
-    final referenceLabel = referenceLabelData.label;
-    if (referenceText == referenceLabel) {
-      return nodes;
-    }
-
-    final rewrittenNodes = nodes.toList(growable: false);
-    if (rewrittenNodes.length != 1) {
-      return rewrittenNodes;
-    }
-
-    final rewrittenNode = rewrittenNodes.single;
-    if (rewrittenNode is! md.Element ||
-        (rewrittenNode.tag != 'a' && rewrittenNode.tag != 'code')) {
-      return rewrittenNodes;
-    }
-
-    final children = rewrittenNode.children;
-    if (children == null || children.length != 1) {
-      return rewrittenNodes;
-    }
-
-    final child = children.single;
-    if (child is! md.Text) {
-      return rewrittenNodes;
-    }
-
-    final escapedReferenceLabel = _htmlEscape.convert(referenceLabel);
-    final textNodes = parsedText;
-    if (child.text != escapedReferenceLabel ||
-        textNodes == null ||
-        identical(children, textNodes)) {
-      return rewrittenNodes;
-    }
-
-    // Reuse the parsed link text to preserve inline Markdown such as code spans.
-    if ((rewrittenNode.tag, textNodes)
-        case ('code', [md.Element(tag: 'code')])) {
-      return textNodes;
-    }
-    children.replaceRange(0, 1, textNodes);
-    return rewrittenNodes;
-  }
-
-  ({String label})? _parseFullReferenceLabel(
-      String source, int closingTextBracketPosition) {
-    final openingLabelBracketPosition = closingTextBracketPosition + 1;
-    if (openingLabelBracketPosition >= source.length ||
-        source[openingLabelBracketPosition] != '[') {
-      return null;
-    }
-
-    // `[text][]` (collapsed reference link) is not the full reference form.
-    if (openingLabelBracketPosition + 1 < source.length &&
-        source[openingLabelBracketPosition + 1] == ']') {
-      return null;
-    }
-
-    final buffer = StringBuffer();
-    for (var index = openingLabelBracketPosition + 1;
-        index < source.length;
-        index++) {
-      final char = source[index];
-      if (char == r'\') {
-        index++;
-        if (index >= source.length) {
-          return null;
-        }
-        final escapedChar = source[index];
-        if (escapedChar != r'\' && escapedChar != ']') {
-          buffer.write(r'\');
-        }
-        buffer.write(escapedChar);
-      } else if (char == '[') {
-        return null;
-      } else if (char == ']') {
-        final label = buffer.toString();
-        if (label.trim().isEmpty) {
-          return null;
-        }
-        return (label: label);
-      } else {
-        buffer.write(char);
+    try {
+      final nodes = super.close(parser, opener, closer,
+          tag: tag, getChildren: () => parsedText = getChildren());
+      final resolved = _resolvedNode;
+      final textNodes = parsedText;
+      // For a resolver result, LinkSyntax stops at the first ']' for a shortcut
+      // reference and two characters later for a collapsed reference. A full
+      // reference consumes a nonempty second label and its brackets.
+      if (parser.pos <= textEnd + 2 ||
+          resolved is! md.Element ||
+          !identical(nodes?.singleOrNull, resolved) ||
+          textNodes == null) {
+        return nodes;
       }
-    }
 
-    return null;
+      // For a full reference without a link destination, render the label as-is.
+      if (resolved.tag == 'code') return textNodes;
+      resolved.children!
+        ..clear()
+        ..addAll(textNodes);
+      return nodes;
+    } finally {
+      _resolvedNode = null;
+    }
   }
 }
 

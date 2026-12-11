@@ -20,7 +20,7 @@ void main() {
         () async {
       var library = await testBase.bootPackageWithLibrary('''
 class C {
-  /// The [banana][Bananas] is fine.
+  /// The [*banana*][Bananas] is fine.
   ///
   /// [Bananas]: http://example.com/bananas "example of bananas"
   void m() {}
@@ -32,7 +32,7 @@ class C {
       expect(
         m.documentationAsHtml,
         '<p>The <a href="http://example.com/bananas" '
-        'title="example of bananas">banana</a> is fine.</p>',
+        'title="example of bananas"><em>banana</em></a> is fine.</p>',
       );
     });
 
@@ -104,6 +104,34 @@ class C {
       );
     });
 
+    test('full, shortcut, and collapsed references to the same target',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
+class Foo {
+  static int get bar => 0;
+}
+
+/// [see *bar*][Foo.bar], [Foo.bar], [Foo.bar][].
+class C {}
+''');
+      var href = '${testBase.linkPrefix}/Foo/bar.html';
+      expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p><a href="$href">see <em>bar</em></a>, '
+          '<a href="$href">Foo.bar</a>, <a href="$href">Foo.bar</a>.</p>');
+    });
+
+    test('full reference with escaped brackets in the target', () async {
+      var library = await testBase.bootPackageWithLibrary(r'''
+/// [`map[key]`][Map.\[\]]
+class C {}
+''');
+      expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p><a href="${testBase.dartCoreUrlPrefix}/Map/operator_get.html">'
+          '<code>map[key]</code></a></p>');
+    });
+
     test('unresolved reference with an inline-code label', () async {
       var library = await testBase.bootPackageWithLibrary('''
 /// [`shown`][Missing]
@@ -111,6 +139,19 @@ class C {}
 ''');
       expect(library.classes.named('C').documentationAsHtml,
           '<p><code>shown</code></p>');
+    });
+
+    test('unresolved full references preserve mixed and plain labels',
+        () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// [see `shown`][Missing], [see *this*][Missing], [some text][Missing],
+/// [Missing][Missing], [Missing][].
+class C {}
+''');
+      expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>see <code>shown</code>, see <em>this</em>, some text,\n'
+          'Missing, <code>Missing</code>.</p>');
     });
   });
 }
