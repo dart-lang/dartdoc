@@ -3,41 +3,38 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../src/utils.dart';
 import 'template_test_base.dart';
 
-void main() async {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(FieldTest);
-  });
-}
+void main() {
+  group('FieldTest', () {
+    late TemplateTestBase testBase;
 
-@reflectiveTest
-class FieldTest extends TemplateTestBase {
-  @override
-  String get packageName => 'field_test';
+    setUp(() async {
+      testBase = TemplateTestBase(
+        packageName: 'field_test',
+        libraryName: 'field',
+      );
+      await testBase.setUp();
+    });
 
-  @override
-  String get libraryName => 'field';
-
-  void test_class_fieldName() async {
-    await createPackageWithLibrary('''
+    test('test_class_fieldName', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   int f1 = 1;
 }
 ''');
-    var f1Lines = readLines(['lib', 'C', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<h1><span class="kind-property">f1</span> property'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'C', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<h1><span class="kind-property">f1</span> property'),
+        ],
+      );
+    });
 
-  void test_class_annotations() async {
-    await createPackageWithLibrary('''
+    test('test_class_annotations', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   @deprecated
   @A('message')
@@ -48,83 +45,83 @@ class A {
   const A(String m);
 }
 ''');
-    var f1Lines = readLines(['lib', 'C', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<ol class="annotation-list">'),
-        matches('<li>@deprecated</li>'),
-        matches(
-            r'<li>@<a href="../../lib/A/A.html">A</a>\(&#39;message&#39;\)</li>'),
-        matches('</ol>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'C', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<ol class="annotation-list">'),
+          matches('<li>@deprecated</li>'),
+          matches(
+              r'<li>@<a href="../../lib/A/A.html">A</a>\(&#39;message&#39;\)</li>'),
+          matches('</ol>'),
+        ],
+      );
+    });
 
-  void test_class_docComment() async {
-    await createPackageWithLibrary('''
+    test('test_class_docComment', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   /// Documentation text.
   int f1 = 1;
 }
 ''');
-    var f1Lines = readLines(['lib', 'C', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<section class="desc markdown">'),
-        matches('<p>Documentation text.</p>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'C', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<section class="desc markdown">'),
+          matches('<p>Documentation text.</p>'),
+        ],
+      );
+    });
 
-  void test_extension_fieldName() async {
-    await createPackageWithLibrary('''
+    test('test_extension_fieldName', () async {
+      await testBase.createPackageWithLibrary('''
 extension E on String {
   int f1 = 1;
 }
 ''');
-    var f1Lines = readLines(['lib', 'E', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<h1><span class="kind-property">f1</span> property'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'E', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<h1><span class="kind-property">f1</span> property'),
+        ],
+      );
+    });
 
-  void test_extensionType_representationField_final() async {
-    await createPackageWithLibrary('''
+    test('test_extensionType_representationField_final', () async {
+      await testBase.createPackageWithLibrary('''
 extension type ET(
   /// Documentation text.
   int f1) {}
 ''');
-    var f1Lines = readLines(['lib', 'ET', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches(
-            '<div class="features"><span class="feature">final</span></div>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'ET', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches(
+              '<div class="features"><span class="feature">final</span></div>'),
+        ],
+      );
+    });
 
-  void test_getter_signature() async {
-    await createPackageWithLibrary('''
+    test('test_getter_signature', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   int get f1 => 1;
 }
 ''');
-    var f1Lines = readLines(['lib', 'C', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<h1><span class="kind-property">f1</span> property'),
-        matches('<section class="multi-line-signature">'),
-        matches('<span class="returntype">int</span>'),
-        matches('get'),
-        matches('<span class="name ">f1</span>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'C', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<h1><span class="kind-property">f1</span> property'),
+          matches('<section class="multi-line-signature">'),
+          matches('<span class="returntype">int</span>'),
+          matches('get'),
+          matches('<span class="name ">f1</span>'),
+        ],
+      );
+    });
 
-  void test_getter_overridingProperty_signature() async {
-    await createPackageWithLibrary('''
+    test('test_getter_overridingProperty_signature', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   int f1 = 0;
 }
@@ -133,42 +130,42 @@ class D extends C {
   int get f1 => 1;
 }
 ''');
-    var f1Lines = readLines(['lib', 'D', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<h1><span class="kind-property">f1</span> property'),
-        matches('<section class="multi-line-signature">'),
-        matches('<span class="returntype">int</span>'),
-        matches('get'),
-        matches('<span class="name ">f1</span>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'D', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<h1><span class="kind-property">f1</span> property'),
+          matches('<section class="multi-line-signature">'),
+          matches('<span class="returntype">int</span>'),
+          matches('get'),
+          matches('<span class="name ">f1</span>'),
+        ],
+      );
+    });
 
-  void test_setter_signature() async {
-    await createPackageWithLibrary('''
+    test('test_setter_signature', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   set f1(int value) {}
 }
 ''');
-    var f1Lines = readLines(['lib', 'C', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<section class="multi-line-signature">'),
-        matches('set'),
-        matches('<span class="name ">f1</span>'),
-        matches(r'<span class="signature">\('
-            '<wbr><span class="parameter" id="f1=-param-value">'
-            '<span class="type-annotation">int</span> '
-            '<span class="parameter-name">value</span>'
-            r'</span>\)'
-            '</span>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'C', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<section class="multi-line-signature">'),
+          matches('set'),
+          matches('<span class="name ">f1</span>'),
+          matches(r'<span class="signature">\('
+              '<wbr><span class="parameter" id="f1=-param-value">'
+              '<span class="type-annotation">int</span> '
+              '<span class="parameter-name">value</span>'
+              r'</span>\)'
+              '</span>'),
+        ],
+      );
+    });
 
-  void test_setter_overridingProperty_signature() async {
-    await createPackageWithLibrary('''
+    test('test_setter_overridingProperty_signature', () async {
+      await testBase.createPackageWithLibrary('''
 class C {
   int f1 = 0;
 }
@@ -176,24 +173,25 @@ class D extends C {
   set f1(int value) {}
 }
 ''');
-    var f1Lines = readLines(['lib', 'D', 'f1.html']);
-    f1Lines.expectMainContentContainsAllInOrder(
-      [
-        matches('<section class="multi-line-signature">'),
-        matches('set'),
-        matches('<span class="name ">f1</span>'),
-        matches(r'<span class="signature">\('
-            '<wbr><span class="parameter" id="f1=-param-value">'
-            '<span class="type-annotation">int</span> '
-            '<span class="parameter-name">value</span>'
-            r'</span>\)'
-            '</span>'),
-      ],
-    );
-  }
+      var f1Lines = testBase.readLines(['lib', 'D', 'f1.html']);
+      f1Lines.expectMainContentContainsAllInOrder(
+        [
+          matches('<section class="multi-line-signature">'),
+          matches('set'),
+          matches('<span class="name ">f1</span>'),
+          matches(r'<span class="signature">\('
+              '<wbr><span class="parameter" id="f1=-param-value">'
+              '<span class="type-annotation">int</span> '
+              '<span class="parameter-name">value</span>'
+              r'</span>\)'
+              '</span>'),
+        ],
+      );
+    });
 
-  // TODO(srawlins): Add rendering tests:
-  // * how inherited fields look on subclass page ('inherited' feature)
-  // * static fields
-  // * linked elements in signature
+    // TODO(srawlins): Add rendering tests:
+    // * how inherited fields look on subclass page ('inherited' feature)
+    // * static fields
+    // * linked elements in signature
+  });
 }

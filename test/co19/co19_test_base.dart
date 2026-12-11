@@ -4,19 +4,20 @@
 
 import 'package:dartdoc/src/model/library.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../documentation_comment_test_base.dart';
 import '../src/test_descriptor_utils.dart' as d;
 import '../src/utils.dart';
 
-@reflectiveTest
 class Co19TestBase extends DocumentationCommentTestBase {
-  @override
-  String get libraryName => 'co19';
-
-  @override
-  String get packageName => 'co19';
+  Co19TestBase({
+    super.libraryName = 'co19',
+    super.packageName = 'co19',
+    super.sdkConstraint,
+    super.pubDependencyPaths,
+    super.experiments,
+    super.skipUnreachableSdkLibraries,
+  });
 
   void expectDocComment(dynamic matcher) {
     expect(libraryModel.documentation, matcher);

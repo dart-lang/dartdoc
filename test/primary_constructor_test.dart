@@ -4,102 +4,99 @@
 
 import 'package:dartdoc/src/model/model_element.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(PrimaryConstructorsTest);
-  });
-}
+  group('PrimaryConstructorsTest', () {
+    late DartdocTestBase testBase;
 
-@reflectiveTest
-class PrimaryConstructorsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'primary_constructors';
+    setUp(() async {
+      testBase = DartdocTestBase(libraryName: 'primary_constructors');
+      await testBase.setUp();
+    });
 
-  // ---------------------------------------------------------------------------
-  // Field Induction & Syntax
-  // ---------------------------------------------------------------------------
-
-  void test_fieldInduction_class() async {
-    var library = await bootPackageWithLibrary('''
+    // ---------------------------------------------------------------------------
+    // Field Induction & Syntax
+    // ---------------------------------------------------------------------------
+    test('test_fieldInduction_class', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(var int x, final int y, int z);
 class Derived(super.x, super.y, super.z) extends C;
 ''');
 
-    var c = library.classes.named('C');
-    expect(c.declaredFields.map((f) => f.name), unorderedEquals(['x', 'y']));
+      var c = library.classes.named('C');
+      expect(c.declaredFields.map((f) => f.name), unorderedEquals(['x', 'y']));
 
-    expect(c.instanceFields.named('x').isFinal, isFalse);
-    expect(c.instanceFields.named('y').isFinal, isTrue);
+      expect(c.instanceFields.named('x').isFinal, isFalse);
+      expect(c.instanceFields.named('y').isFinal, isTrue);
 
-    // Verify 'x' is not a newly induced field in the subclass
-    var derived = library.classes.named('Derived');
-    expect(derived.instanceFields.map((f) => f.name), containsAll(['x', 'y']));
+      // Verify 'x' is not a newly induced field in the subclass
+      var derived = library.classes.named('Derived');
+      expect(
+          derived.instanceFields.map((f) => f.name), containsAll(['x', 'y']));
 
-    expect(derived.declaredFields.any((f) => f.name == 'x'), isFalse);
-    var constructor = derived.constructors.first;
-    expect(constructor.parameters.any((p) => p.name == 'x'), isTrue);
-  }
+      expect(derived.declaredFields.any((f) => f.name == 'x'), isFalse);
+      var constructor = derived.constructors.first;
+      expect(constructor.parameters.any((p) => p.name == 'x'), isTrue);
+    });
 
-  void test_fieldInduction_optionalPositional() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_fieldInduction_optionalPositional', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C([var int x = 1]);
 ''');
 
-    var c = library.classes.named('C');
-    var constructor = c.constructors.first;
+      var c = library.classes.named('C');
+      var constructor = c.constructors.first;
 
-    expect(c.instanceFields.any((f) => f.name == 'x'), isTrue);
+      expect(c.instanceFields.any((f) => f.name == 'x'), isTrue);
 
-    var paramX = constructor.parameters.firstWhere((p) => p.name == 'x');
+      var paramX = constructor.parameters.firstWhere((p) => p.name == 'x');
 
-    expect(paramX.isOptionalPositional, isTrue);
-    expect(paramX.defaultValue, equals('1'));
-  }
+      expect(paramX.isOptionalPositional, isTrue);
+      expect(paramX.defaultValue, equals('1'));
+    });
 
-  void test_fieldInduction_named() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_fieldInduction_named', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C({final int y = 2});
 ''');
 
-    var c = library.classes.named('C');
-    var constructor = c.constructors.first;
+      var c = library.classes.named('C');
+      var constructor = c.constructors.first;
 
-    expect(c.instanceFields.any((f) => f.name == 'y'), isTrue);
+      expect(c.instanceFields.any((f) => f.name == 'y'), isTrue);
 
-    var paramY = constructor.parameters.firstWhere((p) => p.name == 'y');
+      var paramY = constructor.parameters.firstWhere((p) => p.name == 'y');
 
-    expect(paramY.isNamed, isTrue);
-    expect(paramY.defaultValue, equals('2'));
-  }
+      expect(paramY.isNamed, isTrue);
+      expect(paramY.defaultValue, equals('2'));
+    });
 
-  void test_fieldInduction_typeParameters() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_fieldInduction_typeParameters', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Box<T>(var T value);
 ''');
 
-    var box = library.classes.named('Box');
-    var field = box.instanceFields.named('value');
+      var box = library.classes.named('Box');
+      var field = box.instanceFields.named('value');
 
-    expect(field, isNotNull);
-    expect(field.modelType.name, equals('T'));
-  }
+      expect(field, isNotNull);
+      expect(field.modelType.name, equals('T'));
+    });
 
-  void test_fieldInduction_extensionType() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_fieldInduction_extensionType', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension type Id(int value) {}
 ''');
 
-    var et = library.extensionTypes.named('Id');
-    expect(et.instanceFields.any((f) => f.name == 'value'), isTrue);
-  }
+      var et = library.extensionTypes.named('Id');
+      expect(et.instanceFields.any((f) => f.name == 'value'), isTrue);
+    });
 
-  void test_bodyless_containers() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_bodyless_containers', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(int x);
 class const Cc(final int x);
 enum E(int x) { v(1); }
@@ -109,31 +106,30 @@ extension Ex on int;
 extension type ET(int x);
 ''');
 
-    expect(library.classes.any((c) => c.name == 'C'), isTrue);
-    expect(library.enums.any((e) => e.name == 'E'), isTrue);
-    expect(library.mixins.any((m) => m.name == 'M'), isTrue);
-    expect(library.classes.any((c) => c.name == 'MC'), isTrue);
-    expect(library.extensions.any((e) => e.name == 'Ex'), isTrue);
-    expect(library.extensionTypes.any((e) => e.name == 'ET'), isTrue);
+      expect(library.classes.any((c) => c.name == 'C'), isTrue);
+      expect(library.enums.any((e) => e.name == 'E'), isTrue);
+      expect(library.mixins.any((m) => m.name == 'M'), isTrue);
+      expect(library.classes.any((c) => c.name == 'MC'), isTrue);
+      expect(library.extensions.any((e) => e.name == 'Ex'), isTrue);
+      expect(library.extensionTypes.any((e) => e.name == 'ET'), isTrue);
 
-    // Enum primary constructors are correctly identified as const.
-    var e = library.enums.named('E');
-    expect(e.constructors.first.isConst, isTrue);
+      // Enum primary constructors are correctly identified as const.
+      var e = library.enums.named('E');
+      expect(e.constructors.first.isConst, isTrue);
 
-    var c = library.classes.named('Cc');
-    expect(c.constructors.first.isConst, isTrue);
+      var c = library.classes.named('Cc');
+      expect(c.constructors.first.isConst, isTrue);
 
-    var m = library.classes.named('MC');
-    expect(m.constructors, hasLength(1));
-    expect(m.constructors.first.parameters, isEmpty);
-  }
+      var m = library.classes.named('MC');
+      expect(m.constructors, hasLength(1));
+      expect(m.constructors.first.parameters, isEmpty);
+    });
 
-  // ---------------------------------------------------------------------------
-  // Metadata Propagation (Docs & Annotations)
-  // ---------------------------------------------------------------------------
-
-  void test_metadata_propagation() async {
-    var library = await bootPackageWithLibrary('''
+    // ---------------------------------------------------------------------------
+    // Metadata Propagation (Docs & Annotations)
+    // ---------------------------------------------------------------------------
+    test('test_metadata_propagation', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(
   /// Doc for x.
   var int x,
@@ -144,15 +140,15 @@ class C(
 );
 ''');
 
-    var c = library.classes.named('C');
-    expect(c.instanceFields.named('x').documentation, contains('Doc for x.'));
-    expect(c.instanceFields.named('y').documentation, contains('Doc for y.'));
-    expect(c.instanceFields.named('z').isDeprecated, isTrue);
-    expect(c.constructors.first.parameters.named('z').isDeprecated, isTrue);
-  }
+      var c = library.classes.named('C');
+      expect(c.instanceFields.named('x').documentation, contains('Doc for x.'));
+      expect(c.instanceFields.named('y').documentation, contains('Doc for y.'));
+      expect(c.instanceFields.named('z').isDeprecated, isTrue);
+      expect(c.constructors.first.parameters.named('z').isDeprecated, isTrue);
+    });
 
-  void test_metadata_propagation_override_filtered_on_parameter() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_metadata_propagation_override_filtered_on_parameter', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Base {
   int get x => 0;
 }
@@ -164,22 +160,22 @@ class C(
 ) extends Base;
 ''');
 
-    var c = library.classes.named('C');
-    var xField = c.instanceFields.named('x');
-    var xParam =
-        c.constructors.first.parameters.firstWhere((p) => p.name == 'x');
+      var c = library.classes.named('C');
+      var xField = c.instanceFields.named('x');
+      var xParam =
+          c.constructors.first.parameters.firstWhere((p) => p.name == 'x');
 
-    expect(xField.hasAnnotations, isTrue);
-    var annotation = xField.annotations.single;
-    expect(annotation.linkedName, contains('override'));
+      expect(xField.hasAnnotations, isTrue);
+      var annotation = xField.annotations.single;
+      expect(annotation.linkedName, contains('override'));
 
-    // Dartdoc should filter out @override from the parameter's annotations list
-    // because it is not applicable on a parameter.
-    expect(xParam.hasAnnotations, isFalse);
-  }
+      // Dartdoc should filter out @override from the parameter's annotations list
+      // because it is not applicable on a parameter.
+      expect(xParam.hasAnnotations, isFalse);
+    });
 
-  void test_metadata_propagation_enum() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_metadata_propagation_enum', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum Status(
   /// The [label] for this status.
   @deprecated
@@ -189,14 +185,14 @@ enum Status(
 }
 ''');
 
-    var e = library.enums.named('Status');
-    var field = e.instanceFields.named('label');
-    expect(field.documentation, contains('The [label] for this status.'));
-    expect(field.isDeprecated, isTrue);
-  }
+      var e = library.enums.named('Status');
+      var field = e.instanceFields.named('label');
+      expect(field.documentation, contains('The [label] for this status.'));
+      expect(field.isDeprecated, isTrue);
+    });
 
-  void test_metadata_propagation_extensionType() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_metadata_propagation_extensionType', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension type Id(
   /// The underlying [value].
   @deprecated
@@ -204,178 +200,178 @@ extension type Id(
 ) {}
 ''');
 
-    var et = library.extensionTypes.named('Id');
-    var field = et.instanceFields.named('value');
-    expect(field.documentation, contains('The underlying [value].'));
-    expect(field.isDeprecated, isTrue);
-  }
+      var et = library.extensionTypes.named('Id');
+      var field = et.instanceFields.named('value');
+      expect(field.documentation, contains('The underlying [value].'));
+      expect(field.isDeprecated, isTrue);
+    });
 
-  // ---------------------------------------------------------------------------
-  // Comment References
-  // ---------------------------------------------------------------------------
-
-  @FailingTest(
+    // ---------------------------------------------------------------------------
+    // Comment References
+    // ---------------------------------------------------------------------------
+    failingTest(
+      'test_metadata_commentReference_nonDeclaring',
       reason: 'dartdoc currently resolves primary constructor parameters '
-          'from class-level comments')
-  void test_metadata_commentReference_nonDeclaring() async {
-    var library = await bootPackageWithLibrary('''
+          'from class-level comments',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 /// Points to [x].
 class C(int x);
 ''');
-    var c = library.classes.named('C');
+        var c = library.classes.named('C');
 
-    var result = referenceLookup(c, 'x').referable;
+        var result = referenceLookup(c, 'x').referable;
 
-    // A class-level comment starts at the class member scope. Since 'x' does
-    // not induce a field, it is not a class member and should fail to resolve.
-    expect(result, isNull);
-  }
+        // A class-level comment starts at the class member scope. Since 'x' does
+        // not induce a field, it is not a class member and should fail to resolve.
+        expect(result, isNull);
+      },
+    );
 
-  void test_metadata_commentReference_declaring() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_metadata_commentReference_declaring', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 /// Points to [x].
 class C(var int x);
 ''');
-    var c = library.classes.named('C');
-    var xField = c.instanceFields.named('x');
+      var c = library.classes.named('C');
+      var xField = c.instanceFields.named('x');
 
-    var result = referenceLookup(c, 'x').referable as ModelElement;
+      var result = referenceLookup(c, 'x').referable as ModelElement;
 
-    // TODO(zarah): Update this when Dartdoc's scope resolution aligns with the
-    // Dart Documentation Comment Specification, which states that property
-    // references should resolve to the conceptual property (the field) rather
-    // than the getter.
-    // expect(result.element, equals(xField.element));
+      // TODO(zarah): Update this when Dartdoc's scope resolution aligns with the
+      // Dart Documentation Comment Specification, which states that property
+      // references should resolve to the conceptual property (the field) rather
+      // than the getter.
+      // expect(result.element, equals(xField.element));
 
-    // Dartdoc currently prefers resolving to the getter for properties in
-    // scope.
-    expect(result.element, equals(xField.getter!.element));
-  }
+      // Dartdoc currently prefers resolving to the getter for properties in
+      // scope.
+      expect(result.element, equals(xField.getter!.element));
+    });
 
-  @FailingTest(
+    failingTest(
+      'test_metadata_commentReference_super_nonDeclaring',
       reason: 'dartdoc currently resolves primary constructor parameters from '
-          'class-level comments')
-  void test_metadata_commentReference_super_nonDeclaring() async {
-    var library = await bootPackageWithLibrary('''
+          'class-level comments',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class Base(int x);
 /// Points to [x].
 class Derived(super.x) extends Base;
 ''');
-    var derived = library.classes.named('Derived');
+        var derived = library.classes.named('Derived');
 
-    var result = referenceLookup(derived, 'x').referable;
+        var result = referenceLookup(derived, 'x').referable;
 
-    // 'super.x' does not induce a field, so it is not in the class member
-    // scope.
-    expect(result, isNull);
-  }
+        // 'super.x' does not induce a field, so it is not in the class member
+        // scope.
+        expect(result, isNull);
+      },
+    );
 
-  void test_metadata_commentReference_super_declaring() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_metadata_commentReference_super_declaring', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class Base(var int x);
 /// Points to [x].
 class Derived(super.x) extends Base;
 ''');
-    var derived = library.classes.named('Derived');
-    var baseClass = library.classes.named('Base');
-    var xField = baseClass.instanceFields.named('x');
+      var derived = library.classes.named('Derived');
+      var baseClass = library.classes.named('Base');
+      var xField = baseClass.instanceFields.named('x');
 
-    var result = referenceLookup(derived, 'x').referable as ModelElement;
+      var result = referenceLookup(derived, 'x').referable as ModelElement;
 
-    // TODO(zarah): Update this when Dartdoc's scope resolution aligns with the
-    // Dart Documentation Comment Specification, which states that property
-    // references should resolve to the conceptual property (the field) rather
-    // than the getter.
-    // expect(result.element, equals(xField.element));
+      // TODO(zarah): Update this when Dartdoc's scope resolution aligns with the
+      // Dart Documentation Comment Specification, which states that property
+      // references should resolve to the conceptual property (the field) rather
+      // than the getter.
+      // expect(result.element, equals(xField.element));
 
-    // Dartdoc currently prefers resolving to the getter for properties in
-    // scope.
-    expect(result.element, equals(xField.getter!.element));
-  }
+      // Dartdoc currently prefers resolving to the getter for properties in
+      // scope.
+      expect(result.element, equals(xField.getter!.element));
+    });
 
-  // ---------------------------------------------------------------------------
-  // Private Named Parameters
-  // ---------------------------------------------------------------------------
-
-  void test_privateNamedParameter_becomesPublic() async {
-    var library = await bootPackageWithLibrary(
-      '''
+    // ---------------------------------------------------------------------------
+    // Private Named Parameters
+    // ---------------------------------------------------------------------------
+    test('test_privateNamedParameter_becomesPublic', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        '''
 class C({
      /// Points to [_name].
     required var String _name
 });
 ''',
-      libraryPreamble: '// @dart=3.12',
-    );
+        libraryPreamble: '// @dart=3.12',
+      );
 
-    var c = library.classes.named('C');
+      var c = library.classes.named('C');
 
-    var field = c.instanceFields.named('_name');
-    expect(field.isPublic, isFalse);
+      var field = c.instanceFields.named('_name');
+      expect(field.isPublic, isFalse);
 
-    var constructor = c.constructors.first;
-    var parameter = constructor.parameters.first;
-    expect(parameter.documentedName, equals('name')); // Parameter is public
+      var constructor = c.constructors.first;
+      var parameter = constructor.parameters.first;
+      expect(parameter.documentedName, equals('name')); // Parameter is public
 
-    var result = referenceLookup(c, '_name').referable as ModelElement;
-    expect(result.element, equals(field.element));
-  }
+      var result = referenceLookup(c, '_name').referable as ModelElement;
+      expect(result.element, equals(field.element));
+    });
 
-  // ---------------------------------------------------------------------------
-  // Primary Constructor Body (this block)
-  // ---------------------------------------------------------------------------
-
-  void test_primaryConstructorBody_documentation() async {
-    var library = await bootPackageWithLibrary('''
+    // ---------------------------------------------------------------------------
+    // Primary Constructor Body (this block)
+    // ---------------------------------------------------------------------------
+    test('test_primaryConstructorBody_documentation', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(int x) {
   /// Docs for the primary constructor.
   this;
 }
 ''');
 
-    var c = library.classes.named('C');
-    var constructor = c.constructors.first;
+      var c = library.classes.named('C');
+      var constructor = c.constructors.first;
 
-    expect(constructor.documentation,
-        contains('Docs for the primary constructor.'));
-  }
+      expect(constructor.documentation,
+          contains('Docs for the primary constructor.'));
+    });
 
-  void test_primaryConstructorBody_commentReference() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_primaryConstructorBody_commentReference', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(int x) {
   /// Points to [x].
   this;
 }
 ''');
 
-    var c = library.classes.named('C');
-    var constructor = c.constructors.first;
-    var xParam = constructor.parameters.first;
+      var c = library.classes.named('C');
+      var constructor = c.constructors.first;
+      var xParam = constructor.parameters.first;
 
-    var result = referenceLookup(constructor, 'x').referable as ModelElement;
-    expect(result.element, equals(xParam.element));
-  }
+      var result = referenceLookup(constructor, 'x').referable as ModelElement;
+      expect(result.element, equals(xParam.element));
+    });
 
-  void test_primaryConstructorBody_annotations() async {
-    var library = await bootPackageWithLibrary('''
+    test('test_primaryConstructorBody_annotations', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C(int x) {
   @deprecated
   this;
 }
 ''');
 
-    var c = library.classes.named('C');
-    var constructor = c.constructors.first;
+      var c = library.classes.named('C');
+      var constructor = c.constructors.first;
 
-    expect(constructor.isDeprecated, isTrue);
-  }
+      expect(constructor.isDeprecated, isTrue);
+    });
 
-  // ---------------------------------------------------------------------------
-  // Abbreviated Constructors
-  // ---------------------------------------------------------------------------
-
-  void test_secondaryConstructors_new() async {
-    var library = await bootPackageWithLibrary('''
+    // ---------------------------------------------------------------------------
+    // Abbreviated Constructors
+    // ---------------------------------------------------------------------------
+    test('test_secondaryConstructors_new', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class MyClass {
   const new();
   new name();
@@ -383,33 +379,34 @@ class MyClass {
 }
 ''');
 
-    var c = library.classes.named('MyClass');
-    expect(
-      c.constructors.map((cons) => cons.name),
-      unorderedEquals([
-        'MyClass.new',
-        'MyClass.name',
-        'MyClass.redir',
-      ]),
-    );
-  }
+      var c = library.classes.named('MyClass');
+      expect(
+        c.constructors.map((cons) => cons.name),
+        unorderedEquals([
+          'MyClass.new',
+          'MyClass.name',
+          'MyClass.redir',
+        ]),
+      );
+    });
 
-  void test_secondaryConstructors_factory() async {
-    var library = await bootPackageWithLibrary(
-      '''
+    test('test_secondaryConstructors_factory', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        '''
 class MyClass {
   const new();
   factory fact() => .new();
   const factory redirFact() = MyClass;
 }
 ''',
-      libraryPreamble: '// @dart=3.12',
-    );
+        libraryPreamble: '// @dart=3.12',
+      );
 
-    var c = library.classes.named('MyClass');
-    expect(
-      c.constructors.map((cons) => cons.name),
-      unorderedEquals(['MyClass.new', 'MyClass.fact', 'MyClass.redirFact']),
-    );
-  }
+      var c = library.classes.named('MyClass');
+      expect(
+        c.constructors.map((cons) => cons.name),
+        unorderedEquals(['MyClass.new', 'MyClass.fact', 'MyClass.redirFact']),
+      );
+    });
+  });
 }

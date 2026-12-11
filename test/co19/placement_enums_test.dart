@@ -11,22 +11,22 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../src/utils.dart';
 import 'co19_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(PlacementTest);
-  });
-}
+  group('PlacementTest', () {
+    late Co19TestBase testBase;
 
-@reflectiveTest
-class PlacementTest extends Co19TestBase {
-  /// Check that doc comments in an enum can be recognized before enum values.
-  void test_beforeEnumValue1() async {
-    var library = await bootPackageWithLibrary('''
+    setUp(() async {
+      testBase = Co19TestBase();
+      await testBase.setUp();
+    });
+
+    // Check that doc comments in an enum can be recognized before enum values.
+    test('test_beforeEnumValue1', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum E {
   /// Line 1
   e0, /// Line 2
@@ -44,25 +44,25 @@ enum E {
   const E.foo();
 }
 ''');
-    var e = library.enums.named('E');
-    var e0 = e.publicEnumValues.named('e0');
-    expect(e0.documentation, 'Line 1');
-    var e1 = e.publicEnumValues.named('e1');
-    expect(e1.documentation, '''
+      var e = library.enums.named('E');
+      var e0 = e.publicEnumValues.named('e0');
+      expect(e0.documentation, 'Line 1');
+      var e1 = e.publicEnumValues.named('e1');
+      expect(e1.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var e2 = e.publicEnumValues.named('e2');
-    expect(e2.documentation, '''
+      var e2 = e.publicEnumValues.named('e2');
+      expect(e2.documentation, '''
 Line 2
 Line 3
 Line 1''');
-  }
+    });
 
-  /// Check that block-based doc comments in an enum can be recognized before
-  /// enum values.
-  void test_beforeEnumValue2() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that block-based doc comments in an enum can be recognized before
+    // enum values.
+    test('test_beforeEnumValue2', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum E {
   /** Line 1 */
   e0, /** Line 2 */
@@ -83,12 +83,13 @@ enum E {
   const E.foo();
 }
 ''');
-    var e = library.enums.named('E');
-    var e0 = e.publicEnumValues.named('e0');
-    expect(e0.documentation, 'Line 1');
-    var e1 = e.publicEnumValues.named('e1');
-    expect(e1.documentation, 'Line 1');
-    var e2 = e.publicEnumValues.named('e2');
-    expect(e2.documentation, 'Line 1');
-  }
+      var e = library.enums.named('E');
+      var e0 = e.publicEnumValues.named('e0');
+      expect(e0.documentation, 'Line 1');
+      var e1 = e.publicEnumValues.named('e1');
+      expect(e1.documentation, 'Line 1');
+      var e2 = e.publicEnumValues.named('e2');
+      expect(e2.documentation, 'Line 1');
+    });
+  });
 }
