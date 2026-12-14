@@ -7,42 +7,107 @@ import 'package:dartdoc/src/search.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('HighlightMatchesTest', () {
-    test('test_wrapsMatches', () {
-      expect(highlightMatches('FooBarBaz', 'bar'),
-          "Foo<strong class='tt-highlight'>Bar</strong>Baz");
+  group('SplitMatchesTest', () {
+    test('test_splitsMatches', () {
+      expect(
+        splitMatches('FooBarBaz', 'bar'),
+        [
+          (text: 'Foo', isMatch: false),
+          (text: 'Bar', isMatch: true),
+          (text: 'Baz', isMatch: false),
+        ],
+      );
     });
 
-    test('test_wrapsEveryMatch', () {
-      expect(highlightMatches('ab.ab', 'ab'),
-          "<strong class='tt-highlight'>ab</strong>.<strong class='tt-highlight'>ab</strong>");
+    test('test_splitsEveryMatch', () {
+      expect(
+        splitMatches('ab.ab', 'ab'),
+        [
+          (text: 'ab', isMatch: true),
+          (text: '.', isMatch: false),
+          (text: 'ab', isMatch: true),
+        ],
+      );
     });
 
-    test('test_escapesText', () {
-      expect(highlightMatches('List<int>', 'x'), 'List&lt;int&gt;');
-      expect(highlightMatches('a & b', 'x'), 'a &amp; b');
+    test('test_adjacentMatches', () {
+      expect(
+        splitMatches('abab', 'ab'),
+        [
+          (text: 'ab', isMatch: true),
+          (text: 'ab', isMatch: true),
+        ],
+      );
     });
 
-    test('test_escapesMatchedText', () {
-      expect(highlightMatches('<img src=x onerror=alert(1)>', 'img'),
-          "&lt;<strong class='tt-highlight'>img</strong> src=x onerror=alert(1)&gt;");
+    test('test_noMatch', () {
+      expect(
+        splitMatches('List<int>', 'x'),
+        [(text: 'List<int>', isMatch: false)],
+      );
+      expect(
+        splitMatches('a & b', 'x'),
+        [(text: 'a & b', isMatch: false)],
+      );
+    });
+
+    test('test_preservesHtmlCharacters', () {
+      expect(
+        splitMatches('<img src=x onerror=alert(1)>', 'img'),
+        [
+          (text: '<', isMatch: false),
+          (text: 'img', isMatch: true),
+          (text: ' src=x onerror=alert(1)>', isMatch: false),
+        ],
+      );
     });
 
     test('test_matchesQueryLiterally', () {
       // `.`, `(`, `[` and `+` are regular expression metacharacters; the last two
       // are also how Dart operators are searched for.
-      expect(highlightMatches('a.b', '.'),
-          "a<strong class='tt-highlight'>.</strong>b");
-      expect(highlightMatches('f(x)', '('),
-          "f<strong class='tt-highlight'>(</strong>x)");
-      expect(highlightMatches('operator []=', '[]'),
-          "operator <strong class='tt-highlight'>[]</strong>=");
-      expect(highlightMatches('operator +', '+'),
-          "operator <strong class='tt-highlight'>+</strong>");
+      expect(
+        splitMatches('a.b', '.'),
+        [
+          (text: 'a', isMatch: false),
+          (text: '.', isMatch: true),
+          (text: 'b', isMatch: false),
+        ],
+      );
+      expect(
+        splitMatches('f(x)', '('),
+        [
+          (text: 'f', isMatch: false),
+          (text: '(', isMatch: true),
+          (text: 'x)', isMatch: false),
+        ],
+      );
+      expect(
+        splitMatches('operator []=', '[]'),
+        [
+          (text: 'operator ', isMatch: false),
+          (text: '[]', isMatch: true),
+          (text: '=', isMatch: false),
+        ],
+      );
+      expect(
+        splitMatches('operator +', '+'),
+        [
+          (text: 'operator ', isMatch: false),
+          (text: '+', isMatch: true),
+        ],
+      );
     });
 
     test('test_emptyQuery', () {
-      expect(highlightMatches('List<int>', ''), 'List&lt;int&gt;');
+      expect(
+        splitMatches('List<int>', ''),
+        [(text: 'List<int>', isMatch: false)],
+      );
+    });
+
+    test('test_emptyText', () {
+      expect(splitMatches('', 'foo'), isEmpty);
+      expect(splitMatches('', ''), isEmpty);
     });
   });
 
