@@ -6,7 +6,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:dartdoc/src/comment_references/model_comment_reference.dart';
@@ -18,110 +17,6 @@ import 'package:dartdoc/src/utils.dart';
 import 'package:dartdoc/src/warnings.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:meta/meta.dart';
-
-const _validHtmlTags = [
-  'a',
-  'abbr',
-  'address',
-  'area',
-  'article',
-  'aside',
-  'audio',
-  'b',
-  'bdi',
-  'bdo',
-  'blockquote',
-  'br',
-  'button',
-  'canvas',
-  'caption',
-  'cite',
-  'code',
-  'col',
-  'colgroup',
-  'data',
-  'datalist',
-  'dd',
-  'del',
-  'dfn',
-  'div',
-  'dl',
-  'dt',
-  'em',
-  'fieldset',
-  'figcaption',
-  'figure',
-  'footer',
-  'form',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'header',
-  'hr',
-  'i',
-  'iframe',
-  'img',
-  'input',
-  'ins',
-  'kbd',
-  'keygen',
-  'label',
-  'legend',
-  'li',
-  'link',
-  'main',
-  'map',
-  'mark',
-  'meta',
-  'meter',
-  'nav',
-  'noscript',
-  'object',
-  'ol',
-  'optgroup',
-  'option',
-  'output',
-  'p',
-  'param',
-  'pre',
-  'progress',
-  'q',
-  's',
-  'samp',
-  'script',
-  'section',
-  'select',
-  'small',
-  'source',
-  'span',
-  'strong',
-  'style',
-  'sub',
-  'sup',
-  'table',
-  'tbody',
-  'td',
-  'template',
-  'textarea',
-  'tfoot',
-  'th',
-  'thead',
-  'time',
-  'title',
-  'tr',
-  'track',
-  'u',
-  'ul',
-  'var',
-  'video',
-  'wbr',
-];
-
-final RegExp _nonHtml =
-    RegExp("</?(?!(${_validHtmlTags.join("|")})[> ])\\w+[> ]");
 
 final HtmlEscape _htmlEscape = const HtmlEscape(HtmlEscapeMode.element);
 
@@ -192,71 +87,6 @@ MatchingLinkResult getMatchingLinkElement(
     runtimeStats.resolvedReferences++;
   }
   return result;
-}
-
-/// Maximum number of characters to display before a suspected generic.
-const maxPriorContext = 20;
-
-/// Maximum number of characters to display after the beginning of a suspected
-/// generic.
-const maxPostContext = 30;
-
-final RegExp _allBeforeFirstNewline = RegExp(r'^.*\n', multiLine: true);
-final RegExp _allAfterLastNewline = RegExp(r'\n.*$', multiLine: true);
-
-/// Warns about generics outside square brackets.
-///
-/// Generics should be wrapped in `[]`, to avoid handling them as HTML tags
-// (like, [Apple<int>]).
-void showWarningsForGenericsOutsideSquareBracketsBlocks(
-    String text, Warnable element) {
-  // Skip this if not warned for performance and for dart-lang/sdk#46419.
-  if (element.config.packageWarningOptions
-          .warningModes[PackageWarning.typeAsHtml] ==
-      PackageWarningMode.ignore) {
-    return;
-  }
-
-  for (var position in findFreeHangingGenericsPositions(text)) {
-    var priorContext =
-        text.substring(max(position - maxPriorContext, 0), position);
-    var postContext =
-        text.substring(position, min(position + maxPostContext, text.length));
-    priorContext = priorContext.replaceAll(_allBeforeFirstNewline, '');
-    postContext = postContext.replaceAll(_allAfterLastNewline, '');
-    var errorMessage = '$priorContext$postContext';
-    // TODO(jcollins-g):  allow for more specific error location inside comments
-    element.warn(PackageWarning.typeAsHtml, message: errorMessage);
-  }
-}
-
-@visibleForTesting
-Iterable<int> findFreeHangingGenericsPositions(String string) sync* {
-  var currentPosition = 0;
-  var squareBracketsDepth = 0;
-  while (true) {
-    final nextOpenBracket = string.indexOf('[', currentPosition);
-    final nextCloseBracket = string.indexOf(']', currentPosition);
-    final nextNonHtmlTag = string.indexOf(_nonHtml, currentPosition);
-    final nextPositions = [nextOpenBracket, nextCloseBracket, nextNonHtmlTag]
-        .where((p) => p != -1);
-
-    if (nextPositions.isEmpty) {
-      break;
-    }
-
-    currentPosition = nextPositions.reduce(min);
-    if (nextOpenBracket == currentPosition) {
-      squareBracketsDepth += 1;
-    } else if (nextCloseBracket == currentPosition) {
-      squareBracketsDepth = max(squareBracketsDepth - 1, 0);
-    } else if (nextNonHtmlTag == currentPosition) {
-      if (squareBracketsDepth == 0) {
-        yield currentPosition;
-      }
-    }
-    currentPosition++;
-  }
 }
 
 class MarkdownDocument extends md.Document {

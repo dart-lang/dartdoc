@@ -493,7 +493,6 @@ class PackageGraph with Referable {
       PackageWarning.missingFromSearchIndex ||
       PackageWarning.missingExampleFile ||
       PackageWarning.missingExampleRegion ||
-      PackageWarning.typeAsHtml ||
       PackageWarning.invalidParameter ||
       PackageWarning.toolError ||
       PackageWarning.invalidUrl ||
