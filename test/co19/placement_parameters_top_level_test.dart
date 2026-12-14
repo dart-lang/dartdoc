@@ -47,7 +47,8 @@ void bar({
     // function are ignored.
     failingTest(
       'test_functionParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 void foo(/// Line 1
@@ -96,7 +97,8 @@ void bar({
     // top-level function are ignored.
     failingTest(
       'test_blockFunctionParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 void foo(/** Line 1 */ int x, [
@@ -141,7 +143,8 @@ set bar(
     // setter are ignored.
     failingTest(
       'test_setterParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 set foo(/// Line 1
@@ -179,7 +182,8 @@ set bar(
     // top-level setter are ignored.
     failingTest(
       'test_blockSetterParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 set foo(/** Line 1 */ int x) {}

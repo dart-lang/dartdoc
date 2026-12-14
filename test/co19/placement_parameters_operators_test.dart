@@ -48,7 +48,8 @@ class C {
     // ignored.
     failingTest(
       'test_operatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -97,7 +98,8 @@ class C {
     // operator are ignored.
     failingTest(
       'test_blockOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -146,7 +148,8 @@ mixin M {
     // mixin are ignored.
     failingTest(
       'test_mixinOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -195,7 +198,8 @@ mixin M {
     // operator of a mixin are ignored.
     failingTest(
       'test_blockMixinOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -244,7 +248,8 @@ mixin class M {
     // mixin class are ignored.
     failingTest(
       'test_mixinClassOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -293,7 +298,8 @@ mixin class M {
     // operator of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -344,7 +350,8 @@ enum E {
     // an enum are ignored.
     failingTest(
       'test_enumOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -397,7 +404,8 @@ enum E {
     // operator of an enum are ignored.
     failingTest(
       'test_blockEnumOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -450,7 +458,8 @@ extension Ext on A {
     // an extension are ignored.
     failingTest(
       'test_extensionOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -503,7 +512,8 @@ extension Ext on A {
     // operator of an extension are ignored.
     failingTest(
       'test_blockExtensionOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -554,7 +564,8 @@ extension type ET(int v) {
     // an extension type are ignored.
     failingTest(
       'test_extensionTypeOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {
@@ -603,7 +614,8 @@ extension type ET(int v) {
     // operator of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeOperatorParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {

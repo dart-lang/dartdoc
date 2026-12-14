@@ -50,7 +50,8 @@ class C {
     // are ignored.
     failingTest(
       'test_staticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -105,7 +106,8 @@ class C {
     // static method are ignored.
     failingTest(
       'test_blockStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -160,7 +162,8 @@ class C {
     // method are ignored.
     failingTest(
       'test_instanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -215,7 +218,8 @@ class C {
     // instance method are ignored.
     failingTest(
       'test_blockInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class C {
@@ -270,7 +274,8 @@ mixin M {
     // of a mixin are ignored.
     failingTest(
       'test_mixinStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -325,7 +330,8 @@ mixin M {
     // static method of a mixin are ignored.
     failingTest(
       'test_blockMixinStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -380,7 +386,8 @@ mixin M {
     // method of a mixin are ignored.
     failingTest(
       'test_mixinInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -435,7 +442,8 @@ mixin M {
     // instance method of a mixin are ignored.
     failingTest(
       'test_blockMixinInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin M {
@@ -490,7 +498,8 @@ mixin class M {
     // of a mixin class are ignored.
     failingTest(
       'test_mixinClassStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -545,7 +554,8 @@ mixin class M {
     // static method of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -600,7 +610,8 @@ mixin class M {
     // method of a mixin class are ignored.
     failingTest(
       'test_mixinClassInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -655,7 +666,8 @@ mixin class M {
     // instance method of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 mixin class M {
@@ -712,7 +724,8 @@ enum E {
     // of an enum are ignored.
     failingTest(
       'test_enumStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -771,7 +784,8 @@ enum E {
     // static method of an enum are ignored.
     failingTest(
       'test_blockEnumStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -830,7 +844,8 @@ enum E {
     // method of an enum are ignored.
     failingTest(
       'test_enumInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -889,7 +904,8 @@ enum E {
     // instance method of an enum are ignored.
     failingTest(
       'test_blockEnumInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 enum E {
@@ -948,7 +964,8 @@ extension Ext on A {
     // of an extension are ignored.
     failingTest(
       'test_extensionStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -1007,7 +1024,8 @@ extension Ext on A {
     // static method of an extension are ignored.
     failingTest(
       'test_blockExtensionStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -1066,7 +1084,8 @@ extension Ext on A {
     // method of an extension are ignored.
     failingTest(
       'test_extensionInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -1125,7 +1144,8 @@ extension Ext on A {
     // instance method of an extension are ignored.
     failingTest(
       'test_blockExtensionInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 class A {}
@@ -1182,7 +1202,8 @@ extension type ET(int v) {
     // of an extension type are ignored.
     failingTest(
       'test_extensionTypeStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {
@@ -1237,7 +1258,8 @@ extension type ET(int v) {
     // static method of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeStaticMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {
@@ -1292,7 +1314,8 @@ extension type ET(int v) {
     // method of an extension type are ignored.
     failingTest(
       'test_extensionTypeInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {
@@ -1347,7 +1370,8 @@ extension type ET(int v) {
     // instance method of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeInstanceMethodParameters2',
-      reason: 'https://github.com/dart-lang/dartdoc/issues/1259',
+      reason: 'Parameter.documentation does not ignore doc comments on '
+          'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int v) {
