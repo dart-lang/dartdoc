@@ -1,5 +1,5 @@
 # **Dart Documentation Comments Specification**
-Version: 1.3.0
+Version: 1.4.0
 
 [TOC]
 
@@ -37,7 +37,7 @@ This document does not cover:
 * **Identifier:** An individual name in the code (e.g., `MyClass`, `myMethod`, `prefix`).
 * **Qualified Name:** A name composed of two or more *identifiers* separated by dots, used to access an element within a specific namespace (e.g., MyClass.myMethod, prefix.MyClass).
 * **Name:** A name is either a single *identifier* or a *qualified name*. The name of an operator can stand in place of the last identifier (see [Section 4.2](#42-members)).
-* **Reference:** A name enclosed in square brackets within a doc comment (e.g., `[MyClass]` or `[MyClass.myMethod]`) that links to an element.
+* **Reference:** A name enclosed in square brackets within a doc comment (e.g., `[MyClass]` or `[MyClass.myMethod]`) that links to an element. The name can be accompanied by type arguments and a trailing `?` (see [Section 2.4](#24-references)).
 
 ## **2\. Syntax of Documentation Comments**
 
@@ -122,13 +122,20 @@ It is important to distinguish references from other link syntaxes in GFM. Docum
 
 Only a standalone `[name]` that does not correspond to a defined link reference in the Markdown document is treated as a reference to a Dart element.
 
-The text between the brackets is a name, as defined in [Section 1.3](#13-terminology), and not an expression. A function, method, or constructor is therefore referenced by its name alone: `[foo]`, `[Foo.bar]`, or `[Foo.new]` for an unnamed constructor (see [Section 5.5](#55-disambiguation-and-special-cases)).
+The text between the brackets is a name, as defined in [Section 1.3](#13-terminology), optionally with type arguments and a trailing `?` as described below. It is not an expression. A function, method, or constructor is therefore referenced by its name alone: `[foo]`, `[Foo.bar]`, or `[Foo.new]` for an unnamed constructor (see [Section 5.5](#55-disambiguation-and-special-cases)).
+
+Type arguments can follow an identifier that resolves to an element with type parameters, and a `?` can end a reference that resolves to a type: `[Animation<double>]`, `[List<int>.filled]`, `[Foo?]`, `[List<int>?]`.
+
+* A type argument is `void` or the name of a type, which can have type arguments and a `?` of its own: `[Future<void>]`, `[List<List<int>>]`, `[List<int?>]`.
+* The type arguments and the `?` do not affect how the name is resolved: the name in `[List<int>.filled]` is resolved exactly as in `[List.filled]`.
+* Each type argument is resolved separately, in the same way and in the same scope as a reference (see [Section 5](#5-reference-lookup-and-resolution)). In `[Animation<double>]`, `double` resolves to the class `double`. A type parameter that is in scope can be a type argument, as in `[List<T>]`.
 
 The following forms are not valid references:
 
 * A name followed by an argument list, empty or not: `[foo()]`, `[Foo.bar(x)]`.
 * A name followed by `!`: `[foo!]`.
 * A name preceded by `var`, `final`, or `const`: `[const Foo]`.
+* A function type or a record type, on its own or as a type argument: `[void Function()]`, `[List<(int, String)>]`.
 
 ## **3\. Placement of Documentation Comments**
 
@@ -492,7 +499,7 @@ If an Identifier resolves to one of the following elements, it establishes a new
 
 * **Notes on Generics:**
   * The namespace does not include the element's own type parameters. For a class `MyClass<T>`, a reference like `[MyClass.T]` is invalid because `T` is not a member of `MyClass`'s namespace.
-  * References are also made to the generic declaration, not a specific instantiation (e.g., write `[List.filled]`, not `[List<int>.filled]`).
+  * Type arguments after the identifier do not change the namespace: `[List<int>.filled]` resolves to the same constructor as `[List.filled]` (see [Section 2.4](#24-references)).
 * **Example:** To resolve the reference `[collection.BoolList.empty]`:
   * The identifier `collection` resolves to an import prefix.
   * The identifier `BoolList` resolves to a class element within the `collection` library's public namespace.
