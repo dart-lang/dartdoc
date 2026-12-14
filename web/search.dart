@@ -238,8 +238,9 @@ class _Search {
       return;
     }
 
+    final matcher = QueryMatcher(query);
     for (final suggestion in suggestions) {
-      suggestionElements.add(_createSuggestion(query, suggestion));
+      suggestionElements.add(_createSuggestion(matcher, suggestion));
     }
 
     var suggestionSource =
@@ -406,7 +407,7 @@ class _Search {
   void removeSelectedElement() => selectedElement = -1;
 }
 
-HTMLElement _createSuggestion(String query, IndexItem match) {
+HTMLElement _createSuggestion(QueryMatcher matcher, IndexItem match) {
   final suggestion = HTMLDivElement()
     ..setAttribute('data-href', match.href ?? '')
     ..classList.add('tt-suggestion');
@@ -416,7 +417,7 @@ HTMLElement _createSuggestion(String query, IndexItem match) {
   _appendHighlighted(
     suggestionTitle,
     '${match.name} ${match.kind.toString().toLowerCase()}',
-    query,
+    matcher,
   );
   suggestion.appendChild(suggestionTitle);
 
@@ -425,7 +426,7 @@ HTMLElement _createSuggestion(String query, IndexItem match) {
     final container = HTMLSpanElement()
       ..classList.add('tt-suggestion-container')
       ..appendChild(document.createTextNode('(in '));
-    _appendHighlighted(container, enclosingElement.name, query);
+    _appendHighlighted(container, enclosingElement.name, matcher);
     container.appendChild(document.createTextNode(')'));
     suggestion.appendChild(container);
   }
@@ -439,7 +440,7 @@ HTMLElement _createSuggestion(String query, IndexItem match) {
     final inputDescription = HTMLQuoteElement.blockquote()
       ..classList.add('one-line-description')
       ..setAttribute('title', description);
-    _appendHighlighted(inputDescription, description, query);
+    _appendHighlighted(inputDescription, description, matcher);
     suggestion.appendChild(inputDescription);
   }
 
@@ -499,10 +500,10 @@ HTMLElement _createContainer(String encloser, String href) => HTMLDivElement()
       ..setAttribute('href', href)
       ..textContent = encloser));
 
-/// Appends [text] to [parent] as text nodes, wrapping each case-insensitive
-/// occurrence of [query] in a `<strong class='tt-highlight'>` element.
-void _appendHighlighted(Element parent, String text, String query) {
-  for (final segment in splitMatches(text, query)) {
+/// Appends [text] to [parent] as text nodes, wrapping each occurrence matched
+/// by [matcher] in a `<strong class='tt-highlight'>` element.
+void _appendHighlighted(Element parent, String text, QueryMatcher matcher) {
+  for (final segment in matcher.split(text)) {
     if (segment.isMatch) {
       parent.appendChild(
         HTMLElement.strong()
