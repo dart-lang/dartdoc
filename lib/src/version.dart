@@ -1,1 +1,1 @@
-const packageVersion = '9.1.0-wip';
+const packageVersion = '10.0.0';
