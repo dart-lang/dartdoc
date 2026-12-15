@@ -1,4 +1,4 @@
-## 9.1.0-wip
+## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
   no effect; passing it is now an error.
 * Breaking change: the deprecated `type-as-html` warning is removed. Use the
