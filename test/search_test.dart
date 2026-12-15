@@ -7,10 +7,10 @@ import 'package:dartdoc/src/search.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('SplitMatchesTest', () {
+  group('QueryMatcherTest', () {
     test('test_splitsMatches', () {
       expect(
-        splitMatches('FooBarBaz', 'bar'),
+        QueryMatcher('bar').split('FooBarBaz'),
         [
           (text: 'Foo', isMatch: false),
           (text: 'Bar', isMatch: true),
@@ -21,7 +21,7 @@ void main() {
 
     test('test_splitsEveryMatch', () {
       expect(
-        splitMatches('ab.ab', 'ab'),
+        QueryMatcher('ab').split('ab.ab'),
         [
           (text: 'ab', isMatch: true),
           (text: '.', isMatch: false),
@@ -32,7 +32,7 @@ void main() {
 
     test('test_adjacentMatches', () {
       expect(
-        splitMatches('abab', 'ab'),
+        QueryMatcher('ab').split('abab'),
         [
           (text: 'ab', isMatch: true),
           (text: 'ab', isMatch: true),
@@ -41,19 +41,20 @@ void main() {
     });
 
     test('test_noMatch', () {
+      final matcher = QueryMatcher('x');
       expect(
-        splitMatches('List<int>', 'x'),
+        matcher.split('List<int>'),
         [(text: 'List<int>', isMatch: false)],
       );
       expect(
-        splitMatches('a & b', 'x'),
+        matcher.split('a & b'),
         [(text: 'a & b', isMatch: false)],
       );
     });
 
     test('test_preservesHtmlCharacters', () {
       expect(
-        splitMatches('<img src=x onerror=alert(1)>', 'img'),
+        QueryMatcher('img').split('<img src=x onerror=alert(1)>'),
         [
           (text: '<', isMatch: false),
           (text: 'img', isMatch: true),
@@ -66,7 +67,7 @@ void main() {
       // `.`, `(`, `[` and `+` are regular expression metacharacters; the last two
       // are also how Dart operators are searched for.
       expect(
-        splitMatches('a.b', '.'),
+        QueryMatcher('.').split('a.b'),
         [
           (text: 'a', isMatch: false),
           (text: '.', isMatch: true),
@@ -74,7 +75,7 @@ void main() {
         ],
       );
       expect(
-        splitMatches('f(x)', '('),
+        QueryMatcher('(').split('f(x)'),
         [
           (text: 'f', isMatch: false),
           (text: '(', isMatch: true),
@@ -82,7 +83,7 @@ void main() {
         ],
       );
       expect(
-        splitMatches('operator []=', '[]'),
+        QueryMatcher('[]').split('operator []='),
         [
           (text: 'operator ', isMatch: false),
           (text: '[]', isMatch: true),
@@ -90,7 +91,7 @@ void main() {
         ],
       );
       expect(
-        splitMatches('operator +', '+'),
+        QueryMatcher('+').split('operator +'),
         [
           (text: 'operator ', isMatch: false),
           (text: '+', isMatch: true),
@@ -100,14 +101,32 @@ void main() {
 
     test('test_emptyQuery', () {
       expect(
-        splitMatches('List<int>', ''),
+        QueryMatcher('').split('List<int>'),
         [(text: 'List<int>', isMatch: false)],
       );
     });
 
     test('test_emptyText', () {
-      expect(splitMatches('', 'foo'), isEmpty);
-      expect(splitMatches('', ''), isEmpty);
+      expect(QueryMatcher('foo').split(''), isEmpty);
+      expect(QueryMatcher('').split(''), isEmpty);
+    });
+
+    test('test_reusableAcrossInputs', () {
+      final matcher = QueryMatcher('foo');
+      expect(
+        matcher.split('fooBar'),
+        [
+          (text: 'foo', isMatch: true),
+          (text: 'Bar', isMatch: false),
+        ],
+      );
+      expect(
+        matcher.split('bazFOO'),
+        [
+          (text: 'baz', isMatch: false),
+          (text: 'FOO', isMatch: true),
+        ],
+      );
     });
   });
 
