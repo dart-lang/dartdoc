@@ -1598,8 +1598,6 @@ List<DartdocOption> createDartdocOptions(
       }
       return packageMeta;
     }, resourceProvider, help: 'PackageMeta object for the default package.'),
-    DartdocOptionArgOnly<bool>('useCategories', true, resourceProvider,
-        help: 'Deprecated, has no effect.', hide: true),
     DartdocOptionArgOnly<bool>('validateLinks', true, resourceProvider,
         help: 'Runs the built-in link checker to display Dart context aware '
             'warnings for broken links (slow)',

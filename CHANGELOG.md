@@ -1,4 +1,8 @@
 ## 9.1.0-wip
+* Breaking change: the deprecated `--use-categories` option is removed. It had
+  no effect; passing it is now an error.
+* Breaking change: the deprecated `type-as-html` warning is removed. Use the
+  `unintended_html_in_doc_comment` lint instead.
 * Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Library and category redirect stubs now honor `--rel-canonical-prefix` and
   leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.

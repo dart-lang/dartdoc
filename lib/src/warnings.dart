@@ -308,19 +308,6 @@ enum PackageWarning implements Comparable<PackageWarning> {
         'An example region referenced by a dartdoc directive was not found',
   ),
 
-  // The message for this warning can contain many punctuation and other
-  // symbols, so bracket with a triple quote for defense.
-  typeAsHtml(
-    'type-as-html',
-    'generic type handled as HTML: """{0}"""',
-    shortHelp:
-        'Use of <> in a comment for type parameters is being treated as HTML '
-        'by Markdown',
-    defaultWarningMode: PackageWarningMode.ignore,
-    // This warning is replaced by the unintended_html_in_doc_comment lint rule.
-    // https://dart.dev/tools/linter-rules/unintended_html_in_doc_comment
-    isDeprecated: true,
-  ),
   invalidParameter(
     'invalid-parameter',
     'invalid parameter to dartdoc directive: {0}',
@@ -430,7 +417,6 @@ const Set<PackageWarning> skipWarningIfNotDocumentedFor = {
   PackageWarning.unresolvedDocReference,
   PackageWarning.unscopedDocReference,
   PackageWarning.docReferenceTargetDiffers,
-  PackageWarning.typeAsHtml
 };
 
 class PackageWarningOptions {

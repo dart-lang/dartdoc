@@ -61,7 +61,6 @@ class Documentation {
     if (text == null || text.isEmpty) {
       return const [];
     }
-    showWarningsForGenericsOutsideSquareBracketsBlocks(text, _warnable);
     var document = MarkdownDocument.withElementLinkResolver(_warnable);
     return document.parseMarkdownText(text, processFullText: processFullText);
   }
