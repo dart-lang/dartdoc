@@ -1,3 +1,6 @@
+## 10.1.0-wip
+* Require analyzer 14.8.0.
+
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
   no effect; passing it is now an error.
