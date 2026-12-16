@@ -48,7 +48,8 @@ class C {
     // ignored.
     failingTest(
       'test_operatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -98,7 +99,8 @@ class C {
     // operator are ignored.
     failingTest(
       'test_blockOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -148,7 +150,8 @@ mixin M {
     // mixin are ignored.
     failingTest(
       'test_mixinOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -198,7 +201,8 @@ mixin M {
     // operator of a mixin are ignored.
     failingTest(
       'test_blockMixinOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -248,7 +252,8 @@ mixin class M {
     // mixin class are ignored.
     failingTest(
       'test_mixinClassOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -298,7 +303,8 @@ mixin class M {
     // operator of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -350,7 +356,8 @@ enum E {
     // an enum are ignored.
     failingTest(
       'test_enumOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -404,7 +411,8 @@ enum E {
     // operator of an enum are ignored.
     failingTest(
       'test_blockEnumOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -458,7 +466,8 @@ extension Ext on A {
     // an extension are ignored.
     failingTest(
       'test_extensionOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -512,7 +521,8 @@ extension Ext on A {
     // operator of an extension are ignored.
     failingTest(
       'test_blockExtensionOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -564,7 +574,8 @@ extension type ET(int v) {
     // an extension type are ignored.
     failingTest(
       'test_extensionTypeOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -614,7 +625,8 @@ extension type ET(int v) {
     // operator of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeOperatorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''

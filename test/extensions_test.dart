@@ -28,15 +28,17 @@ extension Ex on C {}
       expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
     });
 
-    test('test_applicability_extensionOnClass_couldApplyToDifferentClass',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_applicability_extensionOnClass_couldApplyToDifferentClass',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C {}
 extension Ex on int {}
 ''');
-      var ex = library.extensions.named('Ex');
-      expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
-    });
+        var ex = library.extensions.named('Ex');
+        expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
+      },
+    );
 
     test('test_applicability_extensionOnClass_couldApplyToSubclass', () async {
       var library = await testBase.bootPackageWithLibrary('''
@@ -48,39 +50,43 @@ extension Ex on C {}
       expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
     });
 
-    test('test_applicability_extensionOnClass_couldApplyToInstantiation',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_applicability_extensionOnClass_couldApplyToInstantiation',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 extension Ex on C<int> {}
 ''');
-      var ex = library.extensions.named('Ex');
-      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-    });
+        var ex = library.extensions.named('Ex');
+        expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+      },
+    );
 
     test(
-        'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+      'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 class D<T> extends C<T> {}
 extension Ex on C<int> {}
 ''');
-      var ex = library.extensions.named('Ex');
-      expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
-    });
+        var ex = library.extensions.named('Ex');
+        expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
+      },
+    );
 
     test(
-        'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation2',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+      'test_applicability_extensionOnClass_couldApplyToSubclassInstantiation2',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C<T> {}
 class D extends C<String> {}
 extension Ex on C<int> {}
 ''');
-      var ex = library.extensions.named('Ex');
-      expect(ex.couldApplyTo(library.classes.named('D')), isFalse);
-    });
+        var ex = library.extensions.named('Ex');
+        expect(ex.couldApplyTo(library.classes.named('D')), isFalse);
+      },
+    );
 
     test('test_applicability_extensionOnObject_couldApplyToClass', () async {
       var library = await testBase.bootPackageWithLibrary('''
@@ -134,15 +140,17 @@ class C {}
       expect(ex.couldApplyTo(library.classes.named('C')), isFalse);
     });
 
-    test('test_applicability_extensionOnTypeVariable_couldApplyToClass',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_applicability_extensionOnTypeVariable_couldApplyToClass',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension Ex<T> on T {}
 class C {}
 ''');
-      var ex = library.extensions.named('Ex');
-      expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
-    });
+        var ex = library.extensions.named('Ex');
+        expect(ex.couldApplyTo(library.classes.named('C')), isTrue);
+      },
+    );
 
     test('test_applicability_extensionOnTypeVariable_alwaysApplies', () async {
       var library = await testBase.bootPackageWithLibrary('''
@@ -153,9 +161,7 @@ class C {}
       expect(ex.alwaysApplies, isTrue);
     });
 
-    test(
-        'test_applicability_extensionOnTypeVariableWithBound_couldApplyToSubtypeOfBound',
-        () async {
+    test('test_applicability_extensionOnTypeVariableWithBound_couldApplyToSubtypeOfBound', () async {
       var library = await testBase.bootPackageWithLibrary('''
 class C {}
 class D extends C {}
@@ -165,9 +171,7 @@ extension Ex<T extends C> on T {}
       expect(ex.couldApplyTo(library.classes.named('D')), isTrue);
     });
 
-    test(
-        'test_applicability_extensionOnTypeVariableWithBound_couldApplyToUnrelated',
-        () async {
+    test('test_applicability_extensionOnTypeVariableWithBound_couldApplyToUnrelated', () async {
       var library = await testBase.bootPackageWithLibrary('''
 extension Ex<T extends num> on T {}
 class C {}
@@ -311,14 +315,22 @@ class _ExtensionMethodsExportTest extends DartdocTestBase {
   /// Verifies that comment reference text, [referenceText] attached to the
   /// function, `f`, is resolved to [expected], and links to [href].
   void expectReferenceValidFromF(
-      String referenceText, ModelElement expected, String href) {
+    String referenceText,
+    ModelElement expected,
+    String href,
+  ) {
     var fFunction = package.functions.named('f');
-    var reference = getMatchingLinkElement(referenceText, fFunction).referable
-        as ModelElement;
-    expect(identical(reference.canonicalModelElement, expected), isTrue,
-        reason: '$expected (${expected.hashCode}) is not '
-            '${reference.canonicalModelElement} '
-            '(${reference.canonicalModelElement.hashCode})');
+    var reference =
+        getMatchingLinkElement(referenceText, fFunction).referable
+            as ModelElement;
+    expect(
+      identical(reference.canonicalModelElement, expected),
+      isTrue,
+      reason:
+          '$expected (${expected.hashCode}) is not '
+          '${reference.canonicalModelElement} '
+          '(${reference.canonicalModelElement.hashCode})',
+    );
     expect(expected.isCanonical, isTrue);
     expect(expected.href, endsWith(href));
   }
@@ -347,7 +359,7 @@ extension Ex on C {
 /// Comment.
 var f() {}
 '''),
-      ])
+      ]),
     ]);
     package = packageGraph.defaultPackage;
   }

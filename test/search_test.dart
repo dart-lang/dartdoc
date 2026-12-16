@@ -9,101 +9,70 @@ import 'package:test/test.dart';
 void main() {
   group('QueryMatcherTest', () {
     test('test_splitsMatches', () {
-      expect(
-        QueryMatcher('bar').split('FooBarBaz'),
-        [
-          (text: 'Foo', isMatch: false),
-          (text: 'Bar', isMatch: true),
-          (text: 'Baz', isMatch: false),
-        ],
-      );
+      expect(QueryMatcher('bar').split('FooBarBaz'), [
+        (text: 'Foo', isMatch: false),
+        (text: 'Bar', isMatch: true),
+        (text: 'Baz', isMatch: false),
+      ]);
     });
 
     test('test_splitsEveryMatch', () {
-      expect(
-        QueryMatcher('ab').split('ab.ab'),
-        [
-          (text: 'ab', isMatch: true),
-          (text: '.', isMatch: false),
-          (text: 'ab', isMatch: true),
-        ],
-      );
+      expect(QueryMatcher('ab').split('ab.ab'), [
+        (text: 'ab', isMatch: true),
+        (text: '.', isMatch: false),
+        (text: 'ab', isMatch: true),
+      ]);
     });
 
     test('test_adjacentMatches', () {
-      expect(
-        QueryMatcher('ab').split('abab'),
-        [
-          (text: 'ab', isMatch: true),
-          (text: 'ab', isMatch: true),
-        ],
-      );
+      expect(QueryMatcher('ab').split('abab'), [
+        (text: 'ab', isMatch: true),
+        (text: 'ab', isMatch: true),
+      ]);
     });
 
     test('test_noMatch', () {
       final matcher = QueryMatcher('x');
-      expect(
-        matcher.split('List<int>'),
-        [(text: 'List<int>', isMatch: false)],
-      );
-      expect(
-        matcher.split('a & b'),
-        [(text: 'a & b', isMatch: false)],
-      );
+      expect(matcher.split('List<int>'), [(text: 'List<int>', isMatch: false)]);
+      expect(matcher.split('a & b'), [(text: 'a & b', isMatch: false)]);
     });
 
     test('test_preservesHtmlCharacters', () {
-      expect(
-        QueryMatcher('img').split('<img src=x onerror=alert(1)>'),
-        [
-          (text: '<', isMatch: false),
-          (text: 'img', isMatch: true),
-          (text: ' src=x onerror=alert(1)>', isMatch: false),
-        ],
-      );
+      expect(QueryMatcher('img').split('<img src=x onerror=alert(1)>'), [
+        (text: '<', isMatch: false),
+        (text: 'img', isMatch: true),
+        (text: ' src=x onerror=alert(1)>', isMatch: false),
+      ]);
     });
 
     test('test_matchesQueryLiterally', () {
       // `.`, `(`, `[` and `+` are regular expression metacharacters; the last two
       // are also how Dart operators are searched for.
-      expect(
-        QueryMatcher('.').split('a.b'),
-        [
-          (text: 'a', isMatch: false),
-          (text: '.', isMatch: true),
-          (text: 'b', isMatch: false),
-        ],
-      );
-      expect(
-        QueryMatcher('(').split('f(x)'),
-        [
-          (text: 'f', isMatch: false),
-          (text: '(', isMatch: true),
-          (text: 'x)', isMatch: false),
-        ],
-      );
-      expect(
-        QueryMatcher('[]').split('operator []='),
-        [
-          (text: 'operator ', isMatch: false),
-          (text: '[]', isMatch: true),
-          (text: '=', isMatch: false),
-        ],
-      );
-      expect(
-        QueryMatcher('+').split('operator +'),
-        [
-          (text: 'operator ', isMatch: false),
-          (text: '+', isMatch: true),
-        ],
-      );
+      expect(QueryMatcher('.').split('a.b'), [
+        (text: 'a', isMatch: false),
+        (text: '.', isMatch: true),
+        (text: 'b', isMatch: false),
+      ]);
+      expect(QueryMatcher('(').split('f(x)'), [
+        (text: 'f', isMatch: false),
+        (text: '(', isMatch: true),
+        (text: 'x)', isMatch: false),
+      ]);
+      expect(QueryMatcher('[]').split('operator []='), [
+        (text: 'operator ', isMatch: false),
+        (text: '[]', isMatch: true),
+        (text: '=', isMatch: false),
+      ]);
+      expect(QueryMatcher('+').split('operator +'), [
+        (text: 'operator ', isMatch: false),
+        (text: '+', isMatch: true),
+      ]);
     });
 
     test('test_emptyQuery', () {
-      expect(
-        QueryMatcher('').split('List<int>'),
-        [(text: 'List<int>', isMatch: false)],
-      );
+      expect(QueryMatcher('').split('List<int>'), [
+        (text: 'List<int>', isMatch: false),
+      ]);
     });
 
     test('test_emptyText', () {
@@ -113,20 +82,14 @@ void main() {
 
     test('test_reusableAcrossInputs', () {
       final matcher = QueryMatcher('foo');
-      expect(
-        matcher.split('fooBar'),
-        [
-          (text: 'foo', isMatch: true),
-          (text: 'Bar', isMatch: false),
-        ],
-      );
-      expect(
-        matcher.split('bazFOO'),
-        [
-          (text: 'baz', isMatch: false),
-          (text: 'FOO', isMatch: true),
-        ],
-      );
+      expect(matcher.split('fooBar'), [
+        (text: 'foo', isMatch: true),
+        (text: 'Bar', isMatch: false),
+      ]);
+      expect(matcher.split('bazFOO'), [
+        (text: 'baz', isMatch: false),
+        (text: 'FOO', isMatch: true),
+      ]);
     });
   });
 
@@ -160,16 +123,8 @@ void main() {
         'kind': Kind.method.index,
         'overriddenDepth': 2,
       },
-      {
-        'qualifiedName': 'FOO',
-        'kind': Kind.library.index,
-        'packageRank': 0,
-      },
-      {
-        'qualifiedName': 'foo.FOO',
-        'kind': Kind.class_.index,
-        'packageRank': 0,
-      },
+      {'qualifiedName': 'FOO', 'kind': Kind.library.index, 'packageRank': 0},
+      {'qualifiedName': 'foo.FOO', 'kind': Kind.class_.index, 'packageRank': 0},
     ]);
     final index = Index(searchIndex.map(IndexItem.fromMap).toList());
 
@@ -177,55 +132,34 @@ void main() {
         index.find(query).map((e) => e.qualifiedName).toList();
 
     test('test_doesNotMatchOnlyOneCharacter', () {
-      expect(
-        matchNames('f'),
-        isEmpty,
-      );
+      expect(matchNames('f'), isEmpty);
     });
 
     test('test_excludesNotMatches', () {
       expect(
         matchNames('bar'),
-        allOf(
-          isNot(contains(['foo'])),
-          isNot(contains(['foo.Foo'])),
-        ),
+        allOf(isNot(contains(['foo'])), isNot(contains(['foo.Foo']))),
       );
     });
 
     test('test_matchesAgainstLowercaseMatch', () {
-      expect(
-        matchNames('foo.foo'),
-        contains('foo.Foo'),
-      );
+      expect(matchNames('foo.foo'), contains('foo.Foo'));
     });
 
     test('test_matchesAgainstLowercaseQuery', () {
-      expect(
-        matchNames('FOO'),
-        contains('foo'),
-      );
+      expect(matchNames('FOO'), contains('foo'));
     });
 
     test('test_matchesPrefixBeforeContains', () {
-      expect(
-        matchNames('Fo'),
-        containsAllInOrder(['foo.Foo', 'foo.HelloFoo']),
-      );
+      expect(matchNames('Fo'), containsAllInOrder(['foo.Foo', 'foo.HelloFoo']));
     });
 
     test('test_matchesQualifiedName', () {
-      expect(
-        matchNames('foo.bar'),
-        contains('foo.Bar'),
-      );
+      expect(matchNames('foo.bar'), contains('foo.Bar'));
     });
 
     test('test_prefersExactMatch', () {
-      expect(
-        matchNames('Bar'),
-        containsAllInOrder(['foo.Bar', 'foo.Bart']),
-      );
+      expect(matchNames('Bar'), containsAllInOrder(['foo.Bar', 'foo.Bart']));
     });
 
     test('test_prefersHigherPackages', () {
@@ -238,9 +172,11 @@ void main() {
     test('test_prefersNonOverrides', () {
       expect(
         matchNames('method'),
-        containsAllInOrder(
-          ['foo.Foo.method', 'foo.Bar.method', 'foo.Baz.method'],
-        ),
+        containsAllInOrder([
+          'foo.Foo.method',
+          'foo.Bar.method',
+          'foo.Baz.method',
+        ]),
       );
     });
 

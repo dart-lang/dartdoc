@@ -77,8 +77,9 @@ abstract class A {}
 sealed class B extends A {}
 ''');
         var bClass = library.classes.named('B');
-        expect(bClass.tags.map((m) => m.name),
-            ['sealed']); // *not* sealed abstract
+        expect(bClass.tags.map((m) => m.name), [
+          'sealed',
+        ]); // *not* sealed abstract
       });
 
       test('test_inferredModifiers', () async {

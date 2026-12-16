@@ -4,7 +4,7 @@ description: A non-interactive HTML documentation generator for Dart source code
 repository: https://github.com/dart-lang/dartdoc
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.13.0
 
 dependencies:
   analyzer: ^14.8.0

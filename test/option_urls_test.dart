@@ -38,11 +38,15 @@ import 'package:other_dep/other.dart';
 OtherType makeOther() => OtherType();
 ''',
       );
-      var makeOther =
-          graph.libraries.named('victim').functions.named('makeOther');
+      var makeOther = graph.libraries
+          .named('victim')
+          .functions
+          .named('makeOther');
 
-      expect(graph.packageMap['other_dep']!.documentedWhere,
-          DocumentLocation.remote);
+      expect(
+        graph.packageMap['other_dep']!.documentedWhere,
+        DocumentLocation.remote,
+      );
       expect(
         makeOther.modelType.returnType.linkedName,
         '<a href="https://docs.example.com/other_dep/0.0.1/other/OtherType-class.html">'
@@ -53,7 +57,8 @@ OtherType makeOther() => OtherType();
 
     test('test_linkToUrl_dependency_attributeBreakout_isNotLinked', () async {
       var graph = await testBase.bootPackageWithDependency(
-        depDartdocOptions: '''
+        depDartdocOptions:
+            '''
 dartdoc:
   linkTo:
     url: '${_OptionUrlsTest.attributeBreakingUrl}'
@@ -63,20 +68,31 @@ import 'package:other_dep/other.dart';
 OtherType makeOther() => OtherType();
 ''',
       );
-      var makeOther =
-          graph.libraries.named('victim').functions.named('makeOther');
+      var makeOther = graph.libraries
+          .named('victim')
+          .functions
+          .named('makeOther');
 
-      expect(graph.packageMap['other_dep']!.documentedWhere,
-          DocumentLocation.missing);
+      expect(
+        graph.packageMap['other_dep']!.documentedWhere,
+        DocumentLocation.missing,
+      );
       expect(makeOther.modelType.returnType.linkedName, 'OtherType');
-      expect(makeOther.modelType.returnType.linkedName,
-          isNot(contains('onerror')));
       expect(
+        makeOther.modelType.returnType.linkedName,
+        isNot(contains('onerror')),
+      );
+      expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(
-              graph, "linkTo.url '${_OptionUrlsTest.attributeBreakingUrl}'"));
+          "linkTo.url '${_OptionUrlsTest.attributeBreakingUrl}'",
+        ),
+      );
       expect(
-          graph, testBase.hasInvalidUrlWarning(graph, 'in package:other_dep'));
+        graph,
+        testBase.hasInvalidUrlWarning(graph, 'in package:other_dep'),
+      );
     });
 
     test('test_linkToUrl_dependency_javascriptScheme_isNotLinked', () async {
@@ -91,60 +107,76 @@ import 'package:other_dep/other.dart';
 OtherType makeOther() => OtherType();
 ''',
       );
-      var makeOther =
-          graph.libraries.named('victim').functions.named('makeOther');
+      var makeOther = graph.libraries
+          .named('victim')
+          .functions
+          .named('makeOther');
 
-      expect(graph.packageMap['other_dep']!.documentedWhere,
-          DocumentLocation.missing);
+      expect(
+        graph.packageMap['other_dep']!.documentedWhere,
+        DocumentLocation.missing,
+      );
       expect(makeOther.modelType.returnType.linkedName, 'OtherType');
       expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(
-              graph, "linkTo.url 'javascript:alert(1)//'"));
+          "linkTo.url 'javascript:alert(1)//'",
+        ),
+      );
     });
 
-    test('test_linkToUrl_dependency_attributeBreakout_enumValueIsNotLinked',
-        () async {
-      var graph = await testBase.bootPackageWithDependency(
-        depDartdocOptions: '''
+    test(
+      'test_linkToUrl_dependency_attributeBreakout_enumValueIsNotLinked',
+      () async {
+        var graph = await testBase.bootPackageWithDependency(
+          depDartdocOptions:
+              '''
 dartdoc:
   linkTo:
     url: '${_OptionUrlsTest.attributeBreakingUrl}'
 ''',
-        libraryContent: '''
+          libraryContent: '''
 import 'package:other_dep/other.dart';
 OtherEnum pick() => OtherEnum.a;
 ''',
-      );
-      var pick = graph.libraries.named('victim').functions.named('pick');
-      var otherEnum = (pick.modelType.returnType as DefinedElementType)
-          .modelElement as Enum;
-      var a = otherEnum.publicEnumValues.named('a');
+        );
+        var pick = graph.libraries.named('victim').functions.named('pick');
+        var otherEnum =
+            (pick.modelType.returnType as DefinedElementType).modelElement
+                as Enum;
+        var a = otherEnum.publicEnumValues.named('a');
 
-      expect(a.href, isNull);
-      expect(a.linkedName, 'a');
-    });
+        expect(a.href, isNull);
+        expect(a.linkedName, 'a');
+      },
+    );
 
-    test('test_linkToUrl_dependency_attributeBreakout_docReferenceIsNotLinked',
-        () async {
-      var graph = await testBase.bootPackageWithDependency(
-        depDartdocOptions: '''
+    test(
+      'test_linkToUrl_dependency_attributeBreakout_docReferenceIsNotLinked',
+      () async {
+        var graph = await testBase.bootPackageWithDependency(
+          depDartdocOptions:
+              '''
 dartdoc:
   linkTo:
     url: '${_OptionUrlsTest.attributeBreakingUrl}'
 ''',
-        libraryContent: '''
+          libraryContent: '''
 import 'package:other_dep/other.dart';
 /// Returns an [OtherType].
 OtherType makeOther() => OtherType();
 ''',
-      );
-      var makeOther =
-          graph.libraries.named('victim').functions.named('makeOther');
+        );
+        var makeOther = graph.libraries
+            .named('victim')
+            .functions
+            .named('makeOther');
 
-      expect(makeOther.documentationAsHtml, isNot(contains('onerror')));
-      expect(makeOther.documentationAsHtml, isNot(contains('<a ')));
-    });
+        expect(makeOther.documentationAsHtml, isNot(contains('onerror')));
+        expect(makeOther.documentationAsHtml, isNot(contains('<a ')));
+      },
+    );
 
     // A dependency's `linkToSource.uriTemplate` is used for the "view source"
     // link of its elements re-exported by the package being documented.
@@ -160,17 +192,19 @@ dartdoc:
 export 'package:other_dep/other.dart';
 ''',
       );
-      var otherType =
-          graph.libraries.named('victim').classes.named('OtherType');
+      var otherType = graph.libraries
+          .named('victim')
+          .classes
+          .named('OtherType');
 
       expect(otherType.sourceHref, 'https://example.com/src/lib/other.dart#L1');
       expect(graph.packageWarningCounter.hasWarnings, isFalse);
     });
 
-    test('test_linkToSource_dependency_attributeBreakout_isNotLinked',
-        () async {
+    test('test_linkToSource_dependency_attributeBreakout_isNotLinked', () async {
       var graph = await testBase.bootPackageWithDependency(
-        depDartdocOptions: '''
+        depDartdocOptions:
+            '''
 dartdoc:
   linkToSource:
     root: '.'
@@ -180,19 +214,28 @@ dartdoc:
 export 'package:other_dep/other.dart';
 ''',
       );
-      var otherType =
-          graph.libraries.named('victim').classes.named('OtherType');
+      var otherType = graph.libraries
+          .named('victim')
+          .classes
+          .named('OtherType');
 
       expect(otherType.sourceHref, isEmpty);
       expect(otherType.hasSourceHref, isFalse);
       expect(
-          otherType.instanceMethods.named('otherMethod').sourceHref, isEmpty);
+        otherType.instanceMethods.named('otherMethod').sourceHref,
+        isEmpty,
+      );
       expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(graph,
-              "linkToSource.uriTemplate '${_OptionUrlsTest.attributeBreakingUrl}%f%'"));
+          "linkToSource.uriTemplate '${_OptionUrlsTest.attributeBreakingUrl}%f%'",
+        ),
+      );
       expect(
-          graph, testBase.hasInvalidUrlWarning(graph, 'in package:other_dep'));
+        graph,
+        testBase.hasInvalidUrlWarning(graph, 'in package:other_dep'),
+      );
     });
 
     test('test_linkToSource_dependency_javascriptScheme_isNotLinked', () async {
@@ -207,22 +250,27 @@ dartdoc:
 export 'package:other_dep/other.dart';
 ''',
       );
-      var otherType =
-          graph.libraries.named('victim').classes.named('OtherType');
+      var otherType = graph.libraries
+          .named('victim')
+          .classes
+          .named('OtherType');
 
       expect(otherType.sourceHref, isEmpty);
       expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(
-              graph, "linkToSource.uriTemplate 'javascript:alert(1)//%f%'"));
+          "linkToSource.uriTemplate 'javascript:alert(1)//%f%'",
+        ),
+      );
     });
 
     // The package's own options are validated too.
-    test('test_linkToSource_ownPackage_attributeBreakout_isNotLinked',
-        () async {
+    test('test_linkToSource_ownPackage_attributeBreakout_isNotLinked', () async {
       var graph = await testBase.bootPackageWithDependency(
         depDartdocOptions: '',
-        dartdocOptions: '''
+        dartdocOptions:
+            '''
 dartdoc:
   linkToSource:
     root: '.'
@@ -236,34 +284,43 @@ class C {}
 
       expect(c.sourceHref, isEmpty);
       expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(graph,
-              "linkToSource.uriTemplate '${_OptionUrlsTest.attributeBreakingUrl}%f%'"));
-      expect(graph,
-          testBase.hasInvalidUrlWarning(graph, 'in package:test_package'));
+          "linkToSource.uriTemplate '${_OptionUrlsTest.attributeBreakingUrl}%f%'",
+        ),
+      );
+      expect(
+        graph,
+        testBase.hasInvalidUrlWarning(graph, 'in package:test_package'),
+      );
     });
 
-    test('test_linkToSource_ownPackage_validUrl_isEscapedForAttribute',
-        () async {
-      var graph = await testBase.bootPackageWithDependency(
-        depDartdocOptions: '',
-        dartdocOptions: '''
+    test(
+      'test_linkToSource_ownPackage_validUrl_isEscapedForAttribute',
+      () async {
+        var graph = await testBase.bootPackageWithDependency(
+          depDartdocOptions: '',
+          dartdocOptions: '''
 dartdoc:
   linkToSource:
     root: '.'
     uriTemplate: 'https://example.com/src?f=%f%&l=%l%'
 ''',
-        libraryContent: '''
+          libraryContent: '''
 class C {}
 ''',
-      );
-      var c = graph.libraries.named('victim').classes.named('C');
+        );
+        var c = graph.libraries.named('victim').classes.named('C');
 
-      expect(c.sourceHref, 'https://example.com/src?f=lib/victim.dart&amp;l=1');
-    });
+        expect(
+          c.sourceHref,
+          'https://example.com/src?f=lib/victim.dart&amp;l=1',
+        );
+      },
+    );
 
-    test('test_linkToSource_ownPackage_invalidRevision_isNamedInWarning',
-        () async {
+    test('test_linkToSource_ownPackage_invalidRevision_isNamedInWarning', () async {
       var graph = await testBase.bootPackageWithDependency(
         depDartdocOptions: '',
         dartdocOptions: '''
@@ -277,28 +334,30 @@ class C {}
 ''',
         additionalArguments: [
           '--link-to-source-revision',
-          _OptionUrlsTest.attributeBreakingUrl
+          _OptionUrlsTest.attributeBreakingUrl,
         ],
       );
       var c = graph.libraries.named('victim').classes.named('C');
 
       expect(c.sourceHref, isEmpty);
       expect(
+        graph,
+        testBase.hasInvalidUrlWarning(
           graph,
-          testBase.hasInvalidUrlWarning(
-              graph,
-              "linkToSource.uriTemplate 'https://example.com/src/%r%/%f%' "
-              "with revision '${_OptionUrlsTest.attributeBreakingUrl}' in package:test_package"));
+          "linkToSource.uriTemplate 'https://example.com/src/%r%/%f%' "
+          "with revision '${_OptionUrlsTest.attributeBreakingUrl}' in package:test_package",
+        ),
+      );
     });
   });
 }
 
 class _OptionUrlsTest extends DartdocTestBase {
   _OptionUrlsTest()
-      : super(
-          libraryName: 'victim',
-          pubDependencyPaths: const {'other_dep': './vendor/other_dep'},
-        );
+    : super(
+        libraryName: 'victim',
+        pubDependencyPaths: const {'other_dep': './vendor/other_dep'},
+      );
 
   /// Breaks out of an `href="..."` attribute if written into HTML unescaped.
   static const attributeBreakingUrl = 'x"><img src=x onerror=alert(1)><a x="';
@@ -343,7 +402,11 @@ enum OtherEnum { a, b }
 
   Matcher hasInvalidUrlWarning(PackageGraph graph, String messageFragment) =>
       predicate(
-          (_) => graph.packageWarningCounter.hasWarning(
-              graph.defaultPackage, PackageWarning.invalidUrl, messageFragment),
-          "has an 'invalid-url' warning containing '$messageFragment'");
+        (_) => graph.packageWarningCounter.hasWarning(
+          graph.defaultPackage,
+          PackageWarning.invalidUrl,
+          messageFragment,
+        ),
+        "has an 'invalid-url' warning containing '$messageFragment'",
+      );
 }

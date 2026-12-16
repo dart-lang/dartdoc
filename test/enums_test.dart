@@ -112,9 +112,10 @@ enum E {
       expect(eTwoValue.constantValueTruncated, 'const E.named(2)');
     });
 
-    test('test_constantValue_explicitConstructorCall_zeroConstructorArgs',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_constantValue_explicitConstructorCall_zeroConstructorArgs',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 enum E {
   one.named1(),
   two.named2();
@@ -125,12 +126,13 @@ enum E {
   const E.named2() : x = 2;
 }
 ''');
-      var eOneValue = library.enums.named('E').publicEnumValues.named('one');
-      expect(eOneValue.constantValueTruncated, 'const E.named1()');
+        var eOneValue = library.enums.named('E').publicEnumValues.named('one');
+        expect(eOneValue.constantValueTruncated, 'const E.named1()');
 
-      var eTwoValue = library.enums.named('E').publicEnumValues.named('two');
-      expect(eTwoValue.constantValueTruncated, 'const E.named2()');
-    });
+        var eTwoValue = library.enums.named('E').publicEnumValues.named('two');
+        expect(eTwoValue.constantValueTruncated, 'const E.named2()');
+      },
+    );
 
     test('test_constantValue_implicitConstructorCall', () async {
       var library = await testBase.bootPackageWithLibrary('''
@@ -168,8 +170,10 @@ enum E {
   const E.named(this.x);
 }
 ''');
-      var namedConstructor =
-          library.enums.named('E').constructors.named('E.named');
+      var namedConstructor = library.enums
+          .named('E')
+          .constructors
+          .named('E.named');
 
       expect(namedConstructor.isFactory, false);
       expect(namedConstructor.fullyQualifiedName, 'enums.E.named');
@@ -178,16 +182,18 @@ enum E {
     });
 
     test('test_enclosingElement', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
 
       expect(eEnum.enclosingElement.name, 'enums');
     });
 
     test('test_fullyQualifiedName', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
 
       expect(eEnum.fullyQualifiedName, equals('enums.E'));
@@ -206,8 +212,10 @@ enum E { one, two, three }
 
       expect(eEnum.hasAnnotations, true);
       expect(eEnum.annotations, hasLength(1));
-      expect(eEnum.annotations.single.linkedName,
-          '<a href="${testBase.linkPrefix}/C/C.html">C</a>');
+      expect(
+        eEnum.annotations.single.linkedName,
+        '<a href="${testBase.linkPrefix}/C/C.html">C</a>',
+      );
     });
 
     test('test_hasDocComment', () async {
@@ -237,8 +245,9 @@ class C {}
     });
 
     test('test_index_isLinked', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
 
       expect(eEnum.instanceFields.map((f) => f.name), contains('index'));
@@ -381,12 +390,15 @@ enum E<T> implements C<T> { one, two, three; }
     });
 
     test('test_linkedName', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
 
-      expect(eEnum.linkedName,
-          equals('<a href="${testBase.linkPrefix}/E.html">E</a>'));
+      expect(
+        eEnum.linkedName,
+        equals('<a href="${testBase.linkPrefix}/E.html">E</a>'),
+      );
     });
 
     test('test_methodsAreDocumented', () async {
@@ -444,8 +456,10 @@ enum E {
   bool operator <(E other) => index < other.index;
 }
 ''');
-      var greaterThan =
-          library.enums.named('E').instanceOperators.named('operator >');
+      var greaterThan = library.enums
+          .named('E')
+          .instanceOperators
+          .named('operator >');
 
       expect(greaterThan.isInherited, false);
       expect(greaterThan.isOperator, true);
@@ -458,8 +472,10 @@ enum E {
       );
       expect(greaterThan.documentationComment, '/// Greater than.');
 
-      var lessThan =
-          library.enums.named('E').instanceOperators.named('operator <');
+      var lessThan = library.enums
+          .named('E')
+          .instanceOperators
+          .named('operator <');
 
       expect(lessThan.isInherited, false);
       expect(lessThan.isOperator, true);
@@ -475,14 +491,16 @@ enum E {
     });
 
     test('test_publicEnums', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       expect(library.enums.wherePublic, isNotEmpty);
     });
 
     test('test_publicEnumValues', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
 
       expect(eEnum.publicEnumValues, hasLength(3));
@@ -600,13 +618,16 @@ class C {}
     });
 
     test('test_toString', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var eEnum = library.enums.named('E');
       var toStringMethod = eEnum.instanceMethods.named('toString');
       expect(toStringMethod.characterLocation, isNotNull);
-      expect(toStringMethod.characterLocation.toString(),
-          equals(eEnum.characterLocation.toString()));
+      expect(
+        toStringMethod.characterLocation.toString(),
+        equals(eEnum.characterLocation.toString()),
+      );
     });
 
     test('test_value_canBeReferenced', () async {
@@ -617,8 +638,10 @@ enum E { one, two, three }
 class C {}
 ''');
       var cClass = library.classes.named('C');
-      expect(cClass.documentationAsHtml,
-          '<p>Reference to <a href="${testBase.linkPrefix}/E.html">E.one</a>.</p>');
+      expect(
+        cClass.documentationAsHtml,
+        '<p>Reference to <a href="${testBase.linkPrefix}/E.html">E.one</a>.</p>',
+      );
     });
 
     test('test_value_hasDocComment', () async {
@@ -637,12 +660,15 @@ enum E {
     });
 
     test('test_value_linksToItsAnchor', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var oneValue =
           library.enums.named('E').publicEnumValues.named('one') as EnumField;
-      expect(oneValue.linkedName,
-          '<a href="${testBase.linkPrefix}/E.html#one">one</a>');
+      expect(
+        oneValue.linkedName,
+        '<a href="${testBase.linkPrefix}/E.html#one">one</a>',
+      );
       expect(oneValue.constantValue, equals(oneValue.renderedName));
     });
 
@@ -654,19 +680,20 @@ enum E { one, two three }
         d.file('lib/enums.dart', '''
 export 'src/library.dart';
 '''),
-      ]))
-          .libraries
-          .named(testBase.libraryName);
+      ])).libraries.named(testBase.libraryName);
       var oneValue =
           library.enums.named('E').publicEnumValues.named('one') as EnumField;
-      expect(oneValue.linkedName,
-          '<a href="${testBase.linkPrefix}/E.html#one">one</a>');
+      expect(
+        oneValue.linkedName,
+        '<a href="${testBase.linkPrefix}/E.html#one">one</a>',
+      );
       expect(oneValue.constantValue, equals(oneValue.renderedName));
     });
 
     test('test_values_haveIndices', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var oneValue = library.enums.named('E').publicEnumValues.named('one');
       var twoValue = library.enums.named('E').publicEnumValues.named('two');
       var threeValue = library.enums.named('E').publicEnumValues.named('three');
@@ -679,8 +706,9 @@ export 'src/library.dart';
     });
 
     test('test_valuesConstant', () async {
-      var library =
-          await testBase.bootPackageWithLibrary('enum E { one, two, three }');
+      var library = await testBase.bootPackageWithLibrary(
+        'enum E { one, two, three }',
+      );
       var valuesField = library.enums.named('E').constantFields.named('values');
       expect(valuesField.documentation, startsWith('A constant List'));
     });

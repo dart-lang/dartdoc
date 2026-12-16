@@ -57,7 +57,8 @@ class C {
     // are ignored.
     failingTest(
       'test_constructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -126,7 +127,8 @@ class C {
     // constructor are ignored.
     failingTest(
       'test_blockConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -196,7 +198,8 @@ enum E {
     // constructor are ignored.
     failingTest(
       'test_enumConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -267,7 +270,8 @@ enum E {
     // enum constructor are ignored.
     failingTest(
       'test_blockEnumConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -335,7 +339,8 @@ extension type ET._(int z) {
     // type constructor are ignored.
     failingTest(
       'test_extensionTypeConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -400,7 +405,8 @@ extension type ET._(int z) {
     // extension type constructor are ignored.
     failingTest(
       'test_blockExtensionTypeConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -496,7 +502,8 @@ class C5({
     // primary constructor of a class are ignored.
     failingTest(
       'test_primaryConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -583,7 +590,8 @@ class C5({/** Line 10 */ required var int x,
     // parameter list of a primary constructor of a class are ignored.
     failingTest(
       'test_blockPrimaryConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -671,7 +679,8 @@ enum E4.named({
     // primary constructor of an enum are ignored.
     failingTest(
       'test_enumPrimaryConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -760,7 +769,8 @@ enum E4.named({/** Line 8 */ required final int x,
     // parameter list of a primary constructor of an enum are ignored.
     failingTest(
       'test_blockEnumPrimaryConstructorParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -1311,9 +1321,10 @@ extension type ET4.named(/// Line 4
     // associated with the extension type, the constructor, its parameter and
     // the representation field. The parameter of a primary constructor of an
     // extension type is always a declaring parameter.
-    test('test_blockExtensionTypePrimaryConstructorOptionalParameters',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_blockExtensionTypePrimaryConstructorOptionalParameters',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension type ET1(/** Line 1 */ [int x = 0]) {}
 
 extension type ET2.named(/** Line 2
@@ -1326,30 +1337,31 @@ extension type ET4.named(/** Line 4
   */
   {required final int x}) {}
 ''');
-      var et1 = library.extensionTypes.named('ET1');
-      expect(et1.documentation, isEmpty);
-      var et1c = et1.constructors.named('ET1.new');
-      expect(et1c.documentation, isEmpty);
-      expect(et1c.parameters.named('x').documentation, isEmpty);
-      expect(et1.instanceFields.named('x').documentation, isEmpty);
-      var et2 = library.extensionTypes.named('ET2');
-      expect(et2.documentation, isEmpty);
-      var et2c = et2.constructors.named('ET2.named');
-      expect(et2c.documentation, isEmpty);
-      expect(et2c.parameters.named('x').documentation, isEmpty);
-      expect(et2.instanceFields.named('x').documentation, isEmpty);
-      var et3 = library.extensionTypes.named('ET3');
-      expect(et3.documentation, isEmpty);
-      var et3c = et3.constructors.named('ET3.new');
-      expect(et3c.documentation, isEmpty);
-      expect(et3c.parameters.named('x').documentation, isEmpty);
-      expect(et3.instanceFields.named('x').documentation, isEmpty);
-      var et4 = library.extensionTypes.named('ET4');
-      expect(et4.documentation, isEmpty);
-      var et4c = et4.constructors.named('ET4.named');
-      expect(et4c.documentation, isEmpty);
-      expect(et4c.parameters.named('x').documentation, isEmpty);
-      expect(et4.instanceFields.named('x').documentation, isEmpty);
-    });
+        var et1 = library.extensionTypes.named('ET1');
+        expect(et1.documentation, isEmpty);
+        var et1c = et1.constructors.named('ET1.new');
+        expect(et1c.documentation, isEmpty);
+        expect(et1c.parameters.named('x').documentation, isEmpty);
+        expect(et1.instanceFields.named('x').documentation, isEmpty);
+        var et2 = library.extensionTypes.named('ET2');
+        expect(et2.documentation, isEmpty);
+        var et2c = et2.constructors.named('ET2.named');
+        expect(et2c.documentation, isEmpty);
+        expect(et2c.parameters.named('x').documentation, isEmpty);
+        expect(et2.instanceFields.named('x').documentation, isEmpty);
+        var et3 = library.extensionTypes.named('ET3');
+        expect(et3.documentation, isEmpty);
+        var et3c = et3.constructors.named('ET3.new');
+        expect(et3c.documentation, isEmpty);
+        expect(et3c.parameters.named('x').documentation, isEmpty);
+        expect(et3.instanceFields.named('x').documentation, isEmpty);
+        var et4 = library.extensionTypes.named('ET4');
+        expect(et4.documentation, isEmpty);
+        var et4c = et4.constructors.named('ET4.named');
+        expect(et4c.documentation, isEmpty);
+        expect(et4c.parameters.named('x').documentation, isEmpty);
+        expect(et4.instanceFields.named('x').documentation, isEmpty);
+      },
+    );
   });
 }

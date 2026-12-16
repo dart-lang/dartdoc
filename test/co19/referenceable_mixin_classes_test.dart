@@ -35,8 +35,10 @@ void main() {
 /// Reference to [MC].
 mixin class MC {}
 ''');
-      expect(library.classes.named('MC').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToMC}.</p>');
+      expect(
+        library.classes.named('MC').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToMC}.</p>',
+      );
     });
 
     // Check that mixin classes with class modifiers can be referenced.
@@ -52,10 +54,12 @@ void f() {}
 ''');
       var links = [
         for (var i = 1; i <= 4; i++)
-          '<a href="${testBase.linkPrefix}/MC$i-class.html">MC$i</a>'
+          '<a href="${testBase.linkPrefix}/MC$i-class.html">MC$i</a>',
       ];
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>${links.join(', ')}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>${links.join(', ')}.</p>',
+      );
     });
 
     // Check that a generic mixin class can be referenced by its name.
@@ -66,8 +70,10 @@ mixin class MC<T extends num, R> {}
 /// Reference to [MC].
 void f() {}
 ''');
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToMC}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToMC}.</p>',
+      );
     });
 
     // Check that a mixin class declared in the `dart:core` library can be
@@ -78,9 +84,10 @@ void f() {}
 void f() {}
 ''');
       expect(
-          library.functions.named('f').documentationAsHtml,
-          '<p>Reference to '
-          '<a href="${testBase.dartCoreUrlPrefix}/Iterable-class.html">Iterable</a>.</p>');
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to '
+        '<a href="${testBase.dartCoreUrlPrefix}/Iterable-class.html">Iterable</a>.</p>',
+      );
     });
   });
 }

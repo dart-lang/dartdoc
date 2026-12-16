@@ -35,7 +35,9 @@ class Derived(super.x, super.y, super.z) extends C;
       // Verify 'x' is not a newly induced field in the subclass
       var derived = library.classes.named('Derived');
       expect(
-          derived.instanceFields.map((f) => f.name), containsAll(['x', 'y']));
+        derived.instanceFields.map((f) => f.name),
+        containsAll(['x', 'y']),
+      );
 
       expect(derived.declaredFields.any((f) => f.name == 'x'), isFalse);
       var constructor = derived.constructors.first;
@@ -162,8 +164,9 @@ class C(
 
       var c = library.classes.named('C');
       var xField = c.instanceFields.named('x');
-      var xParam =
-          c.constructors.first.parameters.firstWhere((p) => p.name == 'x');
+      var xParam = c.constructors.first.parameters.firstWhere(
+        (p) => p.name == 'x',
+      );
 
       expect(xField.hasAnnotations, isTrue);
       var annotation = xField.annotations.single;
@@ -211,7 +214,8 @@ extension type Id(
     // ---------------------------------------------------------------------------
     failingTest(
       'test_metadata_commentReference_nonDeclaring',
-      reason: 'dartdoc currently resolves primary constructor parameters '
+      reason:
+          'dartdoc currently resolves primary constructor parameters '
           'from class-level comments',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -251,7 +255,8 @@ class C(var int x);
 
     failingTest(
       'test_metadata_commentReference_super_nonDeclaring',
-      reason: 'dartdoc currently resolves primary constructor parameters from '
+      reason:
+          'dartdoc currently resolves primary constructor parameters from '
           'class-level comments',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -296,15 +301,12 @@ class Derived(super.x) extends Base;
     // Private Named Parameters
     // ---------------------------------------------------------------------------
     test('test_privateNamedParameter_becomesPublic', () async {
-      var library = await testBase.bootPackageWithLibrary(
-        '''
+      var library = await testBase.bootPackageWithLibrary('''
 class C({
      /// Points to [_name].
     required var String _name
 });
-''',
-        libraryPreamble: '// @dart=3.12',
-      );
+''', libraryPreamble: '// @dart=3.12');
 
       var c = library.classes.named('C');
 
@@ -333,8 +335,10 @@ class C(int x) {
       var c = library.classes.named('C');
       var constructor = c.constructors.first;
 
-      expect(constructor.documentation,
-          contains('Docs for the primary constructor.'));
+      expect(
+        constructor.documentation,
+        contains('Docs for the primary constructor.'),
+      );
     });
 
     test('test_primaryConstructorBody_commentReference', () async {
@@ -382,25 +386,18 @@ class MyClass {
       var c = library.classes.named('MyClass');
       expect(
         c.constructors.map((cons) => cons.name),
-        unorderedEquals([
-          'MyClass.new',
-          'MyClass.name',
-          'MyClass.redir',
-        ]),
+        unorderedEquals(['MyClass.new', 'MyClass.name', 'MyClass.redir']),
       );
     });
 
     test('test_secondaryConstructors_factory', () async {
-      var library = await testBase.bootPackageWithLibrary(
-        '''
+      var library = await testBase.bootPackageWithLibrary('''
 class MyClass {
   const new();
   factory fact() => .new();
   const factory redirFact() = MyClass;
 }
-''',
-        libraryPreamble: '// @dart=3.12',
-      );
+''', libraryPreamble: '// @dart=3.12');
 
       var c = library.classes.named('MyClass');
       expect(

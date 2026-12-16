@@ -34,8 +34,10 @@ void main() {
 /// Reference to [C].
 class C {}
 ''');
-      expect(library.classes.named('C').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+      expect(
+        library.classes.named('C').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToC}.</p>',
+      );
     });
 
     // Check that classes with class modifiers can be referenced.
@@ -55,10 +57,12 @@ void f() {}
 ''');
       var links = [
         for (var i = 1; i <= 8; i++)
-          '<a href="${testBase.linkPrefix}/C$i-class.html">C$i</a>'
+          '<a href="${testBase.linkPrefix}/C$i-class.html">C$i</a>',
       ];
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>${links.join(', ')}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>${links.join(', ')}.</p>',
+      );
     });
 
     // Check that a generic class can be referenced by its name.
@@ -69,8 +73,10 @@ class C<T extends num, R> {}
 /// Reference to [C].
 void f() {}
 ''');
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToC}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToC}.</p>',
+      );
     });
 
     // Check that a class declared in the `dart:core` library can be referenced.
@@ -80,10 +86,11 @@ void f() {}
 void f() {}
 ''');
       expect(
-          library.functions.named('f').documentationAsHtml,
-          '<p>Reference to '
-          '<a href="${testBase.dartCoreUrlPrefix}/Object-class.html">Object</a> and '
-          '<a href="${testBase.dartCoreUrlPrefix}/String-class.html">String</a>.</p>');
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to '
+        '<a href="${testBase.dartCoreUrlPrefix}/Object-class.html">Object</a> and '
+        '<a href="${testBase.dartCoreUrlPrefix}/String-class.html">String</a>.</p>',
+      );
     });
   });
 }

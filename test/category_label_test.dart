@@ -40,8 +40,10 @@ void main() {
       var category = c.categories.single;
 
       expect(category.isDocumented, isFalse);
-      expect(category.linkedName,
-          'Odd&nbsp;&amp;&nbsp;&quot;weird&quot;&nbsp;&lt;names&gt;');
+      expect(
+        category.linkedName,
+        'Odd&nbsp;&amp;&nbsp;&quot;weird&quot;&nbsp;&lt;names&gt;',
+      );
       expect(category.categoryLabel, isNot(contains('<names>')));
     });
   });
@@ -55,19 +57,22 @@ class _CategoryLabelTest extends DartdocTestBase {
   static const displayName = 'Odd & "weird" <names>';
 
   Future<Class> bootPackageWithCategory({bool documented = true}) async {
-    var library = await bootPackageWithLibrary('''
+    var library = await bootPackageWithLibrary(
+      '''
 /// {@category odd}
 class C {}
-''', extraFiles: [
-      d.file('dartdoc_options.yaml', '''
+''',
+      extraFiles: [
+        d.file('dartdoc_options.yaml', '''
 dartdoc:
   categories:
     odd:
       displayName: '$displayName'
 ${documented ? "      markdown: doc/odd.md" : ''}
 '''),
-      if (documented) d.file('doc/odd.md', '# Odd\n'),
-    ]);
+        if (documented) d.file('doc/odd.md', '# Odd\n'),
+      ],
+    );
     return library.classes.named('C');
   }
 }

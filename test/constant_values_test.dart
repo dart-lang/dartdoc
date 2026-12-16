@@ -43,8 +43,10 @@ void funcTypeParams<T extends String, U extends num>(
 const aFuncWithArgs = funcTypeParams<String, int>;
 ''');
       var aFuncWithArgs = library.constants.named('aFuncWithArgs');
-      expect(aFuncWithArgs.constantValue,
-          equals('funcTypeParams&lt;String, int&gt;'));
+      expect(
+        aFuncWithArgs.constantValue,
+        equals('funcTypeParams&lt;String, int&gt;'),
+      );
     });
 
     test('test_namedConstructorReference', () async {
@@ -54,8 +56,9 @@ class F<T> {
 }
 const aTearOffNamedConstructor = F.alternative;
 ''');
-      var aTearOffNamedConstructor =
-          library.constants.named('aTearOffNamedConstructor');
+      var aTearOffNamedConstructor = library.constants.named(
+        'aTearOffNamedConstructor',
+      );
       expect(aTearOffNamedConstructor.constantValue, equals('F.alternative'));
     });
 
@@ -66,10 +69,13 @@ class F<T> {
 }
 const aTearOffNamedConstructorArgs = F<int>.alternative;
 ''');
-      var aTearOffNamedConstructorArgs =
-          library.constants.named('aTearOffNamedConstructorArgs');
-      expect(aTearOffNamedConstructorArgs.constantValue,
-          equals('F&lt;int&gt;.alternative'));
+      var aTearOffNamedConstructorArgs = library.constants.named(
+        'aTearOffNamedConstructorArgs',
+      );
+      expect(
+        aTearOffNamedConstructorArgs.constantValue,
+        equals('F&lt;int&gt;.alternative'),
+      );
     });
 
     test('test_unnamedConstructorReference', () async {
@@ -79,8 +85,9 @@ class F<T> {
 }
 const aTearOffUnnamedConstructor = F.new;
 ''');
-      var aTearOffUnnamedConstructor =
-          library.constants.named('aTearOffUnnamedConstructor');
+      var aTearOffUnnamedConstructor = library.constants.named(
+        'aTearOffUnnamedConstructor',
+      );
       expect(aTearOffUnnamedConstructor.constantValue, equals('F.new'));
     });
 
@@ -91,10 +98,13 @@ class F<T> {
 }
 const aTearOffUnnamedConstructorArgs = F<String>.new;
 ''');
-      var aTearOffUnnamedConstructorArgs =
-          library.constants.named('aTearOffUnnamedConstructorArgs');
-      expect(aTearOffUnnamedConstructorArgs.constantValue,
-          equals('F&lt;String&gt;.new'));
+      var aTearOffUnnamedConstructorArgs = library.constants.named(
+        'aTearOffUnnamedConstructorArgs',
+      );
+      expect(
+        aTearOffUnnamedConstructorArgs.constantValue,
+        equals('F&lt;String&gt;.new'),
+      );
     });
 
     test('test_unnamedTypedefConstructorReference', () async {
@@ -104,10 +114,13 @@ class F<T> {
 }
 const aTearOffUnnamedConstructorTypedef = Fstring.new;
 ''');
-      var aTearOffUnnamedConstructorTypedef =
-          library.constants.named('aTearOffUnnamedConstructorTypedef');
-      expect(aTearOffUnnamedConstructorTypedef.constantValue,
-          equals('Fstring.new'));
+      var aTearOffUnnamedConstructorTypedef = library.constants.named(
+        'aTearOffUnnamedConstructorTypedef',
+      );
+      expect(
+        aTearOffUnnamedConstructorTypedef.constantValue,
+        equals('Fstring.new'),
+      );
     });
 
     test('test_unnamedTypedefConstructorReferenceWithTypeArgs', () async {
@@ -117,10 +130,13 @@ class F<T> {
 }
 const aTearOffUnnamedConstructorArgsTypedef = Ft<String>.new;
 ''');
-      var aTearOffUnnamedConstructorArgsTypedef =
-          library.constants.named('aTearOffUnnamedConstructorArgsTypedef');
-      expect(aTearOffUnnamedConstructorArgsTypedef.constantValue,
-          equals('Ft&lt;String&gt;.new'));
+      var aTearOffUnnamedConstructorArgsTypedef = library.constants.named(
+        'aTearOffUnnamedConstructorArgsTypedef',
+      );
+      expect(
+        aTearOffUnnamedConstructorArgsTypedef.constantValue,
+        equals('Ft&lt;String&gt;.new'),
+      );
     });
 
     test('test_namedParametersInConstInvocationValue_specifiedLast', () async {
@@ -133,26 +149,32 @@ const p = C(1, 2, c: 3, d: 4);
       var pConst = library.constants.named('p');
 
       expect(
-          pConst.constantValue,
-          equals(
-              '<a href="${testBase.linkPrefix}/C/C.html">C</a>(1, 2, c: 3, d: 4)'));
+        pConst.constantValue,
+        equals(
+          '<a href="${testBase.linkPrefix}/C/C.html">C</a>(1, 2, c: 3, d: 4)',
+        ),
+      );
     });
 
-    test('test_namedParametersInConstInvocationValue_specifiedAnywhere',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_namedParametersInConstInvocationValue_specifiedAnywhere',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C {
   const C(int a, int b, {required int c, required int d});
 }
 const q = C(1, c: 2, 3, d: 4);
 ''');
-      var qConst = library.constants.named('q');
+        var qConst = library.constants.named('q');
 
-      expect(
+        expect(
           qConst.constantValue,
           equals(
-              '<a href="${testBase.linkPrefix}/C/C.html">C</a>(1, c: 2, 3, d: 4)'));
-    });
+            '<a href="${testBase.linkPrefix}/C/C.html">C</a>(1, c: 2, 3, d: 4)',
+          ),
+        );
+      },
+    );
 
     test('test_namedParametersInConstInvocationValue_specifiedFirst', () async {
       var library = await testBase.bootPackageWithLibrary('''
@@ -164,9 +186,11 @@ const r = C(c: 1, d: 2, 3, 4);
       var rConst = library.constants.named('r');
 
       expect(
-          rConst.constantValue,
-          equals(
-              '<a href="${testBase.linkPrefix}/C/C.html">C</a>(c: 1, d: 2, 3, 4)'));
+        rConst.constantValue,
+        equals(
+          '<a href="${testBase.linkPrefix}/C/C.html">C</a>(c: 1, d: 2, 3, 4)',
+        ),
+      );
     });
   });
   group('HiddenConstantsTest', () {
@@ -191,15 +215,18 @@ class A {
     });
 
     test('test_topLevel', () async {
-      var library = await testBase.bootPackageWithLibrary('''
+      var library = await testBase.bootPackageWithLibrary(
+        '''
 class A {
   static const int aConst = 12;
 }
 
 static const aTopLevelConst = 37;
-''', libraryPreamble: '''
+''',
+        libraryPreamble: '''
 /// Some documentation.
-''');
+''',
+      );
       var aConst = library.classes.named('A').constantFields.named('aConst');
       expect(aConst.hasConstantValueForDisplay, isFalse);
       var aTopLevelConst = library.constants.named('aTopLevelConst');

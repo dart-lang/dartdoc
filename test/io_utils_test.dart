@@ -33,15 +33,17 @@ void main() {
       expect(bytes, isNotEmpty);
     });
 
-    test('loadBundledResourceBytes matches all files in lib/resources',
-        () async {
-      var provider = PhysicalResourceProvider.INSTANCE;
-      for (var name in resources.resourceNames) {
-        var diskBytes = await provider.loadResourceBytes(name);
-        var bundledBytes = loadBundledResourceBytes(name);
-        expect(bundledBytes, equals(diskBytes), reason: 'Mismatch for $name');
-      }
-    });
+    test(
+      'loadBundledResourceBytes matches all files in lib/resources',
+      () async {
+        var provider = PhysicalResourceProvider.INSTANCE;
+        for (var name in resources.resourceNames) {
+          var diskBytes = await provider.loadResourceBytes(name);
+          var bundledBytes = loadBundledResourceBytes(name);
+          expect(bundledBytes, equals(diskBytes), reason: 'Mismatch for $name');
+        }
+      },
+    );
   });
 
   group('TaskQueue', () {
@@ -51,27 +53,35 @@ void main() {
     test('no deadlock when delayed exceptions fire in closures', () async {
       var sharedTracker = TaskQueue(maxJobs: 2);
       expect(() async {
-        var t =
-            Future.delayed(Duration(milliseconds: 10), () => throw Exception());
+        var t = Future.delayed(
+          Duration(milliseconds: 10),
+          () => throw Exception(),
+        );
         await sharedTracker.add(() => t);
         return t;
       }, throwsA(const TypeMatcher<Exception>()));
       expect(() async {
-        var t =
-            Future.delayed(Duration(milliseconds: 10), () => throw Exception());
+        var t = Future.delayed(
+          Duration(milliseconds: 10),
+          () => throw Exception(),
+        );
         await sharedTracker.add(() => t);
         return t;
       }, throwsA(const TypeMatcher<Exception>()));
       expect(() async {
-        var t =
-            Future.delayed(Duration(milliseconds: 10), () => throw Exception());
+        var t = Future.delayed(
+          Duration(milliseconds: 10),
+          () => throw Exception(),
+        );
         // ignore: empty_catches
         await sharedTracker.add(() => t);
         return t;
       }, throwsA(const TypeMatcher<Exception>()));
       expect(() async {
-        var t =
-            Future.delayed(Duration(milliseconds: 10), () => throw Exception());
+        var t = Future.delayed(
+          Duration(milliseconds: 10),
+          () => throw Exception(),
+        );
         await sharedTracker.add(() => t);
         return t;
       }, throwsA(const TypeMatcher<Exception>()));

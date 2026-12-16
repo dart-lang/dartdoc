@@ -37,15 +37,16 @@ void main() {
         libraryFilePath: 'lib/library.dart',
       );
 
-      expect(library.classes.named('FileSystemEntity').linkedName,
-          '<a href="${testBase.dartSdkUrlPrefix}/dart-io/FileSystemEntity-class.html">FileSystemEntity</a>');
+      expect(
+        library.classes.named('FileSystemEntity').linkedName,
+        '<a href="${testBase.dartSdkUrlPrefix}/dart-io/FileSystemEntity-class.html">FileSystemEntity</a>',
+      );
     });
 
     test('test_publicLibrary_unnamed', () async {
-      var library = (await testBase
-              .bootPackageFromFiles([d.file('lib/lib1.dart', 'library;')]))
-          .libraries
-          .named('lib1');
+      var library = (await testBase.bootPackageFromFiles([
+        d.file('lib/lib1.dart', 'library;'),
+      ])).libraries.named('lib1');
 
       expect(library.name, 'lib1');
       expect(library.qualifiedName, 'lib1');
@@ -61,7 +62,7 @@ void main() {
           d.dir('lib', [
             d.file('public.dart', '''
 export 'src/library.dart';
-''')
+'''),
           ]),
         ],
       );
@@ -79,9 +80,7 @@ library;
 /// Not library docs.
 import 'dart:async';
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.hasDocumentationComment, isTrue);
       expect(library.documentation, 'Docs for the library.');
@@ -93,9 +92,7 @@ import 'dart:async';
 /// Docs for the library.
 library lib1;
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.documentation, 'Docs for the library.');
     });
@@ -111,9 +108,7 @@ import 'dart:async';
 
 class C {}
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.hasDocumentationComment, isFalse);
       expect(library.documentationComment, isNull);
@@ -127,9 +122,7 @@ class C {}
 /** Not library docs. */
 export 'dart:async' show Future;
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.hasDocumentationComment, isFalse);
       expect(library.documentation, isEmpty);
@@ -144,9 +137,7 @@ part 'lib1_part.dart';
         d.file('lib/lib1_part.dart', '''
 part of 'lib1.dart';
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.hasDocumentationComment, isFalse);
       expect(library.documentation, isEmpty);
@@ -158,9 +149,7 @@ part of 'lib1.dart';
 /// Docs for C.
 class C {}
 '''),
-      ]))
-          .libraries
-          .named('lib1');
+      ])).libraries.named('lib1');
 
       expect(library.hasDocumentationComment, isFalse);
       expect(library.documentation, isEmpty);
@@ -177,7 +166,8 @@ class C {}
 
     test('test_dependencyPackageLibrary_noLibraryDirective', () async {
       var graph = await testBase.bootPackageWithInnerPackageLibrary(
-          d.file('lib/lib2.dart', '// No content.'));
+        d.file('lib/lib2.dart', '// No content.'),
+      );
       var library = graph.libraries.named('lib2');
 
       expect(library.name, 'lib2');
@@ -191,7 +181,8 @@ class C {}
 
     test('test_dependencyPackageLibrary_unnamedLibraryDirective', () async {
       var graph = await testBase.bootPackageWithInnerPackageLibrary(
-          d.file('lib/lib2.dart', 'library;'));
+        d.file('lib/lib2.dart', 'library;'),
+      );
       var library = graph.libraries.named('lib2');
 
       expect(library.name, 'lib2');
@@ -205,7 +196,8 @@ class C {}
 
     test('test_dependencyPackageLibrary_namedLibraryDirective', () async {
       var graph = await testBase.bootPackageWithInnerPackageLibrary(
-          d.file('lib/lib2.dart', 'library lib2;'));
+        d.file('lib/lib2.dart', 'library lib2;'),
+      );
       var library = graph.libraries.named('lib2');
 
       expect(library.name, 'lib2');
@@ -232,8 +224,10 @@ library name.and.dots;
           packageMetaProvider.resourceProvider as MemoryResourceProvider,
     );
 
-    final packageGraph =
-        await bootBasicPackage(packagePath, packageMetaProvider);
+    final packageGraph = await bootBasicPackage(
+      packagePath,
+      packageMetaProvider,
+    );
     final library = packageGraph.libraries.named('name.and.dots');
     expect(library.name, 'name.and.dots');
     expect(library.fullyQualifiedName, 'name.and.dots');
@@ -266,8 +260,10 @@ library;
           packageMetaProvider.resourceProvider as MemoryResourceProvider,
     );
 
-    final packageGraph =
-        await bootBasicPackage(packagePath, packageMetaProvider);
+    final packageGraph = await bootBasicPackage(
+      packagePath,
+      packageMetaProvider,
+    );
     final library = packageGraph.libraries.named('lib');
     expect(library.name, 'lib');
     expect(library.fullyQualifiedName, 'lib');
@@ -303,12 +299,14 @@ A doc comment.
       resourceProvider: resourceProvider,
     );
 
-    final packageGraph =
-        await bootBasicPackage(packagePath, packageMetaProvider);
-    final daName =
-        ResourceProviderExtension(resourceProvider).convertPath('d/a');
-    final eaName =
-        ResourceProviderExtension(resourceProvider).convertPath('e/a');
+    final packageGraph = await bootBasicPackage(
+      packagePath,
+      packageMetaProvider,
+    );
+    final daName = ResourceProviderExtension(resourceProvider)
+        .convertPath('d/a');
+    final eaName = ResourceProviderExtension(resourceProvider)
+        .convertPath('e/a');
     final daLibrary = packageGraph.libraries.displayNamed(daName);
     final eaLibrary = packageGraph.libraries.displayNamed(eaName);
     final bLibrary = packageGraph.libraries.displayNamed('b');
@@ -329,37 +327,41 @@ A doc comment.
     );
   });
 
-  test('libraries in SDK package have appropriate data',
-      onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
-      () async {
-    var packageMetaProvider = testPackageMetaProvider;
-    var sdkFolder = packageMetaProvider.defaultSdkDir;
+  test(
+    'libraries in SDK package have appropriate data',
+    onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+    () async {
+      var packageMetaProvider = testPackageMetaProvider;
+      var sdkFolder = packageMetaProvider.defaultSdkDir;
 
-    var packageGraph = await bootBasicPackage(
-        sdkFolder.path, packageMetaProvider,
+      var packageGraph = await bootBasicPackage(
+        sdkFolder.path,
+        packageMetaProvider,
         additionalArguments: [
           '--input',
           packageMetaProvider.defaultSdkDir.path,
-        ]);
+        ],
+      );
 
-    var localPackages = packageGraph.localPackages;
-    expect(localPackages, hasLength(1));
-    var sdkPackage = localPackages.single;
-    expect(sdkPackage.name, equals('Dart'));
+      var localPackages = packageGraph.localPackages;
+      expect(localPackages, hasLength(1));
+      var sdkPackage = localPackages.single;
+      expect(sdkPackage.name, equals('Dart'));
 
-    var dartAsyncLib = sdkPackage.libraries.named('dart:async');
-    expect(dartAsyncLib.name, 'dart:async');
-    expect(dartAsyncLib.dirName, 'dart-async');
-    expect(dartAsyncLib.href, '${htmlBasePlaceholder}dart-async/');
-  });
+      var dartAsyncLib = sdkPackage.libraries.named('dart:async');
+      expect(dartAsyncLib.name, 'dart:async');
+      expect(dartAsyncLib.dirName, 'dart-async');
+      expect(dartAsyncLib.href, '${htmlBasePlaceholder}dart-async/');
+    },
+  );
 }
 
 class _LibrariesInAdditionalPackageTest extends DartdocTestBase {
   _LibrariesInAdditionalPackageTest()
-      : super(
-          libraryName: 'libraries',
-          pubDependencyPaths: const {'two': './vendor/two'},
-        );
+    : super(
+        libraryName: 'libraries',
+        pubDependencyPaths: const {'two': './vendor/two'},
+      );
 
   /// Boots up a package with an additional dependency package inside.
   ///
@@ -384,9 +386,7 @@ version: 0.0.1
           ],
         ),
       ],
-      additionalArguments: [
-        '--auto-include-dependencies',
-      ],
+      additionalArguments: ['--auto-include-dependencies'],
     );
   }
 }

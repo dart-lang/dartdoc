@@ -18,10 +18,11 @@ void main() {
     });
 
     test('test_referencingAnErroneousMultiplyDefinedElement', () async {
-      await d.dir('lib', [
-        d.file('import1.dart', 'class C {}'),
-        d.file('import2.dart', 'class C {}'),
-        d.file('lib.dart', '''
+      await d
+          .dir('lib', [
+            d.file('import1.dart', 'class C {}'),
+            d.file('import2.dart', 'class C {}'),
+            d.file('lib.dart', '''
 library ${testBase.libraryName};
 
 import 'import1.dart';
@@ -30,10 +31,13 @@ import 'import2.dart';
 /// Reference to [C].
 void foo(C c) {}
 '''),
-      ]).createInMemory(testBase.resourceProvider, testBase.packagePath);
+          ])
+          .createInMemory(testBase.resourceProvider, testBase.packagePath);
 
       var packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
+        testBase.packagePath,
+        testBase.packageMetaProvider,
+      );
       var library = packageGraph.libraries.named(testBase.libraryName);
       var fooFunction = library.functions.named('foo');
       expect(

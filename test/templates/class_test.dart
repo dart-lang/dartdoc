@@ -12,8 +12,10 @@ void main() {
     late TemplateTestBase testBase;
 
     setUp(() async {
-      testBase =
-          TemplateTestBase(packageName: 'class_test', libraryName: 'class');
+      testBase = TemplateTestBase(
+        packageName: 'class_test',
+        libraryName: 'class',
+      );
       await testBase.setUp();
     });
 
@@ -309,9 +311,10 @@ extension E on C {
       ]);
     });
 
-    test('test_instancePropertyAccessor_fromExtension_onNullableType',
-        () async {
-      await testBase.createPackageWithLibrary('''
+    test(
+      'test_instancePropertyAccessor_fromExtension_onNullableType',
+      () async {
+        await testBase.createPackageWithLibrary('''
 class C {}
 
 extension E on C? {
@@ -319,15 +322,16 @@ extension E on C? {
   int get f => 1;
 }
 ''');
-      var htmlLines = testBase.readLines(['lib', 'C-class.html']);
+        var htmlLines = testBase.readLines(['lib', 'C-class.html']);
 
-      htmlLines.expectMainContentContainsAllInOrder([
-        matches('<h2>Properties</h2>'),
-        matches('<dt id="f" class="property">'),
-        matches('<a href="../lib/E/f.html">f</a>'),
-        matches('An instance getter.'),
-      ]);
-    });
+        htmlLines.expectMainContentContainsAllInOrder([
+          matches('<h2>Properties</h2>'),
+          matches('<dt id="f" class="property">'),
+          matches('<a href="../lib/E/f.html">f</a>'),
+          matches('An instance getter.'),
+        ]);
+      },
+    );
 
     test('test_instancePropertyAccessor_fromExtensionOfSupertype', () async {
       await testBase.createPackageWithLibrary('''
@@ -403,7 +407,8 @@ extension E on C {
 
       htmlLines.expectContentContainsAllInOrder([
         matches(
-            '<a href="lib/C-class.html#instance-properties">Properties</a>'),
+          '<a href="lib/C-class.html#instance-properties">Properties</a>',
+        ),
         matches('<a href="lib/E/f.html">f</a>'),
         matches('<sup'),
         matches('    class="muted"'),

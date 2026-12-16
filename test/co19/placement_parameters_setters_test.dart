@@ -46,7 +46,8 @@ class C {
     // are ignored.
     failingTest(
       'test_staticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -91,7 +92,8 @@ class C {
     // static setter are ignored.
     failingTest(
       'test_blockStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -136,7 +138,8 @@ class C {
     // setter are ignored.
     failingTest(
       'test_instanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -181,7 +184,8 @@ class C {
     // instance setter are ignored.
     failingTest(
       'test_blockInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -226,7 +230,8 @@ mixin M {
     // of a mixin are ignored.
     failingTest(
       'test_mixinStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -271,7 +276,8 @@ mixin M {
     // static setter of a mixin are ignored.
     failingTest(
       'test_blockMixinStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -316,7 +322,8 @@ mixin M {
     // setter of a mixin are ignored.
     failingTest(
       'test_mixinInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -361,7 +368,8 @@ mixin M {
     // instance setter of a mixin are ignored.
     failingTest(
       'test_blockMixinInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -406,7 +414,8 @@ mixin class M {
     // of a mixin class are ignored.
     failingTest(
       'test_mixinClassStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -451,7 +460,8 @@ mixin class M {
     // static setter of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -496,7 +506,8 @@ mixin class M {
     // setter of a mixin class are ignored.
     failingTest(
       'test_mixinClassInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -541,7 +552,8 @@ mixin class M {
     // instance setter of a mixin class are ignored.
     failingTest(
       'test_blockMixinClassInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -588,7 +600,8 @@ enum E {
     // of an enum are ignored.
     failingTest(
       'test_enumStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -637,7 +650,8 @@ enum E {
     // static setter of an enum are ignored.
     failingTest(
       'test_blockEnumStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -686,7 +700,8 @@ enum E {
     // setter of an enum are ignored.
     failingTest(
       'test_enumInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -735,7 +750,8 @@ enum E {
     // instance setter of an enum are ignored.
     failingTest(
       'test_blockEnumInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -784,7 +800,8 @@ extension Ext on A {
     // of an extension are ignored.
     failingTest(
       'test_extensionStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -833,7 +850,8 @@ extension Ext on A {
     // static setter of an extension are ignored.
     failingTest(
       'test_blockExtensionStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -882,7 +900,8 @@ extension Ext on A {
     // setter of an extension are ignored.
     failingTest(
       'test_extensionInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -931,7 +950,8 @@ extension Ext on A {
     // instance setter of an extension are ignored.
     failingTest(
       'test_blockExtensionInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -978,7 +998,8 @@ extension type ET(int v) {
     // of an extension type are ignored.
     failingTest(
       'test_extensionTypeStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -1023,7 +1044,8 @@ extension type ET(int v) {
     // static setter of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeStaticSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -1068,7 +1090,8 @@ extension type ET(int v) {
     // setter of an extension type are ignored.
     failingTest(
       'test_extensionTypeInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -1113,7 +1136,8 @@ extension type ET(int v) {
     // instance setter of an extension type are ignored.
     failingTest(
       'test_blockExtensionTypeInstanceSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
