@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:js_interop';
 
 import 'package:dartdoc/src/search.dart';
@@ -43,8 +42,11 @@ void init({
   var searchSidebar =
       document.getElementById('search-sidebar') as HTMLInputElement?;
   var inputs = [searchBox, searchBody, searchSidebar].nonNulls.toList();
-  var slashCandidates =
-      [searchBox, searchSidebar, searchBody].nonNulls.toList();
+  var slashCandidates = [
+    searchBox,
+    searchSidebar,
+    searchBody,
+  ].nonNulls.toList();
 
   if (inputs.isEmpty &&
       !_shouldLoadIndexEagerly(Uri.parse(window.location.toString()), inputs)) {
@@ -267,7 +269,6 @@ final class _LazySearchLoader {
 
 int _suggestionLimit = 10;
 int _suggestionLength = 0;
-const _htmlEscape = HtmlEscape();
 
 /// A limited tree of element containers.
 ///
@@ -306,7 +307,7 @@ class _Search {
   int selectedElement = -1;
 
   _Search(this.index, {required this.navigateTo})
-      : uri = Uri.parse(window.location.href);
+    : uri = Uri.parse(window.location.href);
 
   void initialize(HTMLInputElement inputElement) {
     inputElement
@@ -330,7 +331,6 @@ class _Search {
       var query = uri.queryParameters['q'];
       if (query != null) {
         isSearchPage = true;
-        query = _htmlEscape.convert(query);
         _suggestionLimit = _suggestionLength;
         handleSearch(query, isSearchPage: true);
         showSearchResultPage(query);
@@ -366,16 +366,12 @@ class _Search {
 
     mainContent
       ..textContent = ''
-      ..appendChild(
-        HTMLElement.section()..classList.add('search-summary'),
-      )
-      ..appendChild(
-        HTMLHeadingElement.h2()..innerHtml = 'Search Results',
-      )
+      ..appendChild(HTMLElement.section()..classList.add('search-summary'))
+      ..appendChild(HTMLHeadingElement.h2()..textContent = 'Search Results')
       ..appendChild(
         HTMLDivElement()
           ..classList.add('search-summary')
-          ..innerHtml = '$_suggestionLength results for "$searchText"',
+          ..textContent = '$_suggestionLength results for "$searchText"',
       );
 
     if (_containerMap.isNotEmpty) {
@@ -385,13 +381,13 @@ class _Search {
     } else {
       var noResults = HTMLDivElement()
         ..classList.add('search-summary')
-        ..innerHtml =
+        ..textContent =
             'There was not a match for "$searchText". Want to try searching '
-                'from additional Dart-related sites? ';
+            'from additional Dart-related sites? ';
 
       var buildLink = Uri.parse(
-              'https://dart.dev/search?cx=011220921317074318178%3A_yy-tmb5t_i&ie=UTF-8&hl=en&q=')
-          .replace(queryParameters: {'q': searchText});
+        'https://dart.dev/search?cx=011220921317074318178%3A_yy-tmb5t_i&ie=UTF-8&hl=en&q=',
+      ).replace(queryParameters: {'q': searchText});
       var link = HTMLAnchorElement()
         ..setAttribute('href', buildLink.toString())
         ..textContent = 'Search on dart.dev.';
@@ -412,8 +408,11 @@ class _Search {
   ///
   /// [query] is only required here so that it can be displayed with emphasis
   /// (as a prefix, for example).
-  void updateSuggestions(String query, List<IndexItem> suggestions,
-      {bool isSearchPage = false}) {
+  void updateSuggestions(
+    String query,
+    List<IndexItem> suggestions, {
+    bool isSearchPage = false,
+  }) {
     suggestionsInfo = [];
     suggestionElements.clear();
     _containerMap.clear();
@@ -424,14 +423,16 @@ class _Search {
       return;
     }
 
+    final matcher = QueryMatcher(query);
     for (final suggestion in suggestions) {
       suggestionElements.add(
-        _createSuggestion(query, suggestion, navigateTo: navigateTo),
+        _createSuggestion(matcher, suggestion, navigateTo: navigateTo),
       );
     }
 
-    var suggestionSource =
-        isSearchPage ? _containerMap.values : suggestionElements;
+    var suggestionSource = isSearchPage
+        ? _containerMap.values
+        : suggestionElements;
     for (final element in suggestionSource) {
       searchResults.appendChild(element);
     }
@@ -444,8 +445,11 @@ class _Search {
   }
 
   /// Handles [searchText] by generating suggestions.
-  void handleSearch(String? searchText,
-      {bool forceUpdate = false, bool isSearchPage = false}) {
+  void handleSearch(
+    String? searchText, {
+    bool forceUpdate = false,
+    bool isSearchPage = false,
+  }) {
     if (actualValue == searchText && !forceUpdate) {
       return;
     }
@@ -519,9 +523,8 @@ class _Search {
           } else {
             // If there is no search suggestion selected, then change the
             // window location to `search.html`.
-            var query = _htmlEscape.convert(actualValue);
             var searchPath = Uri.parse('${_htmlBase}search.html')
-                .replace(queryParameters: {'q': query});
+                .replace(queryParameters: {'q': actualValue});
             navigateTo(searchPath.toString());
             return;
           }
@@ -553,9 +556,9 @@ class _Search {
         }
 
         if (!previousSelectedElement.isBlurred) {
-          suggestionElements[previousSelectedElement]
-              .classList
-              .remove('tt-cursor');
+          suggestionElements[previousSelectedElement].classList.remove(
+            'tt-cursor',
+          );
         }
 
         if (!selectedElement.isBlurred) {
@@ -598,7 +601,7 @@ class _Search {
 }
 
 HTMLElement _createSuggestion(
-  String query,
+  QueryMatcher matcher,
   IndexItem match, {
   required void Function(String url) navigateTo,
 }) {
@@ -607,25 +610,34 @@ HTMLElement _createSuggestion(
     ..classList.add('tt-suggestion');
 
   final suggestionTitle = HTMLSpanElement()
-    ..classList.add('tt-suggestion-title')
-    ..innerHtml = _highlight(
-        '${match.name} ${match.kind.toString().toLowerCase()}', query);
+    ..classList.add('tt-suggestion-title');
+  _appendHighlighted(
+    suggestionTitle,
+    '${match.name} ${match.kind.toString().toLowerCase()}',
+    matcher,
+  );
   suggestion.appendChild(suggestionTitle);
 
   final enclosingElement = match.enclosedBy;
   if (enclosingElement != null) {
-    suggestion.appendChild(HTMLSpanElement()
+    final container = HTMLSpanElement()
       ..classList.add('tt-suggestion-container')
-      ..innerHtml = '(in ${_highlight(enclosingElement.name, query)})');
+      ..appendChild(document.createTextNode('(in '));
+    _appendHighlighted(container, enclosingElement.name, matcher);
+    container.appendChild(document.createTextNode(')'));
+    suggestion.appendChild(container);
   }
 
   // The one line description to use in the search suggestions.
   final matchDescription = match.desc;
   if (matchDescription != null && matchDescription.isNotEmpty) {
+    // `desc` is HTML text with its tags removed, so decode it to plain text
+    // before displaying and highlighting it.
+    final description = _decodeHtml(matchDescription);
     final inputDescription = HTMLQuoteElement.blockquote()
       ..classList.add('one-line-description')
-      ..setAttribute('title', _decodeHtml(matchDescription))
-      ..innerHtml = _highlight(matchDescription, query);
+      ..setAttribute('title', description);
+    _appendHighlighted(inputDescription, description, matcher);
     suggestion.appendChild(inputDescription);
   }
 
@@ -678,19 +690,32 @@ void _mapToContainer(HTMLElement containerElement, HTMLElement suggestion) {
 /// Creates an `<a>` [Element] for the enclosing library/class.
 HTMLElement _createContainer(String encloser, String href) => HTMLDivElement()
   ..classList.add('tt-container')
-  ..appendChild(HTMLParagraphElement()
-    ..textContent = 'Results from '
-    ..classList.add('tt-container-text')
-    ..appendChild(HTMLAnchorElement()
-      ..setAttribute('href', href)
-      ..innerHtml = encloser));
+  ..appendChild(
+    HTMLParagraphElement()
+      ..textContent = 'Results from '
+      ..classList.add('tt-container-text')
+      ..appendChild(
+        HTMLAnchorElement()
+          ..setAttribute('href', href)
+          ..textContent = encloser,
+      ),
+  );
 
-/// Wraps each instance of [query] in [text] with a `<strong>` tag, as HTML
-/// text.
-String _highlight(String text, String query) => text.replaceAllMapped(
-      RegExp(query, caseSensitive: false),
-      (match) => "<strong class='tt-highlight'>${match[0]}</strong>",
-    );
+/// Appends [text] to [parent] as text nodes, wrapping each occurrence matched
+/// by [matcher] in a `<strong class='tt-highlight'>` element.
+void _appendHighlighted(Element parent, String text, QueryMatcher matcher) {
+  for (final segment in matcher.split(text)) {
+    if (segment.isMatch) {
+      parent.appendChild(
+        HTMLElement.strong()
+          ..classList.add('tt-highlight')
+          ..textContent = segment.text,
+      );
+    } else {
+      parent.appendChild(document.createTextNode(segment.text));
+    }
+  }
+}
 
 /// Decodes HTML entities (like `&lt;`) into their HTML elements (like `<`).
 ///

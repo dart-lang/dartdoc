@@ -1,6 +1,41 @@
-## 9.1.0-wip
+## 10.1.0-wip
 * Lazy-load `index.json` on search interaction instead of fetching it on every
   page load.
+* Require analyzer 14.8.0.
+* Require Dart 3.13 or later.
+* Follow the `prefers-color-scheme` setting of the browser for the initial
+  theme when the dark mode toggle has never been used.
+* Preserve the label and its Markdown formatting when a reference-style link
+  falls back to a Dart element.
+
+## 10.0.0
+* Breaking change: the deprecated `--use-categories` option is removed. It had
+  no effect; passing it is now an error.
+* Breaking change: the deprecated `type-as-html` warning is removed. Use the
+  `unintended_html_in_doc_comment` lint instead.
+* Omit `rel="canonical"` on `search.html` and `__404error.html`.
+* Library and category redirect stubs now honor `--rel-canonical-prefix` and
+  leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
+* Render icons as inline SVGs instead of loading the Material Symbols web font
+  from `fonts.googleapis.com`, so icons also work offline. Custom templates
+  that still use `.material-symbols-outlined` must load the font themselves.
+* Fix missing output from the standalone dartdoc executable for `--help` and
+  `--version`.
+* Breaking change: the `markdown` file of a category is now confined to the
+  directory of the `dartdoc_options.yaml` file that defines it: `..` segments
+  and absolute paths cannot leave that directory, and a symbolic link to a file
+  outside of it is an error.
+* dartdoc now refuses to write a file outside of the output directory, which a
+  `{@category}` name containing `..` could previously cause, or through a
+  symbolic link.
+* Category display names are now HTML-escaped in category labels and in search
+  suggestions. When highlighting search matches, the query is now matched as
+  literal text; it was previously interpreted as a regular expression, so that
+  a query such as `(` broke the suggestions.
+* Link Dart SDK API references to unversioned `https://api.dart.dev` URLs by
+  default.
+* Defer page scripts, applying the saved dark theme inline so pages no longer
+  flash the light theme while loading.
 * The URL produced by `linkTo.url` must now be a plain `http(s)` URL, and is
   HTML-escaped when written into links to a package's elements. An invalid URL
   is ignored with an `invalid-url` warning, and no links to the package are
@@ -22,6 +57,7 @@
 * Add the `unscoped-doc-reference` warning, off by default, for comment references that dartdoc resolves but the analyzer does not.
 * Add the `doc-reference-target-differs` warning, off by default, for comment references that dartdoc and the analyzer resolve to different elements.
 * Show where inherited documentation comes from: an element that displays the documentation of a member it overrides now has a "Documentation inherited from" note linking to that member.
+* Do not treat static methods as overrides or inherit documentation from them.
 
 ## 9.0.11
 * Resolve prefixes through `PrefixElement.scopeLibraries`. This fixes a crash on comment references through a prefixed `@docImport`, such as `[widgets]` or `[widgets.Widget]`.

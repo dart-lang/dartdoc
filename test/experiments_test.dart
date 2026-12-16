@@ -9,21 +9,24 @@ import 'src/test_descriptor_utils.dart' as d;
 
 void main() {
   group('Experiment flags', () {
-    final testBase = _ExperimentsTest();
+    final testBase = DartdocTestBase(
+      libraryName: 'experiments_test',
+      experiments: const [],
+    );
 
     setUpAll(() async {
       await testBase.setUp();
     });
 
     test('are disabled by default', () async {
-      var library = await testBase.bootPackageWithLibrary(
-        'void f() {}',
-      );
+      var library = await testBase.bootPackageWithLibrary('void f() {}');
       // Verify that 'macros' and 'augmentations' are actually disabled by
       // default so our other tests are meaningful.
       expect(library.element.featureSet.isEnabled(Feature.macros), isFalse);
       expect(
-          library.element.featureSet.isEnabled(Feature.augmentations), isFalse);
+        library.element.featureSet.isEnabled(Feature.augmentations),
+        isFalse,
+      );
     });
 
     test('are picked up from command-line', () async {
@@ -81,7 +84,9 @@ dartdoc:
       // CLI should win.
       expect(library.element.featureSet.isEnabled(Feature.macros), isTrue);
       expect(
-          library.element.featureSet.isEnabled(Feature.augmentations), isFalse);
+        library.element.featureSet.isEnabled(Feature.augmentations),
+        isFalse,
+      );
     });
 
     test('dartdoc_options.yaml overrides analysis_options.yaml', () async {
@@ -104,15 +109,9 @@ analyzer:
       // dartdoc_options.yaml should win over analysis_options.yaml.
       expect(library.element.featureSet.isEnabled(Feature.macros), isTrue);
       expect(
-          library.element.featureSet.isEnabled(Feature.augmentations), isFalse);
+        library.element.featureSet.isEnabled(Feature.augmentations),
+        isFalse,
+      );
     });
   });
-}
-
-class _ExperimentsTest extends DartdocTestBase {
-  @override
-  String get libraryName => 'experiments_test';
-
-  @override
-  List<String> get experiments => const [];
 }

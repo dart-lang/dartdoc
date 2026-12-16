@@ -10,23 +10,24 @@ import '../dartdoc_test_base.dart';
 import '../src/test_descriptor_utils.dart' as d;
 import '../src/utils.dart';
 
-abstract class TemplateTestBase extends DartdocTestBase {
-  String get packageName;
+class TemplateTestBase extends DartdocTestBase {
+  final String packageName;
+
+  TemplateTestBase({required this.packageName, required super.libraryName});
 
   /// Creates a package on disk with the given singular library [content], and
   /// generates the docs.
   Future<void> createPackageWithLibrary(String content) async {
     packagePath = await d.createPackage(
       packageName,
-      pubspec: '''
+      pubspec:
+          '''
 name: $packageName
 version: 0.0.1
 environment:
   sdk: '>=3.3.0-0 <4.0.0'
 ''',
-      libFiles: [
-        d.file('lib.dart', content),
-      ],
+      libFiles: [d.file('lib.dart', content)],
       resourceProvider: resourceProvider,
     );
     await writeDartdocResources(resourceProvider);

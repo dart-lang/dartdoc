@@ -35,52 +35,83 @@ List<DartdocOption<Object?>> createPackageWarningOptions(
 ) {
   var resourceProvider = packageMetaProvider.resourceProvider;
   return [
-    DartdocOptionArgOnly<bool>('allowNonLocalWarnings', false, resourceProvider,
-        negatable: true,
-        help: 'Show warnings from packages we are not documenting locally.'),
+    DartdocOptionArgOnly<bool>(
+      'allowNonLocalWarnings',
+      false,
+      resourceProvider,
+      negatable: true,
+      help: 'Show warnings from packages we are not documenting locally.',
+    ),
 
     // Options for globally enabling/disabling all warnings and errors
     // for individual packages are command-line only.  This will allow
     // meta-packages like Flutter to control whether warnings are displayed for
     // packages they don't control.
     DartdocOptionArgOnly<List<String>?>(
-        'allowWarningsInPackages', null, resourceProvider,
-        splitCommas: true,
-        help:
-            'Package names to display warnings for (ignore all others if set)'),
+      'allowWarningsInPackages',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help: 'Package names to display warnings for (ignore all others if set)',
+    ),
     DartdocOptionArgOnly<List<String>?>(
-        'allowErrorsInPackages', null, resourceProvider,
-        splitCommas: true,
-        help: 'Package names to display errors for (ignore all others if set)'),
+      'allowErrorsInPackages',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help: 'Package names to display errors for (ignore all others if set)',
+    ),
     DartdocOptionArgOnly<List<String>?>(
-        'ignoreWarningsInPackages', null, resourceProvider,
-        splitCommas: true,
-        help: 'Package names to ignore warnings for.  Takes priority over '
-            'allow-warnings-in-packages'),
+      'ignoreWarningsInPackages',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help:
+          'Package names to ignore warnings for.  Takes priority over '
+          'allow-warnings-in-packages',
+    ),
     DartdocOptionArgOnly<List<String>?>(
-        'ignoreErrorsInPackages', null, resourceProvider,
-        splitCommas: true,
-        help: 'Package names to ignore errors for. Takes priority over '
-            'allow-errors-in-packages'),
+      'ignoreErrorsInPackages',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help:
+          'Package names to ignore errors for. Takes priority over '
+          'allow-errors-in-packages',
+    ),
     // Options for globally enabling/disabling warnings and errors across
     // packages.  Loaded from dartdoc_options.yaml, but command line arguments
     // will override.
-    DartdocOptionArgFile<List<String>?>('errors', null, resourceProvider,
-        splitCommas: true,
-        help: 'Additional warning names to force as errors. Specify an empty '
-            'list to force defaults (overriding dartdoc_options.yaml)\n'
-            'Defaults:\n${PackageWarningMode.error._warningsListHelpText}'),
-    DartdocOptionArgFile<List<String>?>('ignore', null, resourceProvider,
-        splitCommas: true,
-        help: 'Additional warning names to ignore. Specify an empty list to '
-            'force defaults (overriding dartdoc_options.yaml).\n'
-            'Defaults:\n${PackageWarningMode.ignore._warningsListHelpText}'),
-    DartdocOptionArgFile<List<String>?>('warnings', null, resourceProvider,
-        splitCommas: true,
-        help:
-            'Additional warning names to show as warnings (instead of error or '
-            'ignore, if not warning by default).\n'
-            'Defaults:\n${PackageWarningMode.warn._warningsListHelpText}'),
+    DartdocOptionArgFile<List<String>?>(
+      'errors',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help:
+          'Additional warning names to force as errors. Specify an empty '
+          'list to force defaults (overriding dartdoc_options.yaml)\n'
+          'Defaults:\n${PackageWarningMode.error._warningsListHelpText}',
+    ),
+    DartdocOptionArgFile<List<String>?>(
+      'ignore',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help:
+          'Additional warning names to ignore. Specify an empty list to '
+          'force defaults (overriding dartdoc_options.yaml).\n'
+          'Defaults:\n${PackageWarningMode.ignore._warningsListHelpText}',
+    ),
+    DartdocOptionArgFile<List<String>?>(
+      'warnings',
+      null,
+      resourceProvider,
+      splitCommas: true,
+      help:
+          'Additional warning names to show as warnings (instead of error or '
+          'ignore, if not warning by default).\n'
+          'Defaults:\n${PackageWarningMode.warn._warningsListHelpText}',
+    ),
     // Synthetic option uses a factory to build a PackageWarningOptions from all
     // the above flags.
     DartdocOptionSyntheticOnly<PackageWarningOptions>(
@@ -103,10 +134,13 @@ mixin Warnable implements Documentable {
     Iterable<Warnable> referredFrom = const [],
     Iterable<String> extendedDebug = const [],
   }) {
-    packageGraph.warnOnElement(this, kind,
-        message: message,
-        referredFrom: referredFrom,
-        extendedDebug: extendedDebug);
+    packageGraph.warnOnElement(
+      this,
+      kind,
+      message: message,
+      referredFrom: referredFrom,
+      extendedDebug: extendedDebug,
+    );
   }
 
   /// The URI of this [Warnable].
@@ -141,7 +175,8 @@ enum PackageWarning implements Comparable<PackageWarning> {
     shortHelp:
         'A symbol is exported from private to public in more than one library '
         'and dartdoc can not determine which one is canonical',
-    longHelp: "Use {@canonicalFor $_namePlaceholder} in the desired library's "
+    longHelp:
+        "Use {@canonicalFor $_namePlaceholder} in the desired library's "
         "documentation to resolve the ambiguity and/or override dartdoc's "
         'decision, or structure your package so the reexport is less '
         'ambiguous. The symbol will still be referenced in all candidates -- '
@@ -177,7 +212,8 @@ enum PackageWarning implements Comparable<PackageWarning> {
     '{0} has no documentable libraries',
     shortHelp:
         'The package is to be documented but has no Dart libraries to document',
-    longHelp: 'Dartdoc could not find any public libraries to document in '
+    longHelp:
+        'Dartdoc could not find any public libraries to document in '
         "'$_namePlaceholder', but documentation was requested. This might be "
         'expected for an asset-only package, in which case, disable this '
         'warning in your dartdoc_options.yaml file.',
@@ -209,7 +245,8 @@ enum PackageWarning implements Comparable<PackageWarning> {
     shortHelp:
         'A comment reference was resolved by dartdoc, but is not in scope '
         'according to the analyzer',
-    longHelp: "The reference is only resolved by dartdoc's own lookup, which "
+    longHelp:
+        "The reference is only resolved by dartdoc's own lookup, which "
         'also searches beyond Dart scope (for example, all documented '
         'libraries, and the parameters of other members). The analyzer, and '
         'the comment_references lint, do not resolve it. Make the name '
@@ -225,7 +262,8 @@ enum PackageWarning implements Comparable<PackageWarning> {
     shortHelp:
         'A comment reference was resolved by dartdoc to a different element '
         'than the analyzer resolves it to',
-    longHelp: "Dartdoc's own lookup links the reference to one element, but "
+    longHelp:
+        "Dartdoc's own lookup links the reference to one element, but "
         'the analyzer resolves the same reference, in the scope where the '
         'comment is written, to another. This happens for example when '
         'inherited documentation names a member that the inheriting class '
@@ -291,7 +329,8 @@ enum PackageWarning implements Comparable<PackageWarning> {
   missingFromSearchIndex(
     'missing-from-search-index',
     'dartdoc generated a file not in the search index: {0}',
-    shortHelp: 'A file generated by dartdoc is not present in the generated '
+    shortHelp:
+        'A file generated by dartdoc is not present in the generated '
         'index.json file',
   ),
   missingExampleFile(
@@ -308,19 +347,6 @@ enum PackageWarning implements Comparable<PackageWarning> {
         'An example region referenced by a dartdoc directive was not found',
   ),
 
-  // The message for this warning can contain many punctuation and other
-  // symbols, so bracket with a triple quote for defense.
-  typeAsHtml(
-    'type-as-html',
-    'generic type handled as HTML: """{0}"""',
-    shortHelp:
-        'Use of <> in a comment for type parameters is being treated as HTML '
-        'by Markdown',
-    defaultWarningMode: PackageWarningMode.ignore,
-    // This warning is replaced by the unintended_html_in_doc_comment lint rule.
-    // https://dart.dev/tools/linter-rules/unintended_html_in_doc_comment
-    isDeprecated: true,
-  ),
   invalidParameter(
     'invalid-parameter',
     'invalid parameter to dartdoc directive: {0}',
@@ -336,9 +362,11 @@ enum PackageWarning implements Comparable<PackageWarning> {
   invalidUrl(
     'invalid-url',
     'ignoring a URL which is not a plain http(s) URL: {0}',
-    shortHelp: 'A URL from `dartdoc_options.yaml` was not a plain http(s) URL '
+    shortHelp:
+        'A URL from `dartdoc_options.yaml` was not a plain http(s) URL '
         'and was ignored.',
-    longHelp: 'The URL is written into the generated HTML as the target of a '
+    longHelp:
+        'The URL is written into the generated HTML as the target of a '
         'link. Only plain http(s) URLs are accepted; anything else is not '
         'linked to.',
   ),
@@ -362,25 +390,17 @@ enum PackageWarning implements Comparable<PackageWarning> {
 
   final String _longHelp;
 
-  final bool _isDeprecated;
-
   final PackageWarningMode _defaultWarningMode;
 
   const PackageWarning(
     this._flagName,
     this._template, {
-    required String shortHelp,
-    String longHelp = '',
-    String warnablePrefix = 'from',
-    String referredFromPrefix = 'referred to by',
-    bool isDeprecated = false,
-    PackageWarningMode defaultWarningMode = PackageWarningMode.warn,
-  })  : _shortHelp = shortHelp,
-        _longHelp = longHelp,
-        _warnablePrefix = warnablePrefix,
-        _referredFromPrefix = referredFromPrefix,
-        _isDeprecated = isDeprecated,
-        _defaultWarningMode = defaultWarningMode;
+    required this._shortHelp,
+    this._longHelp = '',
+    this._warnablePrefix = 'from',
+    this._referredFromPrefix = 'referred to by',
+    this._defaultWarningMode = PackageWarningMode.warn,
+  });
 
   static PackageWarning? _byName(String name) =>
       PackageWarning.values.firstWhereOrNull((w) => w._flagName == name);
@@ -430,7 +450,6 @@ const Set<PackageWarning> skipWarningIfNotDocumentedFor = {
   PackageWarning.unresolvedDocReference,
   PackageWarning.unscopedDocReference,
   PackageWarning.docReferenceTargetDiffers,
-  PackageWarning.typeAsHtml
 };
 
 class PackageWarningOptions {
@@ -465,7 +484,6 @@ class PackageWarningOptions {
     for (var warningName in errorsForDir) {
       var packageWarning = PackageWarning._byName(warningName);
       if (packageWarning != null) {
-        newOptions.writeErrorOnDeprecation(packageWarning);
         newOptions.error(packageWarning);
       }
     }
@@ -474,7 +492,6 @@ class PackageWarningOptions {
     for (var warningName in warningsForDir) {
       var packageWarning = PackageWarning._byName(warningName);
       if (packageWarning != null) {
-        newOptions.writeErrorOnDeprecation(packageWarning);
         newOptions.warn(packageWarning);
       }
     }
@@ -488,14 +505,22 @@ class PackageWarningOptions {
     }
 
     // Check whether warnings are allowed at all in this package.
-    var allowWarningsInPackages =
-        option.parent.getValueAs<List<String>?>('allowWarningsInPackages', dir);
-    var allowErrorsInPackages =
-        option.parent.getValueAs<List<String>?>('allowErrorsInPackages', dir);
-    var ignoreWarningsInPackages = option.parent
-        .getValueAs<List<String>?>('ignoreWarningsInPackages', dir);
-    var ignoreErrorsInPackages =
-        option.parent.getValueAs<List<String>?>('ignoreErrorsInPackages', dir);
+    var allowWarningsInPackages = option.parent.getValueAs<List<String>?>(
+      'allowWarningsInPackages',
+      dir,
+    );
+    var allowErrorsInPackages = option.parent.getValueAs<List<String>?>(
+      'allowErrorsInPackages',
+      dir,
+    );
+    var ignoreWarningsInPackages = option.parent.getValueAs<List<String>?>(
+      'ignoreWarningsInPackages',
+      dir,
+    );
+    var ignoreErrorsInPackages = option.parent.getValueAs<List<String>?>(
+      'ignoreErrorsInPackages',
+      dir,
+    );
 
     void ignoreWarning(PackageWarning kind) {
       newOptions.ignore(kind);
@@ -529,12 +554,6 @@ class PackageWarningOptions {
   void warn(PackageWarning kind) =>
       warningModes[kind] = PackageWarningMode.warn;
 
-  void writeErrorOnDeprecation(PackageWarning warning) {
-    if (warning._isDeprecated) {
-      stderr.writeln("The warning '${warning._flagName}' is deprecated.");
-    }
-  }
-
   PackageWarningMode getMode(PackageWarning kind) => warningModes[kind]!;
 }
 
@@ -557,15 +576,20 @@ class PackageWarningCounter {
   /// An unmodifiable map view of all counted warnings related by their element,
   /// warning type, and message.
   UnmodifiableMapView<Element?, Map<PackageWarning, Set<String>>>
-      get countedWarnings => UnmodifiableMapView(_countedWarnings);
+  get countedWarnings => UnmodifiableMapView(_countedWarnings);
 
   PackageWarningCounter(this.packageGraph);
 
   /// Logs [packageWarning].
   ///
   /// Assumes it is already counted with [addWarning].
-  void _writeWarning(PackageWarning packageWarning, PackageWarningMode? mode,
-      bool verboseWarnings, String name, String fullMessage) {
+  void _writeWarning(
+    PackageWarning packageWarning,
+    PackageWarningMode? mode,
+    bool verboseWarnings,
+    String name,
+    String fullMessage,
+  ) {
     if (mode == PackageWarningMode.ignore) {
       return;
     }
@@ -576,8 +600,9 @@ class PackageWarningCounter {
     };
     if (type != null) {
       var entry = '  $type: $fullMessage';
-      var displayedWarningCount =
-          _displayedWarningCounts.increment(packageWarning);
+      var displayedWarningCount = _displayedWarningCounts.increment(
+        packageWarning,
+      );
       if (displayedWarningCount == 1 &&
           verboseWarnings &&
           packageWarning._longHelp.isNotEmpty) {
@@ -585,8 +610,10 @@ class PackageWarningCounter {
         var longHelpLines = packageWarning._longHelp
             .split('\n')
             .map((line) => line.replaceAll(_namePlaceholder, name))
-            .map((line) =>
-                _wrapText(line, prefix: '        ', width: _messageWidth));
+            .map(
+              (line) =>
+                  _wrapText(line, prefix: '        ', width: _messageWidth),
+            );
         var verboseOut = longHelpLines.join('\n');
         entry = '$entry\n$verboseOut';
       }
@@ -620,7 +647,11 @@ class PackageWarningCounter {
   /// Adds the warning to the counter, and writes out the fullMessage string
   /// if configured to do so.
   void addWarning(
-      Warnable? e, PackageWarning kind, String message, String fullMessage) {
+    Warnable? e,
+    PackageWarning kind,
+    String message,
+    String fullMessage,
+  ) {
     assert(!hasWarning(e, kind, message));
     // TODO(jcollins-g): Make addWarning not accept nulls for element.
     PackageWarningOptionContext config =
@@ -699,8 +730,9 @@ String _wrapText(String text, {required int width, String prefix = ''}) {
 ///
 /// If `stdout` has a terminal, use that terminal's width capped to 120
 /// characters wide. Otherwise, use a width of 80.
-final _messageWidth =
-    stdout.hasTerminal ? math.min(stdout.terminalColumns, 120) : 80;
+final _messageWidth = stdout.hasTerminal
+    ? math.min(stdout.terminalColumns, 120)
+    : 80;
 
 class _JsonWarning extends Jsonable {
   final String type;
@@ -714,11 +746,11 @@ class _JsonWarning extends Jsonable {
 
   @override
   Map<String, dynamic> toJson() => {
-        'type': type,
-        'kind': kind._flagName,
-        'message': message,
-        'text': text,
-      };
+    'type': type,
+    'kind': kind._flagName,
+    'message': message,
+    'text': text,
+  };
 }
 
 extension on Map<PackageWarning, int> {

@@ -239,27 +239,35 @@ String renderCategoryRedirect(CategoryTemplateData context0) {
 <html lang="en">
   <head>
     <link rel="canonical" href="''');
-  if (context0.useBaseHref) {
-    var context1 = context0.htmlBase;
-    buffer.write(context0.htmlBase);
+  var context1 = context0.relCanonicalPrefix;
+  if (context1 != null) {
+    buffer.write(context0.relCanonicalPrefix);
+    buffer.write('''/''');
+    buffer.write(context0.bareHref);
   }
-  buffer.writeEscaped(context0.self.href);
+  if (context0.relCanonicalPrefix == null) {
+    if (context0.useBaseHref) {
+      var context2 = context0.htmlBase;
+      buffer.write(context0.htmlBase);
+    }
+    buffer.write(context0.escapedHref);
+  }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
   if (context0.useBaseHref) {
-    var context2 = context0.htmlBase;
+    var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''" />
   </head>
   <body>
     <p><a href="''');
   if (context0.useBaseHref) {
-    var context3 = context0.htmlBase;
+    var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''">New URL</a></p>
   </body>
 </html>
@@ -918,8 +926,7 @@ String renderIndex(PackageTemplateData context0) {
                   ''');
         buffer.writeEscaped(context10.name);
         buffer.writeln();
-        buffer.write(
-            '''                  <span class="material-symbols-outlined">open_in_new</span>
+        buffer.write('''                  <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
                 </a>
               </span>
             </dt>
@@ -1207,27 +1214,35 @@ String renderLibraryRedirect(LibraryTemplateData context0) {
 <html lang="en">
   <head>
     <link rel="canonical" href="''');
-  if (context0.useBaseHref) {
-    var context1 = context0.htmlBase;
-    buffer.write(context0.htmlBase);
+  var context1 = context0.relCanonicalPrefix;
+  if (context1 != null) {
+    buffer.write(context0.relCanonicalPrefix);
+    buffer.write('''/''');
+    buffer.write(context0.bareHref);
   }
-  buffer.writeEscaped(context0.self.href);
+  if (context0.relCanonicalPrefix == null) {
+    if (context0.useBaseHref) {
+      var context2 = context0.htmlBase;
+      buffer.write(context0.htmlBase);
+    }
+    buffer.write(context0.escapedHref);
+  }
   buffer.write('''" />
     <meta http-equiv="refresh" content="0; url=''');
   if (context0.useBaseHref) {
-    var context2 = context0.htmlBase;
+    var context3 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''" />
   </head>
   <body>
     <p><a href="''');
   if (context0.useBaseHref) {
-    var context3 = context0.htmlBase;
+    var context4 = context0.htmlBase;
     buffer.write(context0.htmlBase);
   }
-  buffer.writeEscaped(context0.self.href);
+  buffer.write(context0.escapedHref);
   buffer.write('''">New URL</a></p>
   </body>
 </html>''');
@@ -2233,12 +2248,12 @@ String _deduplicated__footer(TemplateDataBase context0) {
   if (!context0.useBaseHref) {
     buffer.write('''%%__HTMLBASE_dartdoc_internal__%%''');
   }
-  buffer.write('''static-assets/highlight.pack.js?v1"></script>
+  buffer.write('''static-assets/highlight.pack.js?v1" defer></script>
 <script src="''');
   if (!context0.useBaseHref) {
     buffer.write('''%%__HTMLBASE_dartdoc_internal__%%''');
   }
-  buffer.write('''static-assets/docs.dart.js"></script>
+  buffer.write('''static-assets/docs.dart.js" defer></script>
 ''');
   buffer.write(context0.customFooter);
   buffer.writeln();
@@ -2285,9 +2300,9 @@ String _deduplicated__head(TemplateDataBase context0) {
   }
   buffer.write('\n\n  ');
   buffer.writeln();
-  buffer.write('''  <link rel="preconnect" href="https://fonts.gstatic.com">
+  buffer.write('''  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
   ''');
   buffer.writeln();
   buffer.write('''  <link rel="stylesheet" href="''');
@@ -2299,7 +2314,7 @@ String _deduplicated__head(TemplateDataBase context0) {
   if (!context0.useBaseHref) {
     buffer.write('''%%__HTMLBASE_dartdoc_internal__%%''');
   }
-  buffer.write('''static-assets/styles.css?v1">
+  buffer.write('''static-assets/styles.css?v2">
   <link rel="icon" href="''');
   if (!context0.useBaseHref) {
     buffer.write('''%%__HTMLBASE_dartdoc_internal__%%''');
@@ -2316,9 +2331,12 @@ String _deduplicated__head(TemplateDataBase context0) {
   buffer.write('''" data-using-base-href="''');
   buffer.write(context0.useBaseHref.toString());
   buffer.write('''" class="light-theme">
+<script>try{let t;try{t=localStorage.getItem(\'colorTheme\');}catch(_){}if(t?t===\'true\':matchMedia(\'(prefers-color-scheme: dark)\').matches)document.body.classList.replace(\'light-theme\',\'dark-theme\');}catch(_){}</script>
 <div id="overlay-under-drawer"></div>
 <header id="title">
-  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  ''');
+  buffer.writeln();
+  buffer.write('''  <span id="sidenav-left-toggle" role="button" tabindex="0" aria-label="Toggle navigation"><svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg></span>
   <ol class="breadcrumbs gt-separated dark hidden-xs">''');
   var context3 = context0.navLinks;
   for (var context4 in context3) {
@@ -2366,12 +2384,8 @@ String _deduplicated__head(TemplateDataBase context0) {
     <div class="tt-wrapper"><input type="text" id="search-box" autocomplete="off" class="form-control typeahead tt-input" placeholder="Search API Docs" spellcheck="false"></div>
   </form>
   <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
-    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
-      dark_mode
-    </span>
-    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
-      light_mode
-    </span>
+    <svg class="dartdoc-icon" id="dark-theme-button" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></svg>
+    <svg class="dartdoc-icon" id="light-theme-button" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></svg>
   </button>
 </header>
 <main>''');
@@ -2554,8 +2568,7 @@ String _deduplicated__packages(TemplateDataBase context0) {
             ''');
         buffer.writeEscaped(context11.name);
         buffer.writeln();
-        buffer.write(
-            '''            <span class="material-symbols-outlined">open_in_new</span>
+        buffer.write('''            <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
           </a>
         </li>''');
       }
@@ -2577,8 +2590,7 @@ String _deduplicated__packages(TemplateDataBase context0) {
 
 String _deduplicated__search_sidebar(TemplateDataBase context0) {
   final buffer = StringBuffer();
-  buffer.write(
-      '''<!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+  buffer.write('''<!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
 <header id="header-search-sidebar" class="hidden-l">
   <form class="search-sidebar" role="search">
     <div class="tt-wrapper"><input type="text" id="search-sidebar" autocomplete="off" class="form-control typeahead tt-input" placeholder="Search API Docs" spellcheck="false"></div>
@@ -2654,7 +2666,7 @@ String _deduplicated__source_link(ModelElement context0) {
     );
     buffer.write(context0.sourceHref);
     buffer.write(
-      '''"><span class="material-symbols-outlined">description</span></a></div>''',
+      '''"><svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg></a></div>''',
     );
   }
   buffer.writeln();
@@ -3044,8 +3056,7 @@ String _renderCategory_partial_property_7(TopLevelVariable context2) {
 
 String _renderCategory_partial_search_sidebar_12(
   CategoryTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderCategory_partial_sidebar_for_category_14(
   CategoryTemplateData context0,
@@ -3377,8 +3388,7 @@ String _renderConstructor_partial_head_0(ConstructorTemplateData context0) =>
 
 String _renderConstructor_partial_search_sidebar_6(
   ConstructorTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderConstructor_partial_source_code_5(Constructor context1) =>
     _deduplicated__source_code(context1);
@@ -3475,66 +3485,57 @@ String _renderError_partial_search_sidebar_1(PackageTemplateData context0) =>
 
 String _renderExtensionType_partial_available_extensions_6(
   ExtensionType context1,
-) =>
-    _deduplicated__available_extensions(context1);
+) => _deduplicated__available_extensions(context1);
 
 String _renderExtensionType_partial_constructors_8(ExtensionType context1) =>
     _deduplicated__constructors(context1);
 
 String _renderExtensionType_partial_container_annotations_7(
   ExtensionType context1,
-) =>
-    _deduplicated__container_annotations(context1);
+) => _deduplicated__container_annotations(context1);
 
 String _renderExtensionType_partial_documentation_4(ExtensionType context1) =>
     _deduplicated__documentation(context1);
 
 String _renderExtensionType_partial_footer_16<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderExtensionType_partial_head_0<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderExtensionType_partial_instance_fields_9(ExtensionType context1) =>
     _deduplicated__instance_fields(context1);
 
 String _renderExtensionType_partial_instance_methods_10(
   ExtensionType context1,
-) =>
-    _deduplicated__instance_methods(context1);
+) => _deduplicated__instance_methods(context1);
 
 String _renderExtensionType_partial_instance_operators_11(
   ExtensionType context1,
-) =>
-    _deduplicated__instance_operators(context1);
+) => _deduplicated__instance_operators(context1);
 
 String _renderExtensionType_partial_interfaces_5(ExtensionType context1) =>
     _deduplicated__interfaces(context1);
 
 String _renderExtensionType_partial_search_sidebar_15<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderExtensionType_partial_source_link_1(ExtensionType context1) =>
     _deduplicated__source_link(context1);
 
 String _renderExtensionType_partial_static_constants_14(
   ExtensionType context1,
-) =>
-    _deduplicated__static_constants(context1);
+) => _deduplicated__static_constants(context1);
 
 String _renderExtensionType_partial_static_methods_13(ExtensionType context1) =>
     _deduplicated__static_methods(context1);
 
 String _renderExtensionType_partial_static_properties_12(
   ExtensionType context1,
-) =>
-    _deduplicated__static_properties(context1);
+) => _deduplicated__static_properties(context1);
 
 String _renderExtensionType_partial_tags_2(ExtensionType context1) =>
     _deduplicated__tags(context1);
@@ -3547,13 +3548,11 @@ String _renderExtension_partial_documentation_4(Extension context1) =>
 
 String _renderExtension_partial_footer_13<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderExtension_partial_head_0<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderExtension_partial_instance_fields_6(Extension context1) =>
     _deduplicated__instance_fields(context1);
@@ -3566,8 +3565,7 @@ String _renderExtension_partial_instance_operators_8(Extension context1) =>
 
 String _renderExtension_partial_search_sidebar_12<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderExtension_partial_source_link_1(Extension context1) =>
     _deduplicated__source_link(context1);
@@ -3623,8 +3621,7 @@ String _renderFunction_partial_head_0(FunctionTemplateData context0) =>
 
 String _renderFunction_partial_search_sidebar_8(
   FunctionTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderFunction_partial_source_code_7(ModelFunction context1) =>
     _deduplicated__source_code(context1);
@@ -3899,8 +3896,7 @@ String _renderProperty_partial_name_summary_4(Field context1) =>
 
 String _renderProperty_partial_search_sidebar_10(
   PropertyTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderProperty_partial_source_code_7(Field context1) =>
     _deduplicated__source_code(context1);
@@ -4078,43 +4074,35 @@ String _renderTopLevelProperty_partial_accessor_setter_10(
 
 String _renderTopLevelProperty_partial_annotations_4(
   TopLevelVariable context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String _renderTopLevelProperty_partial_documentation_7(
   TopLevelVariable context1,
-) =>
-    _deduplicated__documentation(context1);
+) => _deduplicated__documentation(context1);
 
 String _renderTopLevelProperty_partial_footer_12(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderTopLevelProperty_partial_head_0(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderTopLevelProperty_partial_name_summary_5(
   TopLevelVariable context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String _renderTopLevelProperty_partial_search_sidebar_11(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderTopLevelProperty_partial_source_code_8(
   TopLevelVariable context1,
-) =>
-    _deduplicated__source_code(context1);
+) => _deduplicated__source_code(context1);
 
 String _renderTopLevelProperty_partial_source_link_1(
   TopLevelVariable context1,
-) =>
-    _deduplicated__source_link(context1);
+) => _deduplicated__source_link(context1);
 
 String _renderTopLevelProperty_partial_tags_2(TopLevelVariable context1) =>
     _deduplicated__tags(context1);
@@ -4190,43 +4178,35 @@ String _renderTypedef_partial_typedef_multiline_4(Typedef context1) {
 
 String __renderCategory_partial_callable_8_partial_attributes_1(
   ModelFunctionTyped context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderCategory_partial_callable_8_partial_categorization_0(
   ModelFunctionTyped context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_constant_6_partial_attributes_1(
   TopLevelVariable context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderCategory_partial_constant_6_partial_categorization_0(
   TopLevelVariable context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_container_3_partial_categorization_0(
   Container context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_library_2_partial_categorization_0(
   Library context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_typedef_10_partial_attributes_1(
   FunctionTypedef context3,
-) =>
-    _deduplicated__attributes(context3);
+) => _deduplicated__attributes(context3);
 
 String __renderCategory_partial_typedef_10_partial_categorization_0(
   FunctionTypedef context3,
-) =>
-    _deduplicated__categorization(context3);
+) => _deduplicated__categorization(context3);
 
 String __renderCategory_partial_typedef_10_partial_type_2(Typedef context2) {
   final buffer = StringBuffer();
@@ -4468,75 +4448,61 @@ String __renderClass_partial_static_constants_16_partial_constant_0(
 
 String __renderFunction_partial_callable_multiline_4_partial_annotations_0(
   ModelFunction context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String __renderFunction_partial_callable_multiline_4_partial_name_summary_1(
   ModelFunction context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String __renderMethod_partial_callable_multiline_3_partial_annotations_0(
   Method context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String __renderMethod_partial_callable_multiline_3_partial_name_summary_1(
   Method context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String __renderProperty_partial_accessor_getter_8_partial_annotations_0(
   ContainerAccessor context2,
-) =>
-    _deduplicated__annotations(context2);
+) => _deduplicated__annotations(context2);
 
 String __renderProperty_partial_accessor_getter_8_partial_attributes_2(
   ContainerAccessor context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderProperty_partial_accessor_getter_8_partial_documentation_3(
   ContainerAccessor context2,
-) =>
-    _deduplicated__documentation(context2);
+) => _deduplicated__documentation(context2);
 
 String __renderProperty_partial_accessor_getter_8_partial_name_summary_1(
   ContainerAccessor context2,
-) =>
-    _deduplicated__name_summary(context2);
+) => _deduplicated__name_summary(context2);
 
 String __renderProperty_partial_accessor_getter_8_partial_source_code_4(
   ContainerAccessor context2,
-) =>
-    _deduplicated__source_code(context2);
+) => _deduplicated__source_code(context2);
 
 String __renderTopLevelProperty_partial_accessor_getter_9_partial_annotations_0(
   Accessor context2,
-) =>
-    _deduplicated__annotations(context2);
+) => _deduplicated__annotations(context2);
 
 String __renderTopLevelProperty_partial_accessor_getter_9_partial_attributes_2(
   Accessor context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_9_partial_documentation_3(
+__renderTopLevelProperty_partial_accessor_getter_9_partial_documentation_3(
   Accessor context2,
-) =>
-        _deduplicated__documentation(context2);
+) => _deduplicated__documentation(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_9_partial_name_summary_1(
+__renderTopLevelProperty_partial_accessor_getter_9_partial_name_summary_1(
   Accessor context2,
-) =>
-        _deduplicated__name_summary(context2);
+) => _deduplicated__name_summary(context2);
 
 String __renderTopLevelProperty_partial_accessor_getter_9_partial_source_code_4(
   Accessor context2,
-) =>
-    _deduplicated__source_code(context2);
+) => _deduplicated__source_code(context2);
 
 String __renderTypedef_partial_typedef_multiline_4_partial_type_multiline_0(
   Typedef context1,
@@ -4574,44 +4540,37 @@ String __renderTypedef_partial_typedef_multiline_4_partial_type_multiline_0(
 
 String ___renderCategory_partial_typedef_10_partial_type_2_partial_attributes_1(
   Typedef context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderCategory_partial_typedef_10_partial_type_2_partial_categorization_0(
+___renderCategory_partial_typedef_10_partial_type_2_partial_categorization_0(
   Typedef context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderClass_partial_instance_fields_11_partial_property_0_partial_attributes_1(
+___renderClass_partial_instance_fields_11_partial_property_0_partial_attributes_1(
   Field context2,
-) =>
-        _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderClass_partial_instance_fields_11_partial_property_0_partial_categorization_0(
+___renderClass_partial_instance_fields_11_partial_property_0_partial_categorization_0(
   Field context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderClass_partial_instance_methods_12_partial_callable_0_partial_attributes_1(
+___renderClass_partial_instance_methods_12_partial_callable_0_partial_attributes_1(
   Method context2,
-) =>
-        _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderClass_partial_instance_methods_12_partial_callable_0_partial_categorization_0(
+___renderClass_partial_instance_methods_12_partial_callable_0_partial_categorization_0(
   Method context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderTypedef_partial_typedef_multiline_4_partial_type_multiline_0_partial_name_summary_0(
+___renderTypedef_partial_typedef_multiline_4_partial_type_multiline_0_partial_name_summary_0(
   Typedef context1,
-) =>
-        _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 extension on StringBuffer {
   void writeEscaped(String? value) {

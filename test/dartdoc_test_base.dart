@@ -23,12 +23,33 @@ class DartdocTestBaseFailure implements Exception {
   String toString() => message;
 }
 
-abstract class DartdocTestBase {
+class DartdocTestBase {
+  final String libraryName;
+
+  /// The lower bound sets the default language version of the test libraries.
+  /// Primary constructors need 3.13.
+  final String sdkConstraint;
+
+  /// A mapping of pub dependency names to the paths.
+  ///
+  /// These are written out to a pubspec file using `path` keys.
+  final Map<String, String> pubDependencyPaths;
+
+  final List<String> experiments;
+
+  final bool skipUnreachableSdkLibraries;
+
+  DartdocTestBase({
+    required this.libraryName,
+    this.sdkConstraint = '>=3.13.0 <4.0.0',
+    this.pubDependencyPaths = const {},
+    this.experiments = const ['enhanced-parts', 'primary-constructors'],
+    this.skipUnreachableSdkLibraries = true,
+  });
+
   late final PackageMetaProvider packageMetaProvider;
   late final MemoryResourceProvider resourceProvider;
   late String packagePath;
-
-  String get libraryName;
 
   String get placeholder => '%%__HTMLBASE_dartdoc_internal__%%';
 
@@ -39,20 +60,6 @@ abstract class DartdocTestBase {
   String get dartCoreUrlPrefix => '$dartSdkUrlPrefix/dart-core';
 
   String get dartSdkUrlPrefix => sdkDocsUrlPrefix;
-
-  String get sdkConstraint => '>=3.7.0 <4.0.0';
-
-  /// A mapping of pub dependency names to the paths.
-  ///
-  /// These are written out to a pubspec file using `path` keys.
-  Map<String, String> get pubDependencyPaths => const {};
-
-  List<String> get experiments => [
-        'enhanced-parts',
-        'primary-constructors',
-      ];
-
-  bool get skipUnreachableSdkLibraries => true;
 
   late StringBuffer outBuffer;
   late StringBuffer errBuffer;
@@ -74,7 +81,8 @@ abstract class DartdocTestBase {
     );
     String? analysisOptions;
     if (experiments.isNotEmpty) {
-      analysisOptions = '''
+      analysisOptions =
+          '''
 analyzer:
   enable-experiment:${experiments.map((experiment) => '\n  - $experiment').join('')}
 ''';
@@ -87,10 +95,13 @@ analyzer:
     );
   }
 
-  Future<PackageGraph> bootPackageFromFiles(Iterable<d.Descriptor> files,
-      {List<String> additionalArguments = const []}) async {
-    var packagePathBasename =
-        resourceProvider.pathContext.basename(packagePath);
+  Future<PackageGraph> bootPackageFromFiles(
+    Iterable<d.Descriptor> files, {
+    List<String> additionalArguments = const [],
+  }) async {
+    var packagePathBasename = resourceProvider.pathContext.basename(
+      packagePath,
+    );
     var packagePathDirname = resourceProvider.pathContext.dirname(packagePath);
     await d
         .dir(packagePathBasename, files)
@@ -121,9 +132,7 @@ library $libraryName;
 $libraryContent
 '''),
       ...extraFiles,
-    ], additionalArguments: additionalArguments))
-        .libraries
-        .named(libraryName);
+    ], additionalArguments: additionalArguments)).libraries.named(libraryName);
   }
 
   Dartdoc buildDartdoc({
@@ -132,8 +141,11 @@ $libraryContent
     bool skipUnreachableSdkLibraries = true,
     bool useJson = false,
   }) {
-    final dir = resourceProvider.getFolder(resourceProvider.pathContext
-        .absolute(resourceProvider.pathContext.normalize(packagePath)));
+    final dir = resourceProvider.getFolder(
+      resourceProvider.pathContext.absolute(
+        resourceProvider.pathContext.normalize(packagePath),
+      ),
+    );
     final context = generatorContextFromArgv([
       '--input',
       dir.path,

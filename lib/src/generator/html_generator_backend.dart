@@ -13,7 +13,11 @@ import 'package:dartdoc/src/runtime_stats.dart';
 /// Generator backend for HTML output.
 class HtmlGeneratorBackend extends GeneratorBackend {
   HtmlGeneratorBackend(
-      super.options, super.templates, super.writer, super.resourceProvider);
+    super.options,
+    super.templates,
+    super.writer,
+    super.resourceProvider,
+  );
 
   @override
   void generateClass(PackageGraph packageGraph, Library library, Class class_) {
@@ -35,7 +39,10 @@ class HtmlGeneratorBackend extends GeneratorBackend {
 
   @override
   void generateExtension(
-      PackageGraph packageGraph, Library library, Extension extension) {
+    PackageGraph packageGraph,
+    Library library,
+    Extension extension,
+  ) {
     super.generateExtension(packageGraph, library, extension);
     var data = ExtensionTemplateData(options, packageGraph, library, extension);
     var sidebarContent = templates.renderSidebarForContainer(data);
@@ -45,13 +52,25 @@ class HtmlGeneratorBackend extends GeneratorBackend {
 
   @override
   void generateExtensionType(
-      PackageGraph packageGraph, Library library, ExtensionType extensionType) {
+    PackageGraph packageGraph,
+    Library library,
+    ExtensionType extensionType,
+  ) {
     super.generateExtensionType(packageGraph, library, extensionType);
     var data = ExtensionTypeTemplateData(
-        options, packageGraph, library, extensionType);
+      options,
+      packageGraph,
+      library,
+      extensionType,
+    );
     var sidebarContent = templates.renderSidebarForContainer(data);
-    write(writer, extensionType.sidebarPath, data, sidebarContent,
-        isSidebar: true);
+    write(
+      writer,
+      extensionType.sidebarPath,
+      data,
+      sidebarContent,
+      isSidebar: true,
+    );
     runtimeStats.incrementAccumulator('writtenSidebarFileCount');
   }
 
@@ -77,13 +96,20 @@ class HtmlGeneratorBackend extends GeneratorBackend {
   void generatePackage(PackageGraph packageGraph, Package package) {
     super.generatePackage(packageGraph, package);
     // We have to construct the data again. This only happens once per package.
-    var data = PackageTemplateData(options, packageGraph, package);
-    var dataForSearch =
-        PackageTemplateDataForSearch(options, packageGraph, package);
-    var content = templates.renderError(data);
-    write(writer, '__404error.html', data, content);
+    var dataForError = PackageTemplateDataForError(
+      options,
+      packageGraph,
+      package,
+    );
+    var dataForSearch = PackageTemplateDataForSearch(
+      options,
+      packageGraph,
+      package,
+    );
+    var content = templates.renderError(dataForError);
+    write(writer, '__404error.html', dataForError, content);
     var searchContent = templates.renderSearchPage(dataForSearch);
-    write(writer, 'search.html', data, searchContent);
+    write(writer, 'search.html', dataForSearch, searchContent);
   }
 
   @override
@@ -107,8 +133,8 @@ class HtmlGeneratorBackend extends GeneratorBackend {
       var destinationPath = _pathJoin('static-assets', resourceFileName);
       var bytes = resourcesDir != null
           ? resourceProvider
-              .getFile(_pathJoin(resourcesDir, resourceFileName))
-              .readAsBytesSync()
+                .getFile(_pathJoin(resourcesDir, resourceFileName))
+                .readAsBytesSync()
           : await resourceProvider.loadResourceBytes(resourceFileName);
       writer.writeBytes(destinationPath, bytes);
     }

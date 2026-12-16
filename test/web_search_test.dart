@@ -53,8 +53,7 @@ void main() {
     hostContainer.remove();
   });
 
-  test('defers index fetch until interaction and preserves focus and caret',
-      () async {
+  test('defers index fetch until interaction and preserves focus and caret', () async {
     hostContainer.innerHtml = '''
 <header>
   <form class="search navbar-right" role="search">
