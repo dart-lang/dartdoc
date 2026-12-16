@@ -1,5 +1,6 @@
 ## 10.1.0-wip
 * Require analyzer 14.8.0.
+* Require Dart 3.13 or later.
 * Follow the `prefers-color-scheme` setting of the browser for the initial
   theme when the dark mode toggle has never been used.
 * Preserve the label and its Markdown formatting when a reference-style link

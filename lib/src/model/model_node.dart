@@ -50,11 +50,10 @@ class ModelNode {
   ModelNode._(
     this._element,
     this._analysisContext, {
-    required int sourceEnd,
-    required int sourceOffset,
+    required this._sourceEnd,
+    required this._sourceOffset,
     this.commentData,
-  })  : _sourceEnd = sourceEnd,
-        _sourceOffset = sourceOffset;
+  });
 
   bool get _isSynthetic => _sourceEnd < 0 || _sourceOffset < 0;
 

@@ -159,8 +159,8 @@ abstract class RendererBase<T extends Object?> {
     this.parent,
     this._template,
     this.sink, {
-    Set<String> invisibleGetters = const {},
-  }) : _invisibleGetters = invisibleGetters;
+    this._invisibleGetters = const {},
+  });
 
   Template get template => _template;
 

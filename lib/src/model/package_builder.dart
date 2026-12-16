@@ -98,14 +98,11 @@ class PubPackageBuilder implements PackageBuilder {
     this._config,
     this._packageMetaProvider,
     this._contextCollection, {
-    required DartSdk sdk,
-    required List<String> embedderSdkFiles,
-    required AnalysisContext analysisContext,
-    required bool skipUnreachableSdkLibraries,
-  })  : _sdk = sdk,
-        _embedderSdkFiles = embedderSdkFiles,
-        _analysisContext = analysisContext,
-        _skipUnreachableSdkLibraries = skipUnreachableSdkLibraries;
+    required this._sdk,
+    required this._embedderSdkFiles,
+    required this._analysisContext,
+    required this._skipUnreachableSdkLibraries,
+  });
 
   static List<String> _findEmbedderSdkFiles(
       DartdocOptionContext config, ResourceProvider resourceProvider) {

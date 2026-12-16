@@ -92,10 +92,7 @@ class Parameter extends ModelElement with HasNoPage {
   };
 
   @override
-  Iterable<Referable> get referenceParents {
-    final enclosingElement = this.enclosingElement;
-    return [if (enclosingElement != null) enclosingElement];
-  }
+  Iterable<Referable> get referenceParents => [?enclosingElement];
 
   @override
   FormalParameterElement? get originalMember =>

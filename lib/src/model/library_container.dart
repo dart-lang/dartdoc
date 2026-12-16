@@ -19,8 +19,7 @@ abstract base class LibraryContainer implements Comparable<LibraryContainer> {
 
   bool get hasPublicLibraries => libraries.any((e) => e.isPublic);
 
-  LibraryContainer({required this.isSdk, required String enclosingName})
-      : _enclosingName = enclosingName;
+  LibraryContainer({required this.isSdk, required this._enclosingName});
 
   /// The name of the container or object that this LibraryContainer is a part
   /// of.

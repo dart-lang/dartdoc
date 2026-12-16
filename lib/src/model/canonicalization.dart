@@ -18,8 +18,8 @@ Library? canonicalLibraryCandidate(ModelElement modelElement) {
       modelElement.packageGraph.findButDoNotCreateLibraryFor(libraryElement);
   var candidateList = {
     ...?libraryExports,
-    if (modelElement.library case var library?) library,
-    if (definingLibrary != null) definingLibrary,
+    ?modelElement.library,
+    ?definingLibrary,
   };
 
   if (candidateList.isEmpty) {

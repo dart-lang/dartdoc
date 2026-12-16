@@ -70,10 +70,9 @@ class DartdocFileWriter implements FileWriter {
   DartdocFileWriter(
     this._outputDir,
     this._resourceProvider, {
-    int maxFileCount = 0,
-    int maxTotalSize = 0,
-  })  : _maxFileCount = maxFileCount,
-        _maxTotalSize = maxTotalSize;
+    this._maxFileCount = 0,
+    this._maxTotalSize = 0,
+  });
 
   void _validateMaxWriteStats(String filePath, int size) {
     _fileCount++;
@@ -312,7 +311,7 @@ class Dartdoc {
         exitCode = e is DartdocFailure ? 1 : 255;
       },
       zoneSpecification: ZoneSpecification(
-        print: (_, __, ___, String line) => logInfo(line),
+        print: (_, _, _, String line) => logInfo(line),
       ),
     );
   }

@@ -349,25 +349,17 @@ enum PackageWarning implements Comparable<PackageWarning> {
 
   final String _longHelp;
 
-  final bool _isDeprecated;
-
   final PackageWarningMode _defaultWarningMode;
 
   const PackageWarning(
     this._flagName,
     this._template, {
-    required String shortHelp,
-    String longHelp = '',
-    String warnablePrefix = 'from',
-    String referredFromPrefix = 'referred to by',
-    bool isDeprecated = false,
-    PackageWarningMode defaultWarningMode = PackageWarningMode.warn,
-  })  : _shortHelp = shortHelp,
-        _longHelp = longHelp,
-        _warnablePrefix = warnablePrefix,
-        _referredFromPrefix = referredFromPrefix,
-        _isDeprecated = isDeprecated,
-        _defaultWarningMode = defaultWarningMode;
+    required this._shortHelp,
+    this._longHelp = '',
+    this._warnablePrefix = 'from',
+    this._referredFromPrefix = 'referred to by',
+    this._defaultWarningMode = PackageWarningMode.warn,
+  });
 
   static PackageWarning? _byName(String name) =>
       PackageWarning.values.firstWhereOrNull((w) => w._flagName == name);
@@ -451,7 +443,6 @@ class PackageWarningOptions {
     for (var warningName in errorsForDir) {
       var packageWarning = PackageWarning._byName(warningName);
       if (packageWarning != null) {
-        newOptions.writeErrorOnDeprecation(packageWarning);
         newOptions.error(packageWarning);
       }
     }
@@ -460,7 +451,6 @@ class PackageWarningOptions {
     for (var warningName in warningsForDir) {
       var packageWarning = PackageWarning._byName(warningName);
       if (packageWarning != null) {
-        newOptions.writeErrorOnDeprecation(packageWarning);
         newOptions.warn(packageWarning);
       }
     }
@@ -514,12 +504,6 @@ class PackageWarningOptions {
 
   void warn(PackageWarning kind) =>
       warningModes[kind] = PackageWarningMode.warn;
-
-  void writeErrorOnDeprecation(PackageWarning warning) {
-    if (warning._isDeprecated) {
-      stderr.writeln("The warning '${warning._flagName}' is deprecated.");
-    }
-  }
 
   PackageWarningMode getMode(PackageWarning kind) => warningModes[kind]!;
 }

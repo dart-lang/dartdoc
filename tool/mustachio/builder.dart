@@ -64,7 +64,7 @@ Future<void> build(
     sourcePath: sourcePath,
   );
 
-  var formatter = DartFormatter(languageVersion: Version(3, 6, 0));
+  var formatter = DartFormatter(languageVersion: Version(3, 13, 0));
   try {
     aotRenderersContents = formatter.format(aotRenderersContents);
   } catch (e) {
