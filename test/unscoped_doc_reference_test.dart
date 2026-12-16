@@ -23,8 +23,9 @@ void main() {
     test('test_isIgnoredByDefault', () async {
       var library = await testBase.bootPackageWithLibrary('int x = 0;');
       expect(
-        library.config.packageWarningOptions
-            .getMode(PackageWarning.unscopedDocReference),
+        library.config.packageWarningOptions.getMode(
+          PackageWarning.unscopedDocReference,
+        ),
         PackageWarningMode.ignore,
       );
     });
@@ -90,8 +91,11 @@ int x = 0;
       expect(x.documentationAsHtml, isNotEmpty);
       expect(testBase._hasUnscopedWarning(x, 'Nothing'), isFalse);
       expect(
-        x.packageGraph.packageWarningCounter
-            .hasWarning(x, PackageWarning.unresolvedDocReference, 'Nothing'),
+        x.packageGraph.packageWarningCounter.hasWarning(
+          x,
+          PackageWarning.unresolvedDocReference,
+          'Nothing',
+        ),
         isTrue,
       );
     });
@@ -128,9 +132,10 @@ int x = 0;
 class _UnscopedDocReferenceTest extends DartdocTestBase {
   _UnscopedDocReferenceTest() : super(libraryName: 'unscoped');
 
-  bool _hasUnscopedWarning(Warnable warnable, String reference) =>
-      warnable.packageGraph.packageWarningCounter
-          .hasWarning(warnable, PackageWarning.unscopedDocReference, reference);
+  bool _hasUnscopedWarning(Warnable warnable, String reference) => warnable
+      .packageGraph
+      .packageWarningCounter
+      .hasWarning(warnable, PackageWarning.unscopedDocReference, reference);
 
   static const _inheritedLibrary = '''
 class A {

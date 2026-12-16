@@ -42,21 +42,24 @@ export 'dart:async' show Future;
     // Tests that re-exported SDK elements are documented locally when the SDK
     // is not documented (missing).
     test('test_reexportFuture_noRemote', () async {
-      var packageGraph = await testBase.bootPackageFromFiles([
-        d.file('lib/reexport.dart', '''
+      var packageGraph = await testBase.bootPackageFromFiles(
+        [
+          d.file('lib/reexport.dart', '''
 library reexport;
 export 'dart:async' show Future;
 '''),
-      ], additionalArguments: [
-        '--no-link-to-remote'
-      ]);
+        ],
+        additionalArguments: ['--no-link-to-remote'],
+      );
 
       var reexportLib = packageGraph.libraries.named('reexport');
       var future = reexportLib.classes.named('Future');
 
       var asyncLib = packageGraph.libraries.named('dart:async');
       expect(
-          asyncLib.package.documentedWhere, equals(DocumentLocation.missing));
+        asyncLib.package.documentedWhere,
+        equals(DocumentLocation.missing),
+      );
 
       // Since dart:async is missing, it is not a candidate, so reexport wins.
       expect(future.canonicalLibrary, equals(reexportLib));

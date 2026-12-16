@@ -47,7 +47,8 @@ void bar({
     // function are ignored.
     failingTest(
       'test_functionParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -97,7 +98,8 @@ void bar({
     // top-level function are ignored.
     failingTest(
       'test_blockFunctionParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -143,7 +145,8 @@ set bar(
     // setter are ignored.
     failingTest(
       'test_setterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''
@@ -182,7 +185,8 @@ set bar(
     // top-level setter are ignored.
     failingTest(
       'test_blockSetterParameters2',
-      reason: 'Parameter.documentation does not ignore doc comments on '
+      reason:
+          'Parameter.documentation does not ignore doc comments on '
           'non-declaring parameters (spec v1.2, §6.2.3)',
       () async {
         var library = await testBase.bootPackageWithLibrary('''

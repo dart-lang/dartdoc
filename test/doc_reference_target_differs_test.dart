@@ -24,8 +24,9 @@ void main() {
     test('test_isIgnoredByDefault', () async {
       var library = await testBase.bootPackageWithLibrary('int x = 0;');
       expect(
-        library.config.packageWarningOptions
-            .getMode(PackageWarning.docReferenceTargetDiffers),
+        library.config.packageWarningOptions.getMode(
+          PackageWarning.docReferenceTargetDiffers,
+        ),
         PackageWarningMode.ignore,
       );
     });
@@ -47,19 +48,26 @@ class B extends A {
   void process() {}
 }
 ''');
-      var bProcess =
-          library.classes.named('B').instanceMethods.named('process');
+      var bProcess = library.classes
+          .named('B')
+          .instanceMethods
+          .named('process');
       // Dartdoc re-resolves the inherited comment in `B`, linking `B.parse`; the
       // analyzer resolved `[parse]` where the comment was written, to `A.parse`.
       expect(bProcess.documentationAsHtml, contains('B/parse.html'));
       expect(
-          testBase._hasDiffersWarning(
-              bProcess, '[parse] links to target.B.parse'),
-          isTrue);
+        testBase._hasDiffersWarning(
+          bProcess,
+          '[parse] links to target.B.parse',
+        ),
+        isTrue,
+      );
       expect(testBase._hasDiffersWarning(bProcess, 'A.parse'), isTrue);
       // At the definition site both agree.
-      var aProcess =
-          library.classes.named('A').instanceMethods.named('process');
+      var aProcess = library.classes
+          .named('A')
+          .instanceMethods
+          .named('process');
       expect(testBase._hasDiffersWarning(aProcess, 'parse'), isFalse);
     });
 
@@ -82,8 +90,10 @@ class B extends A {
 ''');
       var bM = library.classes.named('B').instanceMethods.named('m');
       expect(bM.documentationAsHtml, contains('B/other.html'));
-      expect(testBase._hasDiffersWarning(bM, '[other] links to target.B.other'),
-          isTrue);
+      expect(
+        testBase._hasDiffersWarning(bM, '[other] links to target.B.other'),
+        isTrue,
+      );
     });
 
     test('test_inheritedDocumentation_inheritedMember_doesNotWarn', () async {
@@ -211,8 +221,11 @@ int x = 0;
       expect(x.documentationAsHtml, contains('<a href='));
       expect(testBase._hasDiffersWarning(x, 'Other'), isFalse);
       expect(
-        x.packageGraph.packageWarningCounter
-            .hasWarning(x, PackageWarning.unscopedDocReference, 'Other'),
+        x.packageGraph.packageWarningCounter.hasWarning(
+          x,
+          PackageWarning.unscopedDocReference,
+          'Other',
+        ),
         isTrue,
       );
     });
@@ -224,5 +237,8 @@ class _DocReferenceTargetDiffersTest extends DartdocTestBase {
 
   bool _hasDiffersWarning(Warnable warnable, String reference) =>
       warnable.packageGraph.packageWarningCounter.hasWarning(
-          warnable, PackageWarning.docReferenceTargetDiffers, reference);
+        warnable,
+        PackageWarning.docReferenceTargetDiffers,
+        reference,
+      );
 }

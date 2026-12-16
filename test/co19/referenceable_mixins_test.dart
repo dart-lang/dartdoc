@@ -34,8 +34,10 @@ void main() {
 /// Reference to [M].
 mixin M {}
 ''');
-      expect(library.mixins.named('M').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToM}.</p>');
+      expect(
+        library.mixins.named('M').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToM}.</p>',
+      );
     });
 
     // Check that mixins with the `base` modifier and with `on` and `implements`
@@ -55,10 +57,12 @@ void f() {}
 ''');
       var links = [
         for (var i = 1; i <= 5; i++)
-          '<a href="${testBase.linkPrefix}/M$i-mixin.html">M$i</a>'
+          '<a href="${testBase.linkPrefix}/M$i-mixin.html">M$i</a>',
       ];
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>${links.join(', ')}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>${links.join(', ')}.</p>',
+      );
     });
 
     // Check that a generic mixin can be referenced by its name.
@@ -69,8 +73,10 @@ mixin M<T extends num, R> {}
 /// Reference to [M].
 void f() {}
 ''');
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToM}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToM}.</p>',
+      );
     });
   });
 }

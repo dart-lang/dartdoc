@@ -12,8 +12,10 @@ void main() {
     late TemplateTestBase testBase;
 
     setUp(() async {
-      testBase =
-          TemplateTestBase(packageName: 'method_test', libraryName: 'method');
+      testBase = TemplateTestBase(
+        packageName: 'method_test',
+        libraryName: 'method',
+      );
       await testBase.setUp();
     });
 
@@ -42,15 +44,14 @@ class C {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'C', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<ol class="annotation-list">'),
-          matches('<li>@deprecated</li>'),
-          matches(
-              r'<li>@<a href="../../lib/A/A.html">A</a>\(&#39;message&#39;\)</li>'),
-          matches('</ol>'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<ol class="annotation-list">'),
+        matches('<li>@deprecated</li>'),
+        matches(
+          r'<li>@<a href="../../lib/A/A.html">A</a>\(&#39;message&#39;\)</li>',
+        ),
+        matches('</ol>'),
+      ]);
     });
 
     test('test_onClass', () async {
@@ -60,11 +61,9 @@ class C {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'C', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> method'),
+      ]);
     });
 
     test('test_onClass_static', () async {
@@ -74,11 +73,9 @@ class C {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'C', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> static method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> static method'),
+      ]);
     });
 
     test('test_onEnum', () async {
@@ -89,11 +86,9 @@ enum E {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> method'),
+      ]);
     });
 
     test('test_onEnum_static', () async {
@@ -104,11 +99,9 @@ enum E {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> static method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> static method'),
+      ]);
     });
 
     test('test_onExtension', () async {
@@ -118,11 +111,9 @@ extension E on int {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> method'),
+      ]);
     });
 
     test('test_onExtension_static', () async {
@@ -132,11 +123,9 @@ extension E on int {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> static method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> static method'),
+      ]);
     });
 
     test('test_onMixin', () async {
@@ -146,11 +135,9 @@ mixin M {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'M', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> method'),
+      ]);
     });
 
     test('test_onMixin_static', () async {
@@ -160,11 +147,9 @@ mixin M {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'M', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> static method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> static method'),
+      ]);
     });
 
     test('test_onExtensionType', () async {
@@ -174,11 +159,9 @@ extension type E(int it) {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> method'),
+      ]);
     });
 
     test('test_onExtensionType_static', () async {
@@ -188,11 +171,9 @@ extension type E(int it) {
 }
 ''');
       var m1Lines = testBase.readLines(['lib', 'E', 'm1.html']);
-      m1Lines.expectMainContentContainsAllInOrder(
-        [
-          matches('<h1><span class="kind-method">m1</span> static method'),
-        ],
-      );
+      m1Lines.expectMainContentContainsAllInOrder([
+        matches('<h1><span class="kind-method">m1</span> static method'),
+      ]);
     });
 
     // TODO(srawlins): Add rendering tests.

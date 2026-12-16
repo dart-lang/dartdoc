@@ -44,8 +44,10 @@ final RegExp _hideSchemas = RegExp('^(http|https)://');
 bool _rejectUnnamedAndShadowingConstructors(Referable? referable) {
   if (referable is Constructor) {
     if (referable.isUnnamedConstructor) return false;
-    if (referable.enclosingElement
-        .referenceChildren[referable.name.split('.').last] is! Constructor) {
+    if (referable.enclosingElement.referenceChildren[referable.name
+            .split('.')
+            .last]
+        is! Constructor) {
       return false;
     }
   }
@@ -59,7 +61,9 @@ bool _requireCallable(Referable? referable) =>
     referable is ModelElement && referable.isCallable;
 
 MatchingLinkResult _getMatchingLinkElement(
-    String referenceText, Warnable element) {
+  String referenceText,
+  Warnable element,
+) {
   var commentReference = ModelCommentReference(referenceText);
 
   var filter = commentReference.hasCallableHint
@@ -69,8 +73,10 @@ MatchingLinkResult _getMatchingLinkElement(
       // force resolution to the class.
       : _rejectUnnamedAndShadowingConstructors;
 
-  var lookupResult =
-      element.referenceBy(commentReference.referenceBy, filter: filter);
+  var lookupResult = element.referenceBy(
+    commentReference.referenceBy,
+    filter: filter,
+  );
 
   // TODO(jcollins-g): Consider prioritizing analyzer resolution before custom.
   return MatchingLinkResult(lookupResult);
@@ -80,7 +86,9 @@ MatchingLinkResult _getMatchingLinkElement(
 /// comment reference found in the doc comment attached to [element].
 @visibleForTesting
 MatchingLinkResult getMatchingLinkElement(
-    String referenceText, Warnable element) {
+  String referenceText,
+  Warnable element,
+) {
   var result = _getMatchingLinkElement(referenceText, element);
   runtimeStats.totalReferences++;
   if (result.referable != null) {
@@ -113,12 +121,17 @@ class MarkdownDocument extends md.Document {
 
   /// Parses markdown text, collecting the first [md.Node] or all of them
   /// if [processFullText] is `true`.
-  List<md.Node> parseMarkdownText(String text,
-      {required bool processFullText}) {
-    var lines =
-        LineSplitter.split(text).map(md.Line.new).toList(growable: false);
-    var nodes =
-        md.BlockParser(lines, this).parseLines().toList(growable: false);
+  List<md.Node> parseMarkdownText(
+    String text, {
+    required bool processFullText,
+  }) {
+    var lines = LineSplitter.split(text)
+        .map(md.Line.new)
+        .toList(growable: false);
+    var nodes = md.BlockParser(
+      lines,
+      this,
+    ).parseLines().toList(growable: false);
     if (!processFullText && nodes.isNotEmpty) {
       nodes = [nodes.first];
     }
@@ -152,22 +165,28 @@ class MarkdownDocument extends md.Document {
     var linkedElement = result.referable;
     // Avoid claiming documentation is inherited when it comes from the
     // current element.
-    Set<Warnable> referredFrom() => {
-          if (element is ModelElement) ...element.documentationFrom
-        }..remove(element);
+    Set<Warnable> referredFrom() =>
+        {if (element is ModelElement) ...element.documentationFrom}
+          ..remove(element);
     if (linkedElement != null) {
       if (_isUnresolvedByAnalyzer(referenceText, element)) {
         runtimeStats.unscopedReferences++;
-        element.warn(PackageWarning.unscopedDocReference,
-            message: referenceText, referredFrom: referredFrom());
+        element.warn(
+          PackageWarning.unscopedDocReference,
+          message: referenceText,
+          referredFrom: referredFrom(),
+        );
       } else if (_differingAnalyzerTarget(referenceText, element, linkedElement)
           case var analyzerTarget?) {
         runtimeStats.differentTargetReferences++;
-        element.warn(PackageWarning.docReferenceTargetDiffers,
-            message: '[$referenceText] links to '
-                '${linkedElement.fullyQualifiedName}, the analyzer resolves '
-                'it to ${_describe(analyzerTarget)}',
-            referredFrom: referredFrom());
+        element.warn(
+          PackageWarning.docReferenceTargetDiffers,
+          message:
+              '[$referenceText] links to '
+              '${linkedElement.fullyQualifiedName}, the analyzer resolves '
+              'it to ${_describe(analyzerTarget)}',
+          referredFrom: referredFrom(),
+        );
       }
 
       // If the element has a separate name to use in documentation, prefer it.
@@ -190,8 +209,11 @@ class MarkdownDocument extends md.Document {
         return md.Element.text('code', textContent);
       }
     } else {
-      element.warn(PackageWarning.unresolvedDocReference,
-          message: referenceText, referredFrom: referredFrom());
+      element.warn(
+        PackageWarning.unresolvedDocReference,
+        message: referenceText,
+        referredFrom: referredFrom(),
+      );
       return md.Element.text('code', textContent);
     }
   }
@@ -215,7 +237,10 @@ class MarkdownDocument extends md.Document {
   /// Returns `null` when the analyzer did not resolve the reference, or when
   /// both resolve it to the same element.
   static Element? _differingAnalyzerTarget(
-      String referenceText, Warnable element, Referable linkedElement) {
+    String referenceText,
+    Warnable element,
+    Referable linkedElement,
+  ) {
     var references = _commentDataFor(element)?.references;
     if (references == null || references.isEmpty) return null;
     var analyzerTarget = references[_analyzerNameOf(referenceText)]?.element;
@@ -297,12 +322,13 @@ class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
   factory _LinkSyntaxWithPreservedReferenceText(md.Resolver resolve) {
     late final _LinkSyntaxWithPreservedReferenceText syntax;
     syntax = _LinkSyntaxWithPreservedReferenceText._(
-        (label, [text]) => syntax._resolvedNode = resolve(label, text));
+      (label, [text]) => syntax._resolvedNode = resolve(label, text),
+    );
     return syntax;
   }
 
   _LinkSyntaxWithPreservedReferenceText._(md.Resolver resolve)
-      : super(linkResolver: resolve);
+    : super(linkResolver: resolve);
 
   @override
   Iterable<md.Node>? close(
@@ -315,8 +341,13 @@ class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
     final textEnd = parser.pos;
     List<md.Node>? parsedText;
     try {
-      final nodes = super.close(parser, opener, closer,
-          tag: tag, getChildren: () => parsedText = getChildren());
+      final nodes = super.close(
+        parser,
+        opener,
+        closer,
+        tag: tag,
+        getChildren: () => parsedText = getChildren(),
+      );
       final resolved = _resolvedNode;
       final textNodes = parsedText;
       // For a resolver result, LinkSyntax stops at the first ']' for a shortcut

@@ -27,52 +27,70 @@ class FlutterRepo {
 
   Future<void> init() async {
     Directory(repoPath).createSync(recursive: true);
-    await launcher.runStreamed(
-        'git', ['clone', 'https://github.com/flutter/flutter.git', '.'],
-        workingDirectory: repoPath);
-    await launcher.runStreamed(
-      flutterCmd,
-      ['--version'],
-      workingDirectory: repoPath,
-    );
-    await launcher.runStreamed(
-      flutterCmd,
-      ['update-packages'],
-      workingDirectory: repoPath,
-    );
+    await launcher.runStreamed('git', [
+      'clone',
+      'https://github.com/flutter/flutter.git',
+      '.',
+    ], workingDirectory: repoPath);
+    await launcher.runStreamed(flutterCmd, [
+      '--version',
+    ], workingDirectory: repoPath);
+    await launcher.runStreamed(flutterCmd, [
+      'update-packages',
+    ], workingDirectory: repoPath);
   }
 
-  factory FlutterRepo.fromPath(String flutterPath, Map<String, String> env,
-      [String? label]) {
-    var cacheDart =
-        path.join(flutterPath, 'bin', 'cache', 'dart-sdk', 'bin', 'dart');
+  factory FlutterRepo.fromPath(
+    String flutterPath,
+    Map<String, String> env, [
+    String? label,
+  ]) {
+    var cacheDart = path.join(
+      flutterPath,
+      'bin',
+      'cache',
+      'dart-sdk',
+      'bin',
+      'dart',
+    );
     var flutterBinPath = path.join(path.canonicalize(flutterPath), 'bin');
     var existingPathVariable = env['PATH'] ?? Platform.environment['PATH'];
     env['PATH'] = '$flutterBinPath:$existingPathVariable';
     env['FLUTTER_ROOT'] = flutterPath;
-    var launcher =
-        SubprocessLauncher('flutter${label == null ? "" : "-$label"}', env);
+    var launcher = SubprocessLauncher(
+      'flutter${label == null ? "" : "-$label"}',
+      env,
+    );
     return FlutterRepo._(flutterPath, env, cacheDart, launcher);
   }
 
   /// Copies an existing, initialized flutter repo to [flutterPath].
   static Future<FlutterRepo> copyFromExistingFlutterRepo(
-      FlutterRepo originalRepo, String flutterPath, Map<String, String> env,
-      [String? label]) async {
+    FlutterRepo originalRepo,
+    String flutterPath,
+    Map<String, String> env, [
+    String? label,
+  ]) async {
     io_utils.copy(Directory(originalRepo.repoPath), Directory(flutterPath));
     return FlutterRepo.fromPath(flutterPath, env, label);
   }
 
   /// Doesn't actually copy the existing repo; use for read-only operations
   /// only.
-  static Future<FlutterRepo> fromExistingFlutterRepo(FlutterRepo originalRepo,
-      [String? label]) async {
+  static Future<FlutterRepo> fromExistingFlutterRepo(
+    FlutterRepo originalRepo, [
+    String? label,
+  ]) async {
     return FlutterRepo.fromPath(originalRepo.repoPath, {}, label);
   }
 }
 
-Directory cleanFlutterDir = Directory(path.join(
-    path.context.resolveTildePath('~/.dartdoc_grinder'), 'cleanFlutter'));
+Directory cleanFlutterDir = Directory(
+  path.join(
+    path.context.resolveTildePath('~/.dartdoc_grinder'),
+    'cleanFlutter',
+  ),
+);
 
 /// Global so that the lock is retained for the life of the process.
 Future<void>? _lockFuture;
@@ -107,7 +125,8 @@ Future<FlutterRepo> get cleanFlutterRepo async {
   DateTime? lastSyncedTime;
   if (lastSynced.existsSync()) {
     lastSyncedTime = DateTime.fromMillisecondsSinceEpoch(
-        int.parse(lastSynced.readAsStringSync()));
+      int.parse(lastSynced.readAsStringSync()),
+    );
   }
   if (lastSyncedTime == null ||
       DateTime.now().difference(lastSyncedTime) > Duration(hours: 24)) {
@@ -117,8 +136,9 @@ Future<FlutterRepo> get cleanFlutterRepo async {
     }
     cleanFlutterDir.createSync(recursive: true);
     await newRepo.init();
-    await lastSynced
-        .writeAsString(DateTime.now().millisecondsSinceEpoch.toString());
+    await lastSynced.writeAsString(
+      DateTime.now().millisecondsSinceEpoch.toString(),
+    );
   }
   repoCompleter.complete(newRepo);
   _cleanFlutterRepo = repoCompleter;

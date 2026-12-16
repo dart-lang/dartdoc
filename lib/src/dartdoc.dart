@@ -35,8 +35,11 @@ class NoFileWriter implements FileWriter {
   }
 
   @override
-  void writeBytes(String filePath, List<int> content,
-      {bool allowOverwrite = false}) {
+  void writeBytes(
+    String filePath,
+    List<int> content, {
+    bool allowOverwrite = false,
+  }) {
     // Do nothing
   }
 
@@ -64,8 +67,10 @@ class DartdocFileWriter implements FileWriter {
   /// The output directory with symbolic links resolved.
   ///
   /// Initialized on first use, by which time the directory exists.
-  late final String _realOutputDir =
-      _resourceProvider.getFolder(_outputDir).resolveSymbolicLinksSync().path;
+  late final String _realOutputDir = _resourceProvider
+      .getFolder(_outputDir)
+      .resolveSymbolicLinksSync()
+      .path;
 
   DartdocFileWriter(
     this._outputDir,
@@ -79,11 +84,13 @@ class DartdocFileWriter implements FileWriter {
     _totalSize += size;
     if (_maxFileCount > 0 && _maxFileCount < _fileCount) {
       throw DartdocFailure(
-          'Maximum file count reached: $_maxFileCount ($filePath)');
+        'Maximum file count reached: $_maxFileCount ($filePath)',
+      );
     }
     if (_maxTotalSize > 0 && _maxTotalSize < _totalSize) {
       throw DartdocFailure(
-          'Maximum total size reached: $_maxTotalSize bytes ($filePath)');
+        'Maximum total size reached: $_maxTotalSize bytes ($filePath)',
+      );
     }
   }
 
@@ -127,13 +134,19 @@ class DartdocFileWriter implements FileWriter {
 
   void _warnAboutOverwrite(String outFile, Warnable? element) {
     if (_fileElementMap.containsKey(outFile)) {
-      assert(element != null,
-          'Attempted overwrite of $outFile without corresponding element');
+      assert(
+        element != null,
+        'Attempted overwrite of $outFile without corresponding element',
+      );
       var originalElement = _fileElementMap[outFile];
-      var referredFrom =
-          originalElement == null ? const <Warnable>[] : [originalElement];
-      element?.warn(PackageWarning.duplicateFile,
-          message: outFile, referredFrom: referredFrom);
+      var referredFrom = originalElement == null
+          ? const <Warnable>[]
+          : [originalElement];
+      element?.warn(
+        PackageWarning.duplicateFile,
+        message: outFile,
+        referredFrom: referredFrom,
+      );
     }
   }
 
@@ -152,8 +165,9 @@ class DartdocFileWriter implements FileWriter {
     var filePath = pathContext.normalize(pathContext.join(_outputDir, outFile));
     if (!pathContext.isWithin(_outputDir, filePath)) {
       throw DartdocFailure(
-          'Refusing to write outside of the output directory ($_outputDir): '
-          '$outFile resolves to $filePath');
+        'Refusing to write outside of the output directory ($_outputDir): '
+        '$outFile resolves to $filePath',
+      );
     }
     var file = _resourceProvider.getFile(filePath);
     var parent = file.parent;
@@ -165,14 +179,16 @@ class DartdocFileWriter implements FileWriter {
       if (!pathContext.equals(_realOutputDir, realParent) &&
           !pathContext.isWithin(_realOutputDir, realParent)) {
         throw DartdocFailure(
-            'Refusing to write outside of the output directory ($_outputDir): '
-            '$outFile links to $realParent');
+          'Refusing to write outside of the output directory ($_outputDir): '
+          '$outFile links to $realParent',
+        );
       }
       _verifiedFolders.add(parent.path);
     }
     if (_resourceProvider.getLink(filePath).exists) {
       throw DartdocFailure(
-          'Refusing to write through a symbolic link: $outFile');
+        'Refusing to write through a symbolic link: $outFile',
+      );
     }
     return file;
   }
@@ -187,8 +203,9 @@ class Dartdoc {
   final Folder _outputDir;
 
   // Fires when the self checks make progress.
-  final StreamController<String> _onCheckProgress =
-      StreamController(sync: true);
+  final StreamController<String> _onCheckProgress = StreamController(
+    sync: true,
+  );
 
   Dartdoc._(this.config, this._outputDir, this._generator, this.packageBuilder);
 
@@ -239,21 +256,29 @@ class Dartdoc {
     var writtenFiles = generator.writtenFiles;
     if (config.validateLinks && writtenFiles.isNotEmpty) {
       runtimeStats.startPerfTask('validateLinks');
-      Validator(packageGraph, config, _outputDir.path, writtenFiles,
-              _onCheckProgress)
-          .validateLinks();
+      Validator(
+        packageGraph,
+        config,
+        _outputDir.path,
+        writtenFiles,
+        _onCheckProgress,
+      ).validateLinks();
       runtimeStats.endPerfTask();
     }
 
     var warnings = packageGraph.packageWarningCounter.warningCount;
     var errors = packageGraph.packageWarningCounter.errorCount;
-    logWarning("Found $warnings ${pluralize('warning', warnings)} "
-        "and $errors ${pluralize('error', errors)}.");
+    logWarning(
+      "Found $warnings ${pluralize('warning', warnings)} "
+      "and $errors ${pluralize('error', errors)}.",
+    );
 
     var seconds = stopwatch.elapsedMilliseconds / 1000.0;
     libs = packageGraph.localPublicLibraries.length;
-    logInfo("Documented $libs public librar${libs == 1 ? 'y' : 'ies'} "
-        'in ${seconds.toStringAsFixed(1)} seconds');
+    logInfo(
+      "Documented $libs public librar${libs == 1 ? 'y' : 'ies'} "
+      'in ${seconds.toStringAsFixed(1)} seconds',
+    );
 
     if (config.showStats) {
       logInfo(runtimeStats.buildReport());
@@ -281,8 +306,9 @@ class Dartdoc {
       if (errorCount > 0) {
         throw DartdocFailure('encountered $errorCount errors');
       }
-      var outDirPath = config.resourceProvider.pathContext
-          .absolute(dartdocResults.outDir.path);
+      var outDirPath = config.resourceProvider.pathContext.absolute(
+        dartdocResults.outDir.path,
+      );
       logInfo('Success! Docs generated into $outDirPath');
       return dartdocResults;
     } finally {

@@ -43,10 +43,7 @@ class DartdocTestBase {
     required this.libraryName,
     this.sdkConstraint = '>=3.13.0 <4.0.0',
     this.pubDependencyPaths = const {},
-    this.experiments = const [
-      'enhanced-parts',
-      'primary-constructors',
-    ],
+    this.experiments = const ['enhanced-parts', 'primary-constructors'],
     this.skipUnreachableSdkLibraries = true,
   });
 
@@ -84,7 +81,8 @@ class DartdocTestBase {
     );
     String? analysisOptions;
     if (experiments.isNotEmpty) {
-      analysisOptions = '''
+      analysisOptions =
+          '''
 analyzer:
   enable-experiment:${experiments.map((experiment) => '\n  - $experiment').join('')}
 ''';
@@ -97,10 +95,13 @@ analyzer:
     );
   }
 
-  Future<PackageGraph> bootPackageFromFiles(Iterable<d.Descriptor> files,
-      {List<String> additionalArguments = const []}) async {
-    var packagePathBasename =
-        resourceProvider.pathContext.basename(packagePath);
+  Future<PackageGraph> bootPackageFromFiles(
+    Iterable<d.Descriptor> files, {
+    List<String> additionalArguments = const [],
+  }) async {
+    var packagePathBasename = resourceProvider.pathContext.basename(
+      packagePath,
+    );
     var packagePathDirname = resourceProvider.pathContext.dirname(packagePath);
     await d
         .dir(packagePathBasename, files)
@@ -131,9 +132,7 @@ library $libraryName;
 $libraryContent
 '''),
       ...extraFiles,
-    ], additionalArguments: additionalArguments))
-        .libraries
-        .named(libraryName);
+    ], additionalArguments: additionalArguments)).libraries.named(libraryName);
   }
 
   Dartdoc buildDartdoc({
@@ -142,8 +141,11 @@ $libraryContent
     bool skipUnreachableSdkLibraries = true,
     bool useJson = false,
   }) {
-    final dir = resourceProvider.getFolder(resourceProvider.pathContext
-        .absolute(resourceProvider.pathContext.normalize(packagePath)));
+    final dir = resourceProvider.getFolder(
+      resourceProvider.pathContext.absolute(
+        resourceProvider.pathContext.normalize(packagePath),
+      ),
+    );
     final context = generatorContextFromArgv([
       '--input',
       dir.path,

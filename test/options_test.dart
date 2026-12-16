@@ -30,13 +30,19 @@ dartdoc:
         libFiles: [d.file('lib.dart', '')],
         files: [d.file('anicon.png', 'Just plain text')],
       );
-      await testBase.buildDartdoc(
-        additionalArguments: ['--auto-include-dependencies'],
-      ).generateDocs();
+      await testBase
+          .buildDartdoc(additionalArguments: ['--auto-include-dependencies'])
+          .generateDocs();
 
       final faviconContent = testBase.resourceProvider
-          .getFile(path.joinAll(
-              [testBase.packagePath, 'doc', 'static-assets', 'favicon.png']))
+          .getFile(
+            path.joinAll([
+              testBase.packagePath,
+              'doc',
+              'static-assets',
+              'favicon.png',
+            ]),
+          )
           .readAsStringSync();
       expect(faviconContent, contains('Just plain text'));
     });
@@ -49,7 +55,7 @@ dartdoc:
 ''',
         libFiles: [d.file('lib.dart', '')],
         files: [
-          d.dir('extras', [d.file('header.html', '<em>Header</em> things.')])
+          d.dir('extras', [d.file('header.html', '<em>Header</em> things.')]),
         ],
       );
       await testBase.buildDartdoc().generateDocs();
@@ -68,7 +74,7 @@ dartdoc:
 ''',
         libFiles: [d.file('lib.dart', '')],
         files: [
-          d.dir('extras', [d.file('footer.html', '<em>Footer</em> things.')])
+          d.dir('extras', [d.file('footer.html', '<em>Footer</em> things.')]),
         ],
       );
       await testBase.buildDartdoc().generateDocs();
@@ -87,7 +93,7 @@ dartdoc:
 ''',
         libFiles: [d.file('lib.dart', '')],
         files: [
-          d.dir('extras', [d.file('footer.txt', 'Just footer text')])
+          d.dir('extras', [d.file('footer.txt', 'Just footer text')]),
         ],
       );
       await testBase.buildDartdoc().generateDocs();
@@ -106,7 +112,7 @@ dartdoc:
 ''',
         libFiles: [d.file('lib.dart', '')],
         files: [
-          d.dir('extras', [d.file('footer.txt', 'Just footer text')])
+          d.dir('extras', [d.file('footer.txt', 'Just footer text')]),
         ],
       );
       await testBase.buildDartdoc().generateDocs();
@@ -114,8 +120,10 @@ dartdoc:
       final indexContent = testBase.resourceProvider
           .getFile(path.joinAll([testBase.packagePath, 'doc', 'index.html']))
           .readAsStringSync();
-      final footerRegex =
-          RegExp(r'<footer>(.*\s*?\n?)+?</footer>', multiLine: true);
+      final footerRegex = RegExp(
+        r'<footer>(.*\s*?\n?)+?</footer>',
+        multiLine: true,
+      );
       // Get footer, and check for version number.
       final match = footerRegex.firstMatch(indexContent);
       if (match == null) {
@@ -147,9 +155,13 @@ class Baz {}
         ],
       );
       final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      expect(packageGraph.localPublicLibraries.map((l) => l.name),
-          orderedEquals(['library_1', 'library_2']));
+        testBase.packagePath,
+        testBase.packageMetaProvider,
+      );
+      expect(
+        packageGraph.localPublicLibraries.map((l) => l.name),
+        orderedEquals(['library_1', 'library_2']),
+      );
     });
 
     test('test_includeOption_referringToNotIncluded', () async {
@@ -179,17 +191,21 @@ class Foo {
         files: [
           d.dir('vendor', [
             d.dir('http', [
-              d.dir('lib', [d.file('http.dart', 'class Client {}')])
-            ])
-          ])
+              d.dir('lib', [d.file('http.dart', 'class Client {}')]),
+            ]),
+          ]),
         ],
       );
       final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      expect(packageGraph.localPublicLibraries.map((l) => l.name),
-          orderedEquals(['library_1']));
-      final foo =
-          packageGraph.localPackages.first.libraries.first.classes.named('Foo');
+        testBase.packagePath,
+        testBase.packageMetaProvider,
+      );
+      expect(
+        packageGraph.localPublicLibraries.map((l) => l.name),
+        orderedEquals(['library_1']),
+      );
+      final foo = packageGraph.localPackages.first.libraries.first.classes
+          .named('Foo');
       // The name is linked because it's from a public package.
       expect(
         foo.declaredFields.first.modelType.linkedName,
@@ -223,8 +239,10 @@ class Baz {}
         testBase.packageMetaProvider,
         additionalArguments: ['--include', 'library_3'],
       );
-      expect(packageGraph.localPublicLibraries.map((l) => l.name),
-          orderedEquals(['library_3']));
+      expect(
+        packageGraph.localPublicLibraries.map((l) => l.name),
+        orderedEquals(['library_3']),
+      );
     });
 
     test('test_excludeCommandLineOption_overridesOptionsFileOption', () async {
@@ -249,30 +267,41 @@ class Bar {}
         testBase.packageMetaProvider,
         additionalArguments: ['--exclude', 'library_1'],
       );
-      expect(packageGraph.localPublicLibraries.map((l) => l.name),
-          orderedEquals(['library_2']));
+      expect(
+        packageGraph.localPublicLibraries.map((l) => l.name),
+        orderedEquals(['library_2']),
+      );
     });
 
-    test('test_showUndocumentedCategoriesOption_showsUndocumentedCategories',
-        () async {
-      await testBase.createPackage(
-        dartdocOptions: '''
+    test(
+      'test_showUndocumentedCategoriesOption_showsUndocumentedCategories',
+      () async {
+        await testBase.createPackage(
+          dartdocOptions: '''
 dartdoc:
   showUndocumentedCategories: true
 ''',
-        libFiles: [
-          d.file('lib.dart', '''
+          libFiles: [
+            d.file('lib.dart', '''
 /// {@category SomethingUndocumented}
 class Foo {}
 '''),
-        ],
-      );
-      final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      final classFoo =
-          packageGraph.localPackages.first.libraries.first.classes.named('Foo');
-      expect(classFoo.displayedCategories, isNotEmpty);
-    });
+          ],
+        );
+        final packageGraph = await bootBasicPackage(
+          testBase.packagePath,
+          testBase.packageMetaProvider,
+        );
+        final classFoo = packageGraph
+            .localPackages
+            .first
+            .libraries
+            .first
+            .classes
+            .named('Foo');
+        expect(classFoo.displayedCategories, isNotEmpty);
+      },
+    );
 
     test('test_categoryOrderOption_ordersCategories', () async {
       await testBase.createPackage(
@@ -308,17 +337,23 @@ class C3 {}
         ],
       );
       final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
-      expect(package.documentedCategoriesSorted.map((c) => c.name),
-          equals(['Three', 'One', 'Two']));
+        testBase.packagePath,
+        testBase.packageMetaProvider,
+      );
+      final package = packageGraph.packages.firstWhere(
+        (element) => element.name == _OptionsTest.packageName,
+      );
+      expect(
+        package.documentedCategoriesSorted.map((c) => c.name),
+        equals(['Three', 'One', 'Two']),
+      );
     });
 
-    test('test_categoriesNotIncludedInCategoryOrder_areOrderedAtTheEnd',
-        () async {
-      await testBase.createPackage(
-        dartdocOptions: '''
+    test(
+      'test_categoriesNotIncludedInCategoryOrder_areOrderedAtTheEnd',
+      () async {
+        await testBase.createPackage(
+          dartdocOptions: '''
 dartdoc:
   categories:
     Three:
@@ -331,8 +366,8 @@ dartdoc:
       markdown: four.md
   categoryOrder: ["Two", "One"]
 ''',
-        libFiles: [
-          d.file('lib.dart', '''
+          libFiles: [
+            d.file('lib.dart', '''
 library 'lib1';
 
 /// {@category Three}
@@ -347,21 +382,27 @@ class C2 {}
 /// {@category Four}
 class C4 {}
 '''),
-        ],
-        files: [
-          d.file('one.md', ''),
-          d.file('two.md', ''),
-          d.file('three.md', ''),
-          d.file('four.md', ''),
-        ],
-      );
-      final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
-      expect(package.documentedCategoriesSorted.map((c) => c.name),
-          equals(['Two', 'One', 'Four', 'Three']));
-    });
+          ],
+          files: [
+            d.file('one.md', ''),
+            d.file('two.md', ''),
+            d.file('three.md', ''),
+            d.file('four.md', ''),
+          ],
+        );
+        final packageGraph = await bootBasicPackage(
+          testBase.packagePath,
+          testBase.packageMetaProvider,
+        );
+        final package = packageGraph.packages.firstWhere(
+          (element) => element.name == _OptionsTest.packageName,
+        );
+        expect(
+          package.documentedCategoriesSorted.map((c) => c.name),
+          equals(['Two', 'One', 'Four', 'Three']),
+        );
+      },
+    );
 
     test('test_categoriesAreOnlyTrackedWhenUsed', () async {
       await testBase.createPackage(
@@ -381,17 +422,19 @@ library 'lib1';
 class C1 {}
 '''),
         ],
-        files: [
-          d.file('one.md', ''),
-          d.file('two.md', ''),
-        ],
+        files: [d.file('one.md', ''), d.file('two.md', '')],
       );
       final packageGraph = await bootBasicPackage(
-          testBase.packagePath, testBase.packageMetaProvider);
-      final package = packageGraph.packages
-          .firstWhere((element) => element.name == _OptionsTest.packageName);
-      expect(package.documentedCategoriesSorted.map((c) => c.name),
-          equals(['One']));
+        testBase.packagePath,
+        testBase.packageMetaProvider,
+      );
+      final package = packageGraph.packages.firstWhere(
+        (element) => element.name == _OptionsTest.packageName,
+      );
+      expect(
+        package.documentedCategoriesSorted.map((c) => c.name),
+        equals(['One']),
+      );
     });
 
     test('test_emptyPackage', () async {
@@ -408,11 +451,14 @@ class C1 {}
     test('test_helpOption_resultsInPrintedHelp', () async {
       expect(
         () => parseOptions(testBase.packageMetaProvider, ['--help']),
-        prints(allOf(
-          contains('Generate HTML documentation for Dart libraries.'),
-          matches(
-              RegExp(r'^-h, --help[ ]+Show command help\.', multiLine: true)),
-        )),
+        prints(
+          allOf(
+            contains('Generate HTML documentation for Dart libraries.'),
+            matches(
+              RegExp(r'^-h, --help[ ]+Show command help\.', multiLine: true),
+            ),
+          ),
+        ),
       );
     });
 
@@ -425,50 +471,60 @@ class Foo {}
 '''),
         ],
       );
-      final dartdoc = testBase.buildDartdoc(additionalArguments: [
-        '--quiet',
-      ]);
+      final dartdoc = testBase.buildDartdoc(additionalArguments: ['--quiet']);
       await dartdoc.generateDocs();
 
       // With the `--quiet` option, nothing should be printed to stdout, and only
       // warnings should be printed to stderr.
       expect(testBase.outBuffer, isEmpty);
-      expect(testBase.errBuffer.toString(), matches(RegExp(r'''
+      expect(
+        testBase.errBuffer.toString(),
+        matches(
+          RegExp(r'''
   warning: library_1 has no library level documentation comments
     from library_1: \(.*lib/library_1.dart:1:1\)
 Found 1 warning and 0 errors.
-''')));
+'''),
+        ),
+      );
     });
 
-    test('test_noGenerateDocsOption_resultsInNoLoggingAndNoGeneratedDocs',
-        () async {
-      await testBase.createPackage(
-        libFiles: [
-          d.file('library_1.dart', '''
+    test(
+      'test_noGenerateDocsOption_resultsInNoLoggingAndNoGeneratedDocs',
+      () async {
+        await testBase.createPackage(
+          libFiles: [
+            d.file('library_1.dart', '''
 library library_1;
 class Foo {}
 '''),
-        ],
-      );
-      final dartdoc = testBase.buildDartdoc(additionalArguments: [
-        '--no-generate-docs',
-      ]);
-      await dartdoc.generateDocs();
+          ],
+        );
+        final dartdoc = testBase.buildDartdoc(
+          additionalArguments: ['--no-generate-docs'],
+        );
+        await dartdoc.generateDocs();
 
-      // With the `--no-generate-docs` option, nothing should be printed to
-      // stdout, and only warnings should be printed to stderr.
-      expect(testBase.outBuffer, isEmpty);
-      expect(testBase.errBuffer.toString(), matches(RegExp(r'''
+        // With the `--no-generate-docs` option, nothing should be printed to
+        // stdout, and only warnings should be printed to stderr.
+        expect(testBase.outBuffer, isEmpty);
+        expect(
+          testBase.errBuffer.toString(),
+          matches(
+            RegExp(r'''
   warning: library_1 has no library level documentation comments
     from library_1: \(.*lib/library_1.dart:1:1\)
 Found 1 warning and 0 errors.
-''')));
+'''),
+          ),
+        );
 
-      final outputDirectory = testBase.resourceProvider.getFolder(
-        path.join(testBase.packagePath, 'doc', 'api'),
-      );
-      expect(outputDirectory.exists, isFalse);
-    });
+        final outputDirectory = testBase.resourceProvider.getFolder(
+          path.join(testBase.packagePath, 'doc', 'api'),
+        );
+        expect(outputDirectory.exists, isFalse);
+      },
+    );
 
     test('test_jsonOption_resultsInJsonOutput', () async {
       await testBase.createPackage(
@@ -486,7 +542,8 @@ class Foo {}
       expect(
         testBase.outBuffer.toString().split('\n'),
         contains(
-            '{"level":"WARNING","message":"Found 1 warning and 0 errors."}'),
+          '{"level":"WARNING","message":"Found 1 warning and 0 errors."}',
+        ),
       );
       expect(testBase.errBuffer, isEmpty);
     });
@@ -496,11 +553,13 @@ class Foo {}
         () => generatorContextFromArgv([
           '--nonexistent',
         ], testBase.packageMetaProvider),
-        throwsA(isA<ArgParserException>().having(
-          (e) => e.toString(),
-          'toString',
-          contains('Could not find an option named'),
-        )),
+        throwsA(
+          isA<ArgParserException>().having(
+            (e) => e.toString(),
+            'toString',
+            contains('Could not find an option named'),
+          ),
+        ),
       );
     });
 
@@ -510,13 +569,15 @@ class Foo {}
           '--input',
           'non-existent',
         ], testBase.packageMetaProvider),
-        throwsA(isA<DartdocFileMissing>().having(
-          (e) => e.message,
-          'message',
-          contains(
-            'Argument --input, set to non-existent, resolves to missing path:',
+        throwsA(
+          isA<DartdocFileMissing>().having(
+            (e) => e.message,
+            'message',
+            contains(
+              'Argument --input, set to non-existent, resolves to missing path:',
+            ),
           ),
-        )),
+        ),
       );
     });
 
@@ -532,12 +593,19 @@ class Foo {
 '''),
         ],
       );
-      final dartdoc =
-          testBase.buildDartdoc(additionalArguments: ['--max-file-count', '2']);
+      final dartdoc = testBase.buildDartdoc(
+        additionalArguments: ['--max-file-count', '2'],
+      );
       await expectLater(
-          dartdoc.generateDocs,
-          throwsA(const TypeMatcher<DartdocFailure>().having((f) => f.message,
-              'message', startsWith('Maximum file count reached: '))));
+        dartdoc.generateDocs,
+        throwsA(
+          const TypeMatcher<DartdocFailure>().having(
+            (f) => f.message,
+            'message',
+            startsWith('Maximum file count reached: '),
+          ),
+        ),
+      );
     });
 
     test('test_limitFilesCreated_maxFileCountIsNotReached', () async {
@@ -552,8 +620,9 @@ class Foo {
 '''),
         ],
       );
-      final dartdoc = testBase
-          .buildDartdoc(additionalArguments: ['--max-file-count', '2000']);
+      final dartdoc = testBase.buildDartdoc(
+        additionalArguments: ['--max-file-count', '2000'],
+      );
       await dartdoc.generateDocs();
     });
 
@@ -569,12 +638,19 @@ class Foo {
 '''),
         ],
       );
-      final dartdoc = testBase
-          .buildDartdoc(additionalArguments: ['--max-total-size', '15000']);
+      final dartdoc = testBase.buildDartdoc(
+        additionalArguments: ['--max-total-size', '15000'],
+      );
       await expectLater(
-          dartdoc.generateDocs,
-          throwsA(const TypeMatcher<DartdocFailure>().having((f) => f.message,
-              'message', startsWith('Maximum total size reached: '))));
+        dartdoc.generateDocs,
+        throwsA(
+          const TypeMatcher<DartdocFailure>().having(
+            (f) => f.message,
+            'message',
+            startsWith('Maximum total size reached: '),
+          ),
+        ),
+      );
     });
 
     test('test_limitFilesCreated_maxTotalSizeIsNotReached', () async {
@@ -589,8 +665,9 @@ class Foo {
 '''),
         ],
       );
-      final dartdoc = testBase
-          .buildDartdoc(additionalArguments: ['--max-total-size', '15000000']);
+      final dartdoc = testBase.buildDartdoc(
+        additionalArguments: ['--max-total-size', '15000000'],
+      );
       await dartdoc.generateDocs();
     });
 

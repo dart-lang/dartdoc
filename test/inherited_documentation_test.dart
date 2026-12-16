@@ -48,8 +48,10 @@ class B extends A {
       expect(bM.hasInheritedDocumentation, isTrue);
       var aM = library.classes.named('A').instanceMethods.named('m');
       expect(bM.inheritedDocumentationFrom, [aM]);
-      expect(aM.linkedQualifiedName,
-          '<a href="${testBase.linkPrefix}/A/m.html">A.m</a>');
+      expect(
+        aM.linkedQualifiedName,
+        '<a href="${testBase.linkPrefix}/A/m.html">A.m</a>',
+      );
     });
 
     test('test_overrideWithDocumentation_isNotInherited', () async {
@@ -88,8 +90,9 @@ class C extends B {
 ''');
       var cM = library.classes.named('C').instanceMethods.named('m');
       expect(cM.hasInheritedDocumentation, isTrue);
-      expect(cM.inheritedDocumentationFrom.map((e) => e.qualifiedDisplayName),
-          ['A.m']);
+      expect(cM.inheritedDocumentationFrom.map((e) => e.qualifiedDisplayName), [
+        'A.m',
+      ]);
     });
 
     test('test_fieldWithOwnAccessorDocumentation_isNotInherited', () async {
@@ -124,8 +127,10 @@ class B extends A {
       expect(bX.hasInheritedDocumentation, isTrue);
       var source = bX.inheritedDocumentationFrom.single;
       expect(source.qualifiedDisplayName, 'A.x');
-      expect(source.linkedQualifiedName,
-          '<a href="${testBase.linkPrefix}/A/x.html">A.x</a>');
+      expect(
+        source.linkedQualifiedName,
+        '<a href="${testBase.linkPrefix}/A/x.html">A.x</a>',
+      );
     });
 
     test('test_implementedInterfaceMember_isInheritedFromInterface', () async {
@@ -143,8 +148,9 @@ class A implements I {
       var aM = library.classes.named('A').instanceMethods.named('m');
       expect(aM.documentationAsHtml, contains('Docs on I.m.'));
       expect(aM.hasInheritedDocumentation, isTrue);
-      expect(aM.inheritedDocumentationFrom.map((e) => e.qualifiedDisplayName),
-          ['I.m']);
+      expect(aM.inheritedDocumentationFrom.map((e) => e.qualifiedDisplayName), [
+        'I.m',
+      ]);
     });
 
     test('test_noDocumentationAnywhere_isNotInherited', () async {

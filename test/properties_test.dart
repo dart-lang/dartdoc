@@ -159,9 +159,10 @@ class E extends D with M {}
       );
     });
 
-    test('test_field_inherited_fromExtened_andFromTransitiveExtended',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_field_inherited_fromExtened_andFromTransitiveExtended',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -178,19 +179,21 @@ mixin M on C {}
 // from [C].
 class E extends D with M {}
 ''');
-      var x = library.instanceField('E', 'x');
-      expect(x.documentationAsHtml, '<p>Comment.</p>');
-      expect(x.canonicalEnclosingContainer, library.classes.named('D'));
-      expect(x.documentationFrom, hasLength(1));
-      expect(
-        x.documentationFrom.single,
-        library.classes.named('C').instanceFields.named('x').getter,
-      );
-    });
+        var x = library.instanceField('E', 'x');
+        expect(x.documentationAsHtml, '<p>Comment.</p>');
+        expect(x.canonicalEnclosingContainer, library.classes.named('D'));
+        expect(x.documentationFrom, hasLength(1));
+        expect(
+          x.documentationFrom.single,
+          library.classes.named('C').instanceFields.named('x').getter,
+        );
+      },
+    );
 
-    test('test_field_inherited_fromExtended_andFromTransitiveExtended_andMixin',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_field_inherited_fromExtended_andFromTransitiveExtended_andMixin',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -210,19 +213,21 @@ mixin M on C {
 // from [C].
 class E extends D with M {}
 ''');
-      var x = library.instanceField('E', 'x');
-      expect(x.documentationAsHtml, '<p>Comment.</p>');
-      expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
-      expect(x.documentationFrom, hasLength(1));
-      expect(
-        x.documentationFrom.single,
-        library.classes.named('C').instanceFields.named('x').getter,
-      );
-    });
+        var x = library.instanceField('E', 'x');
+        expect(x.documentationAsHtml, '<p>Comment.</p>');
+        expect(x.canonicalEnclosingContainer, library.mixins.named('M'));
+        expect(x.documentationFrom, hasLength(1));
+        expect(
+          x.documentationFrom.single,
+          library.classes.named('C').instanceFields.named('x').getter,
+        );
+      },
+    );
 
-    test('test_field_overrides_fromExtended_andTransitiveExtended_andMixin',
-        () async {
-      var library = await testBase.bootPackageWithLibrary('''
+    test(
+      'test_field_overrides_fromExtended_andTransitiveExtended_andMixin',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Comment.
   int x = 0;
@@ -244,15 +249,16 @@ class E extends D with M {
   int x = 0;
 }
 ''');
-      var x = library.instanceField('E', 'x');
-      expect(x.documentationAsHtml, '<p>Comment.</p>');
-      expect(x.canonicalEnclosingContainer, library.classes.named('E'));
-      expect(x.documentationFrom, hasLength(1));
-      expect(
-        x.documentationFrom.single,
-        library.classes.named('C').instanceFields.named('x').getter,
-      );
-    });
+        var x = library.instanceField('E', 'x');
+        expect(x.documentationAsHtml, '<p>Comment.</p>');
+        expect(x.canonicalEnclosingContainer, library.classes.named('E'));
+        expect(x.documentationFrom, hasLength(1));
+        expect(
+          x.documentationFrom.single,
+          library.classes.named('C').instanceFields.named('x').getter,
+        );
+      },
+    );
 
     test('test_field_overridesSetter_withDocComment', () async {
       var library = await testBase.bootPackageWithLibrary('''

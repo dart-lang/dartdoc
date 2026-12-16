@@ -94,11 +94,8 @@ class C {}
         );
       });
 
-      failingTest(
-        'test_referenceToExtensionTypeConstructor',
-        reason: 'Not implemented yet',
-        () async {
-          var library = await testBase.bootPackageWithLibrary('''
+      failingTest('test_referenceToExtensionTypeConstructor', reason: 'Not implemented yet', () async {
+        var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
   ET.named(int it);
 }
@@ -107,13 +104,12 @@ extension type ET(int it) {
 class C {}
 ''');
 
-          expect(
-            library.classes.named('C').documentationAsHtml,
-            '<p>Doc referring to '
-            '<a href="${testBase.placeholder}extension_types/ET/named.html">ET.named</a>.</p>',
-          );
-        },
-      );
+        expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/ET/named.html">ET.named</a>.</p>',
+        );
+      });
 
       test('test_referenceToExtensionTypeMember', () async {
         var library = await testBase.bootPackageWithLibrary('''
