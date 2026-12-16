@@ -10,7 +10,9 @@ import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/utils.dart';
 
 typedef ContainerSidebar = String Function(
-    Container, TemplateDataWithContainer);
+  Container,
+  TemplateDataWithContainer,
+);
 typedef LibrarySidebar = String Function(Library, TemplateDataWithLibrary);
 
 /// Shared options for [TemplateData] classes, which can be referenced across
@@ -85,8 +87,9 @@ abstract class TemplateDataBase {
 
   /// [self.href] without [htmlBasePlaceholder], escaped for a double-quoted
   /// HTML attribute while keeping `/` unescaped.
-  String get bareHref => htmlAttributeEscape
-      .convert((self.href ?? '').replaceAll(htmlBasePlaceholder, ''));
+  String get bareHref => htmlAttributeEscape.convert(
+    (self.href ?? '').replaceAll(htmlBasePlaceholder, ''),
+  );
 
   /// [self.href] escaped for a double-quoted HTML attribute while keeping `/`
   /// unescaped.
@@ -119,11 +122,7 @@ abstract class TemplateData<T extends Documentable> extends TemplateDataBase {
 
   String? get belowSidebarPath => self.belowSidebarPath;
 
-  String _layoutTitle(
-    String name, {
-    String? kind,
-    bool isDeprecated = false,
-  }) {
+  String _layoutTitle(String name, {String? kind, bool isDeprecated = false}) {
     var kindText = kind == null ? '' : ' $kind';
     if (isDeprecated) {
       return '<span class="deprecated">$name</span>$kindText';
@@ -132,10 +131,11 @@ abstract class TemplateData<T extends Documentable> extends TemplateDataBase {
     }
   }
 
-  String _deprecatedTitle(String baseTitle, {required bool isDeprecated}) =>
-      isDeprecated
-          ? baseTitle.replaceFirst(' - ', ' (deprecated) - ')
-          : baseTitle;
+  String _deprecatedTitle(
+    String subject,
+    String rest, {
+    required bool isDeprecated,
+  }) => isDeprecated ? '$subject (deprecated) - $rest' : '$subject - $rest';
 
   String _deprecatedMetaDescription(
     String baseDescription, {
@@ -151,8 +151,8 @@ abstract class TemplateData<T extends Documentable> extends TemplateDataBase {
     }
     var separator =
         message.endsWith('.') || message.endsWith('!') || message.endsWith('?')
-            ? ' '
-            : '. ';
+        ? ' '
+        : '. ';
     return 'Deprecated. $message$separator$baseDescription';
   }
 }
@@ -185,10 +185,8 @@ class PackageTemplateData extends TemplateData<Package> {
   Package get self => package;
 
   @override
-  String get layoutTitle => _layoutTitle(
-        package.name,
-        kind: package.kind.toString(),
-      );
+  String get layoutTitle =>
+      _layoutTitle(package.name, kind: package.kind.toString());
 
   @override
   String get metaDescription =>
@@ -210,7 +208,10 @@ class PackageTemplateData extends TemplateData<Package> {
 
 class PackageTemplateDataForSearch extends PackageTemplateData {
   PackageTemplateDataForSearch(
-      super.htmlOptions, super.packageGraph, super.package);
+    super.htmlOptions,
+    super.packageGraph,
+    super.package,
+  );
 
   @override
   List<Documentable> get navLinks => [defaultPackage];
@@ -230,7 +231,10 @@ class PackageTemplateDataForSearch extends PackageTemplateData {
 
 class PackageTemplateDataForError extends PackageTemplateData {
   PackageTemplateDataForError(
-      super.htmlOptions, super.packageGraph, super.package);
+    super.htmlOptions,
+    super.packageGraph,
+    super.package,
+  );
 
   @override
   String? get relCanonicalPrefix => null;
@@ -246,10 +250,8 @@ class CategoryTemplateData extends TemplateData<Category>
   String get title => '${category.name} ${category.kind} - Dart API';
 
   @override
-  String get layoutTitle => _layoutTitle(
-        category.name,
-        kind: category.kind.toString(),
-      );
+  String get layoutTitle =>
+      _layoutTitle(category.name, kind: category.kind.toString());
 
   @override
   String get metaDescription =>
@@ -272,23 +274,22 @@ class LibraryTemplateData extends TemplateData<Library>
 
   @override
   String get title => _deprecatedTitle(
-        '${library.name} library - Dart API',
-        isDeprecated: library.isDeprecated,
-      );
+    '${library.name} library',
+    'Dart API',
+    isDeprecated: library.isDeprecated,
+  );
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        '${library.name} library API docs, for the Dart programming language.',
-        element: library,
-        library: library,
-      );
+    '${library.name} library API docs, for the Dart programming language.',
+    element: library,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage];
 
   @override
-  String get layoutTitle => _layoutTitle(
-        library.breadcrumbName,
-        isDeprecated: library.isDeprecated,
-      );
+  String get layoutTitle =>
+      _layoutTitle(library.breadcrumbName, isDeprecated: library.isDeprecated);
 
   @override
   Library get self => library;
@@ -349,23 +350,24 @@ abstract class InheritingContainerTemplateData<T extends InheritingContainer>
 
   @override
   String get title => _deprecatedTitle(
-        '${clazz.name} ${clazz.kind} - ${library.name} library - Dart API',
-        isDeprecated: clazz.isDeprecated || library.isDeprecated,
-      );
+    '${clazz.name} ${clazz.kind}',
+    '${library.name} library - Dart API',
+    isDeprecated: clazz.isDeprecated || library.isDeprecated,
+  );
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${clazz.name} ${clazz.kind} from the '
-        '${library.name} library, for the Dart programming language.',
-        element: clazz,
-        library: library,
-      );
+    'API docs for the ${clazz.name} ${clazz.kind} from the '
+    '${library.name} library, for the Dart programming language.',
+    element: clazz,
+    library: library,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        clazz.nameWithLinkedGenerics,
-        kind: clazz.fullkind,
-        isDeprecated: clazz.isDeprecated,
-      );
+    clazz.nameWithLinkedGenerics,
+    kind: clazz.fullkind,
+    isDeprecated: clazz.isDeprecated,
+  );
 
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
@@ -394,23 +396,25 @@ class ExtensionTemplateData<T extends Extension> extends TemplateData<T>
 
   @override
   String get title => _deprecatedTitle(
-        '${extension.name} ${extension.kind} - ${library.name} library - Dart API',
-        isDeprecated: extension.isDeprecated || library.isDeprecated,
-      );
+    '${extension.name} ${extension.kind}',
+    '${library.name} library - Dart API',
+    isDeprecated: extension.isDeprecated || library.isDeprecated,
+  );
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${extension.name} ${extension.kind} from the '
-        '${library.name} library, for the Dart programming language.',
-        element: extension,
-        library: library,
-      );
+    'API docs for the ${extension.name} ${extension.kind} from the '
+    '${library.name} library, for the Dart programming language.',
+    element: extension,
+    library: library,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        extension.name, kind: extension.kind.toString(),
-        // TODO(srawlins): Why can't an extension be deprecated?
-        isDeprecated: false,
-      );
+    extension.name,
+    kind: extension.kind.toString(),
+    // TODO(srawlins): Why can't an extension be deprecated?
+    isDeprecated: false,
+  );
 
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
@@ -439,25 +443,25 @@ final class ExtensionTypeTemplateData<T extends ExtensionType>
 
   @override
   String get title => _deprecatedTitle(
-        '${extensionType.name} ${extensionType.kind} - ${library.name} library -'
-        ' Dart API',
-        isDeprecated: extensionType.isDeprecated || library.isDeprecated,
-      );
+    '${extensionType.name} ${extensionType.kind}',
+    '${library.name} library - Dart API',
+    isDeprecated: extensionType.isDeprecated || library.isDeprecated,
+  );
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${extensionType.name} ${extensionType.kind} from the '
-        '${library.name} library, for the Dart programming language.',
-        element: extensionType,
-        library: library,
-      );
+    'API docs for the ${extensionType.name} ${extensionType.kind} from the '
+    '${library.name} library, for the Dart programming language.',
+    element: extensionType,
+    library: library,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        extensionType.name,
-        kind: extensionType.kind.toString(),
-        // TODO(srawlins): Use real deprecation here.
-        isDeprecated: false,
-      );
+    extensionType.name,
+    kind: extensionType.kind.toString(),
+    // TODO(srawlins): Use real deprecation here.
+    isDeprecated: false,
+  );
 
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
@@ -488,10 +492,10 @@ class ConstructorTemplateData extends TemplateData<Constructor>
 
   @override
   String get layoutTitle => _layoutTitle(
-        constructor.name,
-        kind: constructor.fullKind,
-        isDeprecated: constructor.isDeprecated,
-      );
+    constructor.name,
+    kind: constructor.fullKind,
+    isDeprecated: constructor.isDeprecated,
+  );
 
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
@@ -499,17 +503,17 @@ class ConstructorTemplateData extends TemplateData<Constructor>
   List<Container> get navLinksWithGenerics => [constructable];
   @override
   String get title => _deprecatedTitle(
-        '${constructor.name} constructor - ${constructable.name} - '
-        '${library.name} library - Dart API',
-        isDeprecated: constructor.isDeprecated || library.isDeprecated,
-      );
+    '${constructor.name} constructor',
+    '${constructable.name} - ${library.name} library - Dart API',
+    isDeprecated: constructor.isDeprecated || library.isDeprecated,
+  );
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${constructor.name} constructor from $constructable '
-        'from the ${library.name} library, for the Dart programming language.',
-        element: constructor,
-        library: library,
-      );
+    'API docs for the ${constructor.name} constructor from $constructable '
+    'from the ${library.name} library, for the Dart programming language.',
+    element: constructor,
+    library: library,
+  );
 }
 
 class EnumTemplateData extends InheritingContainerTemplateData<Enum> {
@@ -544,24 +548,25 @@ class FunctionTemplateData extends TemplateData<ModelFunction>
 
   @override
   String get title => _deprecatedTitle(
-        '${function.name} function - ${library.name} library - Dart API',
-        isDeprecated: function.isDeprecated || library.isDeprecated,
-      );
+    '${function.name} function',
+    '${library.name} library - Dart API',
+    isDeprecated: function.isDeprecated || library.isDeprecated,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        function.nameWithGenerics,
-        kind: Kind.function.toString(),
-        isDeprecated: function.isDeprecated,
-      );
+    function.nameWithGenerics,
+    kind: Kind.function.toString(),
+    isDeprecated: function.isDeprecated,
+  );
 
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${function.name} function from the '
-        '${library.name} library, for the Dart programming language.',
-        element: function,
-        library: library,
-      );
+    'API docs for the ${function.name} function from the '
+    '${library.name} library, for the Dart programming language.',
+    element: function,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
 }
@@ -590,25 +595,25 @@ class MethodTemplateData extends TemplateData<Method>
 
   @override
   String get title => _deprecatedTitle(
-        '${method.name} method - ${container.name} ${container.kind} - '
-        '${library.name} library - Dart API',
-        isDeprecated: method.isDeprecated || library.isDeprecated,
-      );
+    '${method.name} method',
+    '${container.name} ${container.kind} - ${library.name} library - Dart API',
+    isDeprecated: method.isDeprecated || library.isDeprecated,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        method.nameWithGenerics,
-        kind: method.fullkind,
-        isDeprecated: method.isDeprecated,
-      );
+    method.nameWithGenerics,
+    kind: method.fullkind,
+    isDeprecated: method.isDeprecated,
+  );
 
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${method.name} method from the ${container.name} '
-        '${container.kind}, for the Dart programming language.',
-        element: method,
-        library: library,
-      );
+    'API docs for the ${method.name} method from the ${container.name} '
+    '${container.kind}, for the Dart programming language.',
+    element: method,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
   @override
@@ -639,27 +644,26 @@ class PropertyTemplateData extends TemplateData<Field>
 
   @override
   String get title => _deprecatedTitle(
-        '${property.name} ${property.kind} - '
-        '${container.name} ${container.kind} - '
-        '${library.name} library - Dart API',
-        isDeprecated: property.isDeprecated || library.isDeprecated,
-      );
+    '${property.name} ${property.kind}',
+    '${container.name} ${container.kind} - ${library.name} library - Dart API',
+    isDeprecated: property.isDeprecated || library.isDeprecated,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        property.name,
-        kind: property.fullkind,
-        isDeprecated: property.isDeprecated,
-      );
+    property.name,
+    kind: property.fullkind,
+    isDeprecated: property.isDeprecated,
+  );
 
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${property.name} ${property.kind} from the '
-        '${container.name} ${container.kind}, '
-        'for the Dart programming language.',
-        element: property,
-        library: library,
-      );
+    'API docs for the ${property.name} ${property.kind} from the '
+    '${container.name} ${container.kind}, '
+    'for the Dart programming language.',
+    element: property,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
   @override
@@ -685,24 +689,25 @@ class TypedefTemplateData extends TemplateData<Typedef>
 
   @override
   String get title => _deprecatedTitle(
-        '${typeDef.name} typedef - ${library.name} library - Dart API',
-        isDeprecated: typeDef.isDeprecated || library.isDeprecated,
-      );
+    '${typeDef.name} typedef',
+    '${library.name} library - Dart API',
+    isDeprecated: typeDef.isDeprecated || library.isDeprecated,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        typeDef.nameWithGenerics,
-        kind: Kind.typedef.toString(),
-        isDeprecated: typeDef.isDeprecated,
-      );
+    typeDef.nameWithGenerics,
+    kind: Kind.typedef.toString(),
+    isDeprecated: typeDef.isDeprecated,
+  );
 
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${typeDef.name} typedef from the '
-        '${library.name} library, for the Dart programming language.',
-        element: typeDef,
-        library: library,
-      );
+    'API docs for the ${typeDef.name} typedef from the '
+    '${library.name} library, for the Dart programming language.',
+    element: typeDef,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
 }
@@ -726,24 +731,25 @@ class TopLevelPropertyTemplateData extends TemplateData<TopLevelVariable>
 
   @override
   String get title => _deprecatedTitle(
-        '${property.name} $_type - ${library.name} library - Dart API',
-        isDeprecated: property.isDeprecated || library.isDeprecated,
-      );
+    '${property.name} $_type',
+    '${library.name} library - Dart API',
+    isDeprecated: property.isDeprecated || library.isDeprecated,
+  );
 
   @override
   String get layoutTitle => _layoutTitle(
-        property.name,
-        kind: _type,
-        isDeprecated: property.isDeprecated,
-      );
+    property.name,
+    kind: _type,
+    isDeprecated: property.isDeprecated,
+  );
 
   @override
   String get metaDescription => _deprecatedMetaDescription(
-        'API docs for the ${property.name} $_type from the '
-        '${library.name} library, for the Dart programming language.',
-        element: property,
-        library: library,
-      );
+    'API docs for the ${property.name} $_type from the '
+    '${library.name} library, for the Dart programming language.',
+    element: property,
+    library: library,
+  );
   @override
   List<Documentable> get navLinks => [_packageGraph.defaultPackage, library];
 

@@ -3,26 +3,25 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'template_test_base.dart';
 
-void main() async {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(DeprecatedLibraryTest);
-  });
-}
+void main() {
+  group('DeprecatedLibraryTest', () {
+    late TemplateTestBase testBase;
 
-@reflectiveTest
-class DeprecatedLibraryTest extends TemplateTestBase {
-  @override
-  String get packageName => 'deprecated_library_test';
+    setUp(() async {
+      testBase = TemplateTestBase(
+        packageName: 'deprecated_library_test',
+        libraryName: 'deprecated_lib',
+      );
+      await testBase.setUp();
+    });
 
-  @override
-  String get libraryName => 'deprecated_lib';
-
-  void test_deprecatedLibrary_memberPagesHaveBannerAndMetadata() async {
-    await createPackageWithLibrary('''
+    test(
+      'deprecated library and member pages have banner and metadata',
+      () async {
+        await testBase.createPackageWithLibrary('''
 @Deprecated(
   'Use package:web instead. See https://dart.dev/go/package-web.',
 )
@@ -43,165 +42,236 @@ typedef T = void Function();
 final int v = 1;
 ''');
 
-    var libraryHtml = readLines(['lib', 'index.html']).join('\n');
-    expect(
-      libraryHtml,
-      contains('<title>lib library (deprecated) - Dart API</title>'),
-    );
-    expect(
-      libraryHtml,
-      contains(
-        '<meta name="description" content="Deprecated. Use package:web '
-        'instead. See https:&#47;&#47;dart.dev&#47;go&#47;package-web. '
-        'lib library API docs',
-      ),
-    );
-    expect(libraryHtml, isNot(contains('markdown-alert-warning')));
+        var libraryHtml = testBase.readLines(['lib', 'index.html']).join('\n');
+        expect(
+          libraryHtml,
+          contains('<title>lib library (deprecated) - Dart API</title>'),
+        );
+        expect(
+          libraryHtml,
+          contains(
+            '<meta name="description" content="Deprecated. Use package:web '
+            'instead. See https:&#47;&#47;dart.dev&#47;go&#47;package-web. '
+            'lib library API docs',
+          ),
+        );
+        expect(
+          libraryHtml,
+          contains('<div class="markdown-alert markdown-alert-warning">'),
+        );
+        expect(
+          libraryHtml,
+          contains('<p class="markdown-alert-title">Deprecated</p>'),
+        );
+        expect(
+          libraryHtml,
+          contains(
+            '<p>This library is deprecated. Use package:web instead. See '
+            '<a href="https://dart.dev/go/package-web">'
+            'https://dart.dev/go/package-web</a>.</p>',
+          ),
+        );
 
-    for (var pathParts in [
-      ['lib', 'C-class.html'],
-      ['lib', 'C', 'C.html'],
-      ['lib', 'C', 'm.html'],
-      ['lib', 'C', 'p.html'],
-      ['lib', 'E.html'],
-      ['lib', 'M-mixin.html'],
-      ['lib', 'Ext.html'],
-      ['lib', 'ET-extension-type.html'],
-      ['lib', 'f.html'],
-      ['lib', 'T.html'],
-      ['lib', 'v.html'],
-    ]) {
-      var html = readLines(pathParts).join('\n');
-      expect(html, contains('(deprecated) - '), reason: pathParts.join('/'));
-      expect(
-        html,
-        contains(
-          '<meta name="description" content="Deprecated. Use package:web '
-          'instead. See https:&#47;&#47;dart.dev&#47;go&#47;package-web. ',
-        ),
-        reason: pathParts.join('/'),
-      );
-      expect(
-        html,
-        contains('<div class="markdown-alert markdown-alert-warning">'),
-        reason: pathParts.join('/'),
-      );
-      expect(
-        html,
-        contains('<p class="markdown-alert-title">Deprecated</p>'),
-        reason: pathParts.join('/'),
-      );
-      expect(
-        html,
-        contains(
-          'Use package:web instead. See '
-          '<a href="https://dart.dev/go/package-web">'
-          'https://dart.dev/go/package-web</a>.',
-        ),
-        reason: pathParts.join('/'),
-      );
-    }
-  }
+        for (var pathParts in [
+          ['lib', 'C-class.html'],
+          ['lib', 'C', 'C.html'],
+          ['lib', 'C', 'm.html'],
+          ['lib', 'C', 'p.html'],
+          ['lib', 'E.html'],
+          ['lib', 'M-mixin.html'],
+          ['lib', 'Ext.html'],
+          ['lib', 'ET-extension-type.html'],
+          ['lib', 'f.html'],
+          ['lib', 'T.html'],
+          ['lib', 'v.html'],
+        ]) {
+          var html = testBase.readLines(pathParts).join('\n');
+          expect(
+            html,
+            contains('(deprecated) - '),
+            reason: pathParts.join('/'),
+          );
+          expect(
+            html,
+            contains(
+              '<meta name="description" content="Deprecated. Use package:web '
+              'instead. See https:&#47;&#47;dart.dev&#47;go&#47;package-web. ',
+            ),
+            reason: pathParts.join('/'),
+          );
+          expect(
+            html,
+            contains('<div class="markdown-alert markdown-alert-warning">'),
+            reason: pathParts.join('/'),
+          );
+          expect(
+            html,
+            contains('<p class="markdown-alert-title">Deprecated</p>'),
+            reason: pathParts.join('/'),
+          );
+          expect(
+            html,
+            contains(
+              'Use package:web instead. See '
+              '<a href="https://dart.dev/go/package-web">'
+              'https://dart.dev/go/package-web</a>.',
+            ),
+            reason: pathParts.join('/'),
+          );
+        }
+      },
+    );
 
-  void test_deprecatedLibrary_bareDeprecatedOmitsNextRelease() async {
-    await createPackageWithLibrary('''
+    test(
+      'bare @deprecated omits next release and avoids strike-through link',
+      () async {
+        await testBase.createPackageWithLibrary('''
 @deprecated
 library;
 
 class C {}
 ''');
 
-    var classHtml = readLines(['lib', 'C-class.html']).join('\n');
-    expect(
-      classHtml,
-      contains('<div class="markdown-alert markdown-alert-warning">'),
-    );
-    expect(
-      classHtml,
-      contains('The <a href="../lib/">lib</a> library is deprecated.</p>'),
-    );
-    expect(classHtml, isNot(contains('<a class="deprecated" href="../lib/">')));
-    expect(classHtml, isNot(contains('next release')));
-    expect(
-      classHtml,
-      contains(
-        '<meta name="description" content="Deprecated. API docs for the C '
-        'class from the lib library',
-      ),
-    );
-  }
+        var libraryHtml = testBase.readLines(['lib', 'index.html']).join('\n');
+        expect(libraryHtml, contains('<p>This library is deprecated.</p>'));
+        expect(libraryHtml, isNot(contains('next release')));
 
-  void test_deprecatedLibrary_escapesHtmlAndLinkifiesQueryUrl() async {
-    await createPackageWithLibrary('''
+        var classHtml = testBase.readLines(['lib', 'C-class.html']).join('\n');
+        expect(
+          classHtml,
+          contains('<div class="markdown-alert markdown-alert-warning">'),
+        );
+        expect(
+          classHtml,
+          contains('The <a href="../lib/">lib</a> library is deprecated.</p>'),
+        );
+        expect(
+          classHtml,
+          isNot(contains('<a class="deprecated" href="../lib/">')),
+        );
+        expect(classHtml, isNot(contains('next release')));
+        expect(
+          classHtml,
+          contains(
+            '<meta name="description" content="Deprecated. API docs for the C '
+            'class from the lib library',
+          ),
+        );
+      },
+    );
+
+    test('escapes HTML and linkifies URLs with query parameters', () async {
+      await testBase.createPackageWithLibrary('''
 @Deprecated('Use <Foo> & "bar". See https://example.com/?a=1&b=2.')
 library;
 
 class C {}
 ''');
 
-    var classHtml = readLines(['lib', 'C-class.html']).join('\n');
-    expect(
-      classHtml,
-      contains(
-        'Use &lt;Foo&gt; &amp; &quot;bar&quot;. See '
-        '<a href="https://example.com/?a=1&amp;b=2">'
-        'https://example.com/?a=1&amp;b=2</a>.',
-      ),
-    );
-  }
+      var classHtml = testBase.readLines(['lib', 'C-class.html']).join('\n');
+      expect(
+        classHtml,
+        contains(
+          'Use &lt;Foo&gt; &amp; &quot;bar&quot;. See '
+          '<a href="https://example.com/?a=1&amp;b=2">'
+          'https://example.com/?a=1&amp;b=2</a>.',
+        ),
+      );
+    });
 
-  void test_nonDeprecatedLibrary_noBannerOrDeprecatedMetadata() async {
-    await createPackageWithLibrary('''
+    test('non-deprecated library has no banner or deprecated metadata', () async {
+      await testBase.createPackageWithLibrary('''
 library;
 
-class C {}
+class C {
+  int operator -(int other) => other;
+}
 ''');
 
-    var classHtml = readLines(['lib', 'C-class.html']).join('\n');
-    expect(classHtml, isNot(contains('markdown-alert-warning')));
-    expect(classHtml, isNot(contains('(deprecated)')));
-    expect(classHtml, isNot(contains('content="Deprecated.')));
-  }
+      var libraryHtml = testBase.readLines(['lib', 'index.html']).join('\n');
+      expect(libraryHtml, isNot(contains('markdown-alert-warning')));
 
-  void
-      test_deprecatedClassInActiveLibrary_metadataWithoutLibraryBanner() async {
-    await createPackageWithLibrary('''
+      var classHtml = testBase.readLines(['lib', 'C-class.html']).join('\n');
+      expect(classHtml, isNot(contains('markdown-alert-warning')));
+      expect(classHtml, isNot(contains('(deprecated)')));
+      expect(classHtml, isNot(contains('content="Deprecated.')));
+
+      var opHtml = testBase
+          .readLines(['lib', 'C', 'operator_minus.html'])
+          .join('\n');
+      expect(
+        opHtml,
+        contains(
+          '<title>operator - method - C class - lib library - Dart API</title>',
+        ),
+      );
+    });
+
+    test(
+      'deprecated class in active library has metadata without library banner',
+      () async {
+        await testBase.createPackageWithLibrary('''
 library;
 
 @Deprecated('Use D instead.')
 class C {}
 ''');
 
-    var classHtml = readLines(['lib', 'C-class.html']).join('\n');
-    expect(classHtml, isNot(contains('markdown-alert-warning')));
-    expect(
-      classHtml,
-      contains('<title>C class (deprecated) - lib library - Dart API</title>'),
+        var classHtml = testBase.readLines(['lib', 'C-class.html']).join('\n');
+        expect(classHtml, isNot(contains('markdown-alert-warning')));
+        expect(
+          classHtml,
+          contains(
+            '<title>C class (deprecated) - lib library - Dart API</title>',
+          ),
+        );
+        expect(
+          classHtml,
+          contains(
+            '<meta name="description" content="Deprecated. Use D instead. '
+            'API docs for the C class',
+          ),
+        );
+      },
     );
-    expect(
-      classHtml,
-      contains(
-        '<meta name="description" content="Deprecated. Use D instead. '
-        'API docs for the C class',
-      ),
-    );
-  }
 
-  void test_deprecatedMetaDescription_appendsPeriodWhenMissing() async {
-    await createPackageWithLibrary('''
+    test('deprecated meta description appends period when missing', () async {
+      await testBase.createPackageWithLibrary('''
 library;
 
 @Deprecated('Use D instead')
 class C {}
 ''');
 
-    var classHtml = readLines(['lib', 'C-class.html']).join('\n');
-    expect(
-      classHtml,
-      contains(
-        '<meta name="description" content="Deprecated. Use D instead. '
-        'API docs for the C class',
-      ),
-    );
-  }
+      var classHtml = testBase.readLines(['lib', 'C-class.html']).join('\n');
+      expect(
+        classHtml,
+        contains(
+          '<meta name="description" content="Deprecated. Use D instead. '
+          'API docs for the C class',
+        ),
+      );
+    });
+
+    test('deprecated operator - builds exact title without splitting operator name', () async {
+      await testBase.createPackageWithLibrary('''
+@Deprecated('Use something else.')
+library;
+
+class C {
+  int operator -(int other) => other;
+}
+''');
+
+      var opHtml = testBase
+          .readLines(['lib', 'C', 'operator_minus.html'])
+          .join('\n');
+      expect(
+        opHtml,
+        contains(
+          '<title>operator - method (deprecated) - C class - lib library - Dart API</title>',
+        ),
+      );
+    });
+  });
 }

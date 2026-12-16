@@ -15,22 +15,22 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../src/utils.dart';
 import 'co19_test_base.dart';
 
 void main() {
-  defineReflectiveSuite(() {
-    defineReflectiveTests(PlacementTest);
-  });
-}
+  group('PlacementTest', () {
+    late Co19TestBase testBase;
 
-@reflectiveTest
-class PlacementTest extends Co19TestBase {
-  /// Check that doc comments can be placed before class constructors.
-  void test_beforeClassConstructor1() async {
-    var library = await bootPackageWithLibrary('''
+    setUp(() async {
+      testBase = Co19TestBase();
+      await testBase.setUp();
+    });
+
+    // Check that doc comments can be placed before class constructors.
+    test('test_beforeClassConstructor1', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /// Line 1
   C(); /// Line 2
@@ -91,66 +91,66 @@ class C {
   /// Line 3
 }
 ''');
-    var c = library.classes.named('C');
-    var c1 = c.constructors.named('C.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = c.constructors.named('C.named');
-    expect(c2.documentation, '''
+      var c = library.classes.named('C');
+      var c1 = c.constructors.named('C.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = c.constructors.named('C.named');
+      expect(c2.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c3 = c.constructors.named('C.redirecting');
-    expect(c3.documentation, '''
+      var c3 = c.constructors.named('C.redirecting');
+      expect(c3.documentation, '''
 Line 4
 Line 1''');
-    var c4 = c.constructors.named('C.factory');
-    expect(c4.documentation, '''
+      var c4 = c.constructors.named('C.factory');
+      expect(c4.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c5 = c.constructors.named('C.redirectingFactory');
-    expect(c5.documentation, '''
+      var c5 = c.constructors.named('C.redirectingFactory');
+      expect(c5.documentation, '''
 Line 4
 Line 1''');
-    var c6 = c.constructors.named('C._private');
-    expect(c6.documentation, '''
+      var c6 = c.constructors.named('C._private');
+      expect(c6.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c7 = c.constructors.named('C._privateFactory');
-    expect(c7.documentation, '''
+      var c7 = c.constructors.named('C._privateFactory');
+      expect(c7.documentation, '''
 Line 4
 Line 1''');
-    var c8 = c.constructors.named('C.external');
-    expect(c8.documentation, '''
+      var c8 = c.constructors.named('C.external');
+      expect(c8.documentation, '''
 Line 4
 Line 1''');
-    var c9 = c.constructors.named('C.externalFactory');
-    expect(c9.documentation, '''
+      var c9 = c.constructors.named('C.externalFactory');
+      expect(c9.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c10 = c.constructors.named('C.constant');
-    expect(c10.documentation, '''
+      var c10 = c.constructors.named('C.constant');
+      expect(c10.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c11 = c.constructors.named('C.externalConst');
-    expect(c11.documentation, '''
+      var c11 = c.constructors.named('C.externalConst');
+      expect(c11.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c12 = c.constructors.named('C.externalConstFactory');
-    expect(c12.documentation, '''
+      var c12 = c.constructors.named('C.externalConstFactory');
+      expect(c12.documentation, '''
 Line 2
 Line 3
 Line 1''');
-  }
+    });
 
-  /// Check that block-based doc comments can be placed before class
-  /// constructors.
-  void test_beforeClassConstructor2() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that block-based doc comments can be placed before class
+    // constructors.
+    test('test_beforeClassConstructor2', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 class C {
   /** Line 1
    */
@@ -239,36 +239,36 @@ class C {
    */
 }
 ''');
-    var c = library.classes.named('C');
-    var c1 = c.constructors.named('C.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = c.constructors.named('C.named');
-    expect(c2.documentation, 'Line 1');
-    var c3 = c.constructors.named('C.redirecting');
-    expect(c3.documentation, 'Line 1');
-    var c4 = c.constructors.named('C.factory');
-    expect(c4.documentation, 'Line 1');
-    var c5 = c.constructors.named('C.redirectingFactory');
-    expect(c5.documentation, 'Line 1');
-    var c6 = c.constructors.named('C._private');
-    expect(c6.documentation, 'Line 1');
-    var c7 = c.constructors.named('C._privateFactory');
-    expect(c7.documentation, 'Line 1');
-    var c8 = c.constructors.named('C.external');
-    expect(c8.documentation, 'Line 1');
-    var c9 = c.constructors.named('C.externalFactory');
-    expect(c9.documentation, 'Line 1');
-    var c10 = c.constructors.named('C.constant');
-    expect(c10.documentation, 'Line 1');
-    var c11 = c.constructors.named('C.externalConst');
-    expect(c11.documentation, 'Line 1');
-    var c12 = c.constructors.named('C.externalConstFactory');
-    expect(c12.documentation, 'Line 1');
-  }
+      var c = library.classes.named('C');
+      var c1 = c.constructors.named('C.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = c.constructors.named('C.named');
+      expect(c2.documentation, 'Line 1');
+      var c3 = c.constructors.named('C.redirecting');
+      expect(c3.documentation, 'Line 1');
+      var c4 = c.constructors.named('C.factory');
+      expect(c4.documentation, 'Line 1');
+      var c5 = c.constructors.named('C.redirectingFactory');
+      expect(c5.documentation, 'Line 1');
+      var c6 = c.constructors.named('C._private');
+      expect(c6.documentation, 'Line 1');
+      var c7 = c.constructors.named('C._privateFactory');
+      expect(c7.documentation, 'Line 1');
+      var c8 = c.constructors.named('C.external');
+      expect(c8.documentation, 'Line 1');
+      var c9 = c.constructors.named('C.externalFactory');
+      expect(c9.documentation, 'Line 1');
+      var c10 = c.constructors.named('C.constant');
+      expect(c10.documentation, 'Line 1');
+      var c11 = c.constructors.named('C.externalConst');
+      expect(c11.documentation, 'Line 1');
+      var c12 = c.constructors.named('C.externalConstFactory');
+      expect(c12.documentation, 'Line 1');
+    });
 
-  /// Check that doc comments can be placed before enum constructors.
-  void test_beforeEnumConstructor1() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that doc comments can be placed before enum constructors.
+    test('test_beforeEnumConstructor1', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum E {
   e0;
   /// Line 1
@@ -310,47 +310,47 @@ enum E {
   /// Line 3
 }
 ''');
-    var e = library.enums.named('E');
-    var c1 = e.constructors.named('E.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = e.constructors.named('E.named');
-    expect(c2.documentation, '''
+      var e = library.enums.named('E');
+      var c1 = e.constructors.named('E.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = e.constructors.named('E.named');
+      expect(c2.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c3 = e.constructors.named('E.redirecting');
-    expect(c3.documentation, '''
+      var c3 = e.constructors.named('E.redirecting');
+      expect(c3.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c4 = e.constructors.named('E.factory');
-    expect(c4.documentation, '''
+      var c4 = e.constructors.named('E.factory');
+      expect(c4.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c5 = e.constructors.named('E._private');
-    expect(c5.documentation, '''
+      var c5 = e.constructors.named('E._private');
+      expect(c5.documentation, '''
 Line 4
 Line 1''');
-    var c6 = e.constructors.named('E._privateFactory');
-    expect(c6.documentation, '''
+      var c6 = e.constructors.named('E._privateFactory');
+      expect(c6.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c7 = e.constructors.named('E.externalConst');
-    expect(c7.documentation, '''
+      var c7 = e.constructors.named('E.externalConst');
+      expect(c7.documentation, '''
 Line 4
 Line 1''');
-    var c8 = e.constructors.named('E.externalConstFactory');
-    expect(c8.documentation, '''
+      var c8 = e.constructors.named('E.externalConstFactory');
+      expect(c8.documentation, '''
 Line 2
 Line 3
 Line 1''');
-  }
+    });
 
-  /// Check that block-based doc comments can be placed before enum constructors.
-  void test_beforeEnumConstructor2() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that block-based doc comments can be placed before enum constructors.
+    test('test_beforeEnumConstructor2', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 enum E {
   e0;
   /** Line 1
@@ -407,28 +407,28 @@ enum E {
    */
 }
 ''');
-    var e = library.enums.named('E');
-    var c1 = e.constructors.named('E.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = e.constructors.named('E.named');
-    expect(c2.documentation, 'Line 1');
-    var c3 = e.constructors.named('E.redirecting');
-    expect(c3.documentation, 'Line 1');
-    var c4 = e.constructors.named('E.factory');
-    expect(c4.documentation, 'Line 1');
-    var c5 = e.constructors.named('E._private');
-    expect(c5.documentation, 'Line 1');
-    var c6 = e.constructors.named('E._privateFactory');
-    expect(c6.documentation, 'Line 1');
-    var c7 = e.constructors.named('E.externalConst');
-    expect(c7.documentation, 'Line 1');
-    var c8 = e.constructors.named('E.externalConstFactory');
-    expect(c8.documentation, 'Line 1');
-  }
+      var e = library.enums.named('E');
+      var c1 = e.constructors.named('E.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = e.constructors.named('E.named');
+      expect(c2.documentation, 'Line 1');
+      var c3 = e.constructors.named('E.redirecting');
+      expect(c3.documentation, 'Line 1');
+      var c4 = e.constructors.named('E.factory');
+      expect(c4.documentation, 'Line 1');
+      var c5 = e.constructors.named('E._private');
+      expect(c5.documentation, 'Line 1');
+      var c6 = e.constructors.named('E._privateFactory');
+      expect(c6.documentation, 'Line 1');
+      var c7 = e.constructors.named('E.externalConst');
+      expect(c7.documentation, 'Line 1');
+      var c8 = e.constructors.named('E.externalConstFactory');
+      expect(c8.documentation, 'Line 1');
+    });
 
-  /// Check that doc comments can be placed before extension type constructors.
-  void test_beforeExtensionTypeConstructor1() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that doc comments can be placed before extension type constructors.
+    test('test_beforeExtensionTypeConstructor1', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension type ET._(int v) {
   /// Line 1
   ET(this.v); /// Line 2
@@ -489,66 +489,66 @@ extension type ET._(int v) {
   /// Line 3
 }
 ''');
-    var et = library.extensionTypes.named('ET');
-    var c1 = et.constructors.named('ET.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = et.constructors.named('ET.named');
-    expect(c2.documentation, '''
+      var et = library.extensionTypes.named('ET');
+      var c1 = et.constructors.named('ET.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = et.constructors.named('ET.named');
+      expect(c2.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c3 = et.constructors.named('ET.redirecting');
-    expect(c3.documentation, '''
+      var c3 = et.constructors.named('ET.redirecting');
+      expect(c3.documentation, '''
 Line 4
 Line 1''');
-    var c4 = et.constructors.named('ET.factory');
-    expect(c4.documentation, '''
+      var c4 = et.constructors.named('ET.factory');
+      expect(c4.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c5 = et.constructors.named('ET.redirectingFactory');
-    expect(c5.documentation, '''
+      var c5 = et.constructors.named('ET.redirectingFactory');
+      expect(c5.documentation, '''
 Line 4
 Line 1''');
-    var c6 = et.constructors.named('ET._private');
-    expect(c6.documentation, '''
+      var c6 = et.constructors.named('ET._private');
+      expect(c6.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c7 = et.constructors.named('ET._privateFactory');
-    expect(c7.documentation, '''
+      var c7 = et.constructors.named('ET._privateFactory');
+      expect(c7.documentation, '''
 Line 4
 Line 1''');
-    var c8 = et.constructors.named('ET.external');
-    expect(c8.documentation, '''
+      var c8 = et.constructors.named('ET.external');
+      expect(c8.documentation, '''
 Line 4
 Line 1''');
-    var c9 = et.constructors.named('ET.externalFactory');
-    expect(c9.documentation, '''
+      var c9 = et.constructors.named('ET.externalFactory');
+      expect(c9.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c10 = et.constructors.named('ET.constant');
-    expect(c10.documentation, '''
+      var c10 = et.constructors.named('ET.constant');
+      expect(c10.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c11 = et.constructors.named('ET.externalConst');
-    expect(c11.documentation, '''
+      var c11 = et.constructors.named('ET.externalConst');
+      expect(c11.documentation, '''
 Line 2
 Line 3
 Line 1''');
-    var c12 = et.constructors.named('ET.externalConstFactory');
-    expect(c12.documentation, '''
+      var c12 = et.constructors.named('ET.externalConstFactory');
+      expect(c12.documentation, '''
 Line 2
 Line 3
 Line 1''');
-  }
+    });
 
-  /// Check that block-based doc comments can be placed before extension type
-  /// constructors.
-  void test_beforeExtensionTypeConstructor2() async {
-    var library = await bootPackageWithLibrary('''
+    // Check that block-based doc comments can be placed before extension type
+    // constructors.
+    test('test_beforeExtensionTypeConstructor2', () async {
+      var library = await testBase.bootPackageWithLibrary('''
 extension type ET._(int v) {
   /** Line 1
    */
@@ -637,30 +637,31 @@ extension type ET._(int v) {
    */
 }
 ''');
-    var et = library.extensionTypes.named('ET');
-    var c1 = et.constructors.named('ET.new');
-    expect(c1.documentation, 'Line 1');
-    var c2 = et.constructors.named('ET.named');
-    expect(c2.documentation, 'Line 1');
-    var c3 = et.constructors.named('ET.redirecting');
-    expect(c3.documentation, 'Line 1');
-    var c4 = et.constructors.named('ET.factory');
-    expect(c4.documentation, 'Line 1');
-    var c5 = et.constructors.named('ET.redirectingFactory');
-    expect(c5.documentation, 'Line 1');
-    var c6 = et.constructors.named('ET._private');
-    expect(c6.documentation, 'Line 1');
-    var c7 = et.constructors.named('ET._privateFactory');
-    expect(c7.documentation, 'Line 1');
-    var c8 = et.constructors.named('ET.external');
-    expect(c8.documentation, 'Line 1');
-    var c9 = et.constructors.named('ET.externalFactory');
-    expect(c9.documentation, 'Line 1');
-    var c10 = et.constructors.named('ET.constant');
-    expect(c10.documentation, 'Line 1');
-    var c11 = et.constructors.named('ET.externalConst');
-    expect(c11.documentation, 'Line 1');
-    var c12 = et.constructors.named('ET.externalConstFactory');
-    expect(c12.documentation, 'Line 1');
-  }
+      var et = library.extensionTypes.named('ET');
+      var c1 = et.constructors.named('ET.new');
+      expect(c1.documentation, 'Line 1');
+      var c2 = et.constructors.named('ET.named');
+      expect(c2.documentation, 'Line 1');
+      var c3 = et.constructors.named('ET.redirecting');
+      expect(c3.documentation, 'Line 1');
+      var c4 = et.constructors.named('ET.factory');
+      expect(c4.documentation, 'Line 1');
+      var c5 = et.constructors.named('ET.redirectingFactory');
+      expect(c5.documentation, 'Line 1');
+      var c6 = et.constructors.named('ET._private');
+      expect(c6.documentation, 'Line 1');
+      var c7 = et.constructors.named('ET._privateFactory');
+      expect(c7.documentation, 'Line 1');
+      var c8 = et.constructors.named('ET.external');
+      expect(c8.documentation, 'Line 1');
+      var c9 = et.constructors.named('ET.externalFactory');
+      expect(c9.documentation, 'Line 1');
+      var c10 = et.constructors.named('ET.constant');
+      expect(c10.documentation, 'Line 1');
+      var c11 = et.constructors.named('ET.externalConst');
+      expect(c11.documentation, 'Line 1');
+      var c12 = et.constructors.named('ET.externalConstFactory');
+      expect(c12.documentation, 'Line 1');
+    });
+  });
 }

@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:analyzer/file_system/file_system.dart';
@@ -21,6 +22,7 @@ import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/model_utils.dart';
 import 'package:dartdoc/src/package_meta.dart';
 import 'package:dartdoc/src/warnings.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
@@ -42,38 +44,46 @@ final Version platformVersion = Version.parse(platformVersionString);
 /// map. If that rule changes, this must change with it.
 const String sdkDocsUrlPrefix = 'https://api.dart.dev';
 
-final Folder testPackageToolError = _resourceProvider.getFolder(_pathContext
-    .absolute(_pathContext.normalize('testing/test_package_tool_error')));
+final Folder testPackageToolError = _resourceProvider.getFolder(
+  _pathContext.absolute(
+    _pathContext.normalize('testing/test_package_tool_error'),
+  ),
+);
 
 /// Convenience factory to build a [DartdocOptionContext] and associate it with a
 /// [DartdocOptionSet] based on the current working directory.
 Future<DartdocOptionContext> contextFromArgv(
-    List<String> argv, PackageMetaProvider packageMetaProvider) async {
-  var optionSet = DartdocOptionRoot.fromOptionGenerators(
-      'dartdoc', [createDartdocOptions], packageMetaProvider);
+  List<String> argv,
+  PackageMetaProvider packageMetaProvider,
+) async {
+  var optionSet = DartdocOptionRoot.fromOptionGenerators('dartdoc', [
+    createDartdocOptions,
+  ], packageMetaProvider);
   optionSet.parseArguments(argv);
   return DartdocOptionContext.fromDefaultContextLocation(
-      optionSet, packageMetaProvider.resourceProvider);
+    optionSet,
+    packageMetaProvider.resourceProvider,
+  );
 }
 
 /// Convenience factory to build a [DartdocGeneratorOptionContext] and
 /// associate it with a [DartdocOptionSet] based on the current working
 /// directory and/or the '--input' flag.
 DartdocGeneratorOptionContext generatorContextFromArgv(
-    List<String> argv, PackageMetaProvider packageMetaProvider) {
-  var optionSet = DartdocOptionRoot.fromOptionGenerators(
-    'dartdoc',
-    [
-      createDartdocProgramOptions,
-      createLoggingOptions,
-      createDartdocOptions,
-      createGeneratorOptions,
-    ],
-    packageMetaProvider,
-  );
+  List<String> argv,
+  PackageMetaProvider packageMetaProvider,
+) {
+  var optionSet = DartdocOptionRoot.fromOptionGenerators('dartdoc', [
+    createDartdocProgramOptions,
+    createLoggingOptions,
+    createDartdocOptions,
+    createGeneratorOptions,
+  ], packageMetaProvider);
   optionSet.parseArguments(argv);
   return DartdocGeneratorOptionContext.fromDefaultContextLocation(
-      optionSet, packageMetaProvider.resourceProvider);
+    optionSet,
+    packageMetaProvider.resourceProvider,
+  );
 }
 
 void runPubGet(String dirPath) {
@@ -81,11 +91,10 @@ void runPubGet(String dirPath) {
   if (Platform.isWindows) {
     binPath += '.exe';
   }
-  var result = Process.runSync(
-    binPath,
-    ['pub', 'get'],
-    workingDirectory: dirPath,
-  );
+  var result = Process.runSync(binPath, [
+    'pub',
+    'get',
+  ], workingDirectory: dirPath);
 
   if (result.exitCode != 0) {
     var buf = StringBuffer();
@@ -108,8 +117,11 @@ Future<PackageGraph> bootBasicPackage(
   if (resourceProvider == PhysicalResourceProvider.INSTANCE) {
     runPubGet(dirPath);
   }
-  final dir = resourceProvider.getFolder(resourceProvider.pathContext
-      .absolute(resourceProvider.pathContext.normalize(dirPath)));
+  final dir = resourceProvider.getFolder(
+    resourceProvider.pathContext.absolute(
+      resourceProvider.pathContext.normalize(dirPath),
+    ),
+  );
   return PubPackageBuilder(
     await contextFromArgv([
       '--input',
@@ -131,12 +143,10 @@ PackageMetaProvider get testPackageMetaProvider {
   var resourceProvider = MemoryResourceProvider();
   final sdkRoot = resourceProvider.getFolder(
     resourceProvider.pathContext.canonicalize(
-        ResourceProviderExtension(resourceProvider).convertPath('/sdk')),
+      ResourceProviderExtension(resourceProvider).convertPath('/sdk'),
+    ),
   );
-  createMockSdk(
-    resourceProvider: resourceProvider,
-    root: sdkRoot,
-  );
+  createMockSdk(resourceProvider: resourceProvider, root: sdkRoot);
   writeMockSdkFiles(sdkRoot);
 
   return PackageMetaProvider(
@@ -157,8 +167,11 @@ PackageMetaProvider get testPackageMetaProvider {
 /// `// @dart=X.Y` overrides newer than the host SDK.
 void writeMockSdkFiles(Folder sdkFolder) {
   sdkFolder.getFile('version').writeAsStringSync(platformVersionString);
-  sdkFolder.getFile('api_readme.md').writeAsStringSync(
-      'Welcome to the [Dart](https://dart.dev/) API reference documentation');
+  sdkFolder
+      .getFile('api_readme.md')
+      .writeAsStringSync(
+        'Welcome to the [Dart](https://dart.dev/) API reference documentation',
+      );
 
   _writeMockSdkBinFiles(sdkFolder);
 }
@@ -183,14 +196,18 @@ Folder writePackage(
   String? pubspecContent,
   Map<String, String> dependencies = const {},
 }) {
-  pubspecContent ??= '''
+  pubspecContent ??=
+      '''
 name: $packageName
 version: 0.0.1
 homepage: https://github.com/dart-lang
 ''';
   var pathContext = resourceProvider.pathContext;
-  var projectsFolder = resourceProvider.getFolder(pathContext.canonicalize(
-      ResourceProviderExtension(resourceProvider).convertPath('/projects')));
+  var projectsFolder = resourceProvider.getFolder(
+    pathContext.canonicalize(
+      ResourceProviderExtension(resourceProvider).convertPath('/projects'),
+    ),
+  );
   var projectFolder = projectsFolder.getFolder(packageName)..create();
   projectFolder.getFile('pubspec.yaml').writeAsStringSync(pubspecContent);
   var buffer = StringBuffer('''
@@ -277,7 +294,9 @@ Future<void> writeDartdocResources(ResourceProvider resourceProvider) async {
     'typedef',
   ]) {
     await resourceProvider.writeDartdocResource(
-        'templates/$template.html', 'CONTENT');
+      'templates/$template.html',
+      'CONTENT',
+    );
   }
 
   for (var resource in [
@@ -293,7 +312,9 @@ Future<void> writeDartdocResources(ResourceProvider resourceProvider) async {
     'styles.css',
   ]) {
     await resourceProvider.writeDartdocResource(
-        'resources/$resource', 'CONTENT');
+      'resources/$resource',
+      'CONTENT',
+    );
   }
 }
 
@@ -318,37 +339,40 @@ MatchingLinkResult referenceLookup(Warnable element, String codeRef) =>
 
 /// Returns a matcher which compresses consecutive whitespace in [text] into a
 /// single space.
-Matcher matchesCompressed(String text) => matches(RegExp(
-      text.replaceAll(RegExp(r'\s\s+', multiLine: true), r'\s*'),
-    ));
+Matcher matchesCompressed(String text) =>
+    matches(RegExp(text.replaceAll(RegExp(r'\s\s+', multiLine: true), r'\s*')));
 
 // We can not use `ExperimentalFeature.releaseVersion` or even
 // `ExperimentalFeature.experimentalReleaseVersion` as these are set to `null`
 // even when partial analyzer implementations are available.
-bool get namedArgumentsAnywhereAllowed =>
-    VersionRange(min: Version.parse('2.17.0-0'), includeMin: true)
-        .allows(platformVersion);
+bool get namedArgumentsAnywhereAllowed => VersionRange(
+  min: Version.parse('2.17.0-0'),
+  includeMin: true,
+).allows(platformVersion);
 
 // We can not use `ExperimentalFeature.releaseVersion` or even
 // `ExperimentalFeature.experimentalReleaseVersion` as these are set to `null`
 // even when partial analyzer implementations are available.
-bool get recordsAllowed =>
-    VersionRange(min: Version.parse('2.19.0-0'), includeMin: true)
-        .allows(platformVersion);
+bool get recordsAllowed => VersionRange(
+  min: Version.parse('2.19.0-0'),
+  includeMin: true,
+).allows(platformVersion);
 
 // We can not use `ExperimentalFeature.releaseVersion` or even
 // `ExperimentalFeature.experimentalReleaseVersion` as these are set to `null`
 // even when partial analyzer implementations are available.
-bool get extensionTypesAllowed =>
-    VersionRange(min: Version.parse('3.2.0-0.0-dev'), includeMin: true)
-        .allows(platformVersion);
+bool get extensionTypesAllowed => VersionRange(
+  min: Version.parse('3.2.0-0.0-dev'),
+  includeMin: true,
+).allows(platformVersion);
 
 // We can not use `ExperimentalFeature.releaseVersion` or even
 // `ExperimentalFeature.experimentalReleaseVersion` as these are set to `null`
 // even when partial analyzer implementations are available.
-bool get classModifiersAllowed =>
-    VersionRange(min: Version.parse('3.0.0-0.0-dev'), includeMin: true)
-        .allows(platformVersion);
+bool get classModifiersAllowed => VersionRange(
+  min: Version.parse('3.0.0-0.0-dev'),
+  includeMin: true,
+).allows(platformVersion);
 
 extension ModelElementIterableExtension<T extends ModelElement> on Iterable<T> {
   T named(String name) {
@@ -393,19 +417,49 @@ extension IterableStringExtension on Iterable<String> {
 
 extension PackageExtension on Package {
   /// Gathers all extensions found across a package.
-  Iterable<Extension> get extensions => libraries.wherePublic
-      .expand((library) => library.extensions.whereDocumented);
+  Iterable<Extension> get extensions => libraries.wherePublic.expand(
+    (library) => library.extensions.whereDocumented,
+  );
 
   /// Gathers all functions found across a package.
-  Iterable<ModelFunction> get functions => libraries.wherePublic
-      .expand((library) => library.functions.whereDocumented);
+  Iterable<ModelFunction> get functions => libraries.wherePublic.expand(
+    (library) => library.functions.whereDocumented,
+  );
+}
+
+/// Runs a test that is expected to fail and fails if it unexpectedly passes.
+@isTest
+void failingTest(
+  String description,
+  FutureOr<void> Function() body, {
+  required String reason,
+}) {
+  test(description, () async {
+    var failed = false;
+    await runZonedGuarded(
+      () async {
+        try {
+          await body();
+        } catch (_) {
+          failed = true;
+        }
+      },
+      (error, stackTrace) {
+        failed = true;
+      },
+    );
+    if (!failed) {
+      fail('Test passed - expected to fail ($reason).');
+    }
+  });
 }
 
 /// Extension methods just for tests.
 extension on ResourceProvider {
   Future<void> writeDartdocResource(String resourcePath, String content) async {
-    var fileUri =
-        await resolveResourceUri(Uri.parse('package:dartdoc/$resourcePath'));
+    var fileUri = await resolveResourceUri(
+      Uri.parse('package:dartdoc/$resourcePath'),
+    );
     getFile(fileUri.toFilePath()).writeAsStringSync(content);
   }
 }

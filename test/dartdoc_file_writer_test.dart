@@ -13,9 +13,13 @@ import 'package:dartdoc/src/failure.dart';
 import 'package:dartdoc/src/io_utils.dart';
 import 'package:test/test.dart';
 
-Matcher refusesToWrite(String fragment) =>
-    throwsA(const TypeMatcher<DartdocFailure>()
-        .having((e) => e.message, 'message', contains(fragment)));
+Matcher refusesToWrite(String fragment) => throwsA(
+  const TypeMatcher<DartdocFailure>().having(
+    (e) => e.message,
+    'message',
+    contains(fragment),
+  ),
+);
 
 void main() {
   group('DartdocFileWriter', () {
@@ -48,8 +52,10 @@ void main() {
     });
 
     test('refuses a path which climbs out of the output directory', () {
-      expect(() => writer.write('topics/../../../evil-topic.html', 'evil'),
-          refusesToWrite('outside of the output directory'));
+      expect(
+        () => writer.write('topics/../../../evil-topic.html', 'evil'),
+        refusesToWrite('outside of the output directory'),
+      );
       expect(exists('/pkg/evil-topic.html'), isFalse);
       expect(resourceProvider.getFolder(p('/pkg/topics')).exists, isFalse);
     });
@@ -58,8 +64,10 @@ void main() {
       // `write` splits its argument on `/`, which on POSIX turns an absolute
       // path into a relative one; on Windows it stays absolute.
       if (io.Platform.isWindows) {
-        expect(() => writer.write(p('/tmp/evil-topic.html'), 'evil'),
-            refusesToWrite('outside of the output directory'));
+        expect(
+          () => writer.write(p('/tmp/evil-topic.html'), 'evil'),
+          refusesToWrite('outside of the output directory'),
+        );
       } else {
         writer.write('/tmp/evil-topic.html', 'evil');
         expect(exists('/pkg/doc/api/tmp/evil-topic.html'), isTrue);
@@ -70,28 +78,38 @@ void main() {
     test('refuses to write through a symbolic link', () {
       resourceProvider.newFile(p('/outside/target.html'), 'target');
       resourceProvider.newLink(
-          p('/pkg/doc/api/index.html'), p('/outside/target.html'));
+        p('/pkg/doc/api/index.html'),
+        p('/outside/target.html'),
+      );
 
-      expect(() => writer.write('index.html', 'evil'),
-          refusesToWrite('through a symbolic link'));
+      expect(
+        () => writer.write('index.html', 'evil'),
+        refusesToWrite('through a symbolic link'),
+      );
     });
 
     test('refuses a directory which links outside the output directory', () {
       resourceProvider.newFolder(p('/elsewhere'));
       resourceProvider.newLink(p('/pkg/doc/api/topics'), p('/elsewhere'));
 
-      expect(() => writer.write('topics/evil-topic.html', 'evil'),
-          refusesToWrite('links to'));
+      expect(
+        () => writer.write('topics/evil-topic.html', 'evil'),
+        refusesToWrite('links to'),
+      );
     });
 
     test('keeps refusing a directory after a first refusal', () {
       resourceProvider.newFolder(p('/elsewhere'));
       resourceProvider.newLink(p('/pkg/doc/api/topics'), p('/elsewhere'));
 
-      expect(() => writer.write('topics/a-topic.html', 'a'),
-          refusesToWrite('links to'));
-      expect(() => writer.write('topics/b-topic.html', 'b'),
-          refusesToWrite('links to'));
+      expect(
+        () => writer.write('topics/a-topic.html', 'a'),
+        refusesToWrite('links to'),
+      );
+      expect(
+        () => writer.write('topics/b-topic.html', 'b'),
+        refusesToWrite('links to'),
+      );
     });
 
     test('allows a directory which links inside the output directory', () {
@@ -111,12 +129,15 @@ void main() {
     late DartdocFileWriter writer;
 
     setUp(() {
-      tempDir = PhysicalResourceProvider.INSTANCE
-          .createSystemTemp('dartdoc_file_writer_test');
+      tempDir = PhysicalResourceProvider.INSTANCE.createSystemTemp(
+        'dartdoc_file_writer_test',
+      );
       outputDir = tempDir.getFolder('out')..create();
       elsewhere = tempDir.getFolder('elsewhere')..create();
-      writer =
-          DartdocFileWriter(outputDir.path, PhysicalResourceProvider.INSTANCE);
+      writer = DartdocFileWriter(
+        outputDir.path,
+        PhysicalResourceProvider.INSTANCE,
+      );
     });
 
     tearDown(() {
@@ -126,8 +147,10 @@ void main() {
     test('creates no file outside the output directory', () {
       io.Link(outputDir.getFolder('topics').path).createSync(elsewhere.path);
 
-      expect(() => writer.write('topics/evil-topic.html', 'evil'),
-          refusesToWrite('links to'));
+      expect(
+        () => writer.write('topics/evil-topic.html', 'evil'),
+        refusesToWrite('links to'),
+      );
       expect(elsewhere.getFile('evil-topic.html').exists, isFalse);
     }, onPlatform: {'windows': Skip('Creating links requires privileges')});
 
@@ -136,18 +159,23 @@ void main() {
         ..writeAsStringSync('target');
       io.Link(outputDir.getFile('index.html').path).createSync(target.path);
 
-      expect(() => writer.write('index.html', 'evil'),
-          refusesToWrite('through a symbolic link'));
+      expect(
+        () => writer.write('index.html', 'evil'),
+        refusesToWrite('through a symbolic link'),
+      );
       expect(target.readAsStringSync(), 'target');
     }, onPlatform: {'windows': Skip('Creating links requires privileges')});
 
-    test('writes through a directory which links inside the output directory',
-        () {
-      var real = outputDir.getFolder('real')..create();
-      io.Link(outputDir.getFolder('alias').path).createSync(real.path);
+    test(
+      'writes through a directory which links inside the output directory',
+      () {
+        var real = outputDir.getFolder('real')..create();
+        io.Link(outputDir.getFolder('alias').path).createSync(real.path);
 
-      writer.write('alias/a.html', 'a');
-      expect(real.getFile('a.html').readAsStringSync(), 'a');
-    }, onPlatform: {'windows': Skip('Creating links requires privileges')});
+        writer.write('alias/a.html', 'a');
+        expect(real.getFile('a.html').readAsStringSync(), 'a');
+      },
+      onPlatform: {'windows': Skip('Creating links requires privileges')},
+    );
   });
 }

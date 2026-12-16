@@ -942,8 +942,7 @@ String renderIndex(PackageTemplateData context0) {
                   ''');
         buffer.writeEscaped(context10.name);
         buffer.writeln();
-        buffer.write(
-            '''                  <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
+        buffer.write('''                  <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
                 </a>
               </span>
             </dt>
@@ -1022,175 +1021,190 @@ String renderLibrary(LibraryTemplateData context0) {
     </div>''');
   buffer.writeln();
   var context2 = context0.library;
-  buffer.write('\n    ');
-  buffer.write(_renderLibrary_partial_documentation_4(context2));
+  if (context2.isDeprecated) {
+    buffer.writeln();
+    buffer.write('''  <div class="markdown-alert markdown-alert-warning">
+    <p class="markdown-alert-title">Deprecated</p>
+    <p>This library is deprecated.''');
+    var context3 = context2.library;
+    if (context3.hasDeprecationMessage) {
+      buffer.write(' ');
+      buffer.write(context3.library.deprecationMessageHtml);
+    }
+    buffer.write('''</p>
+  </div>''');
+  }
   buffer.writeln();
-  var context3 = context0.library;
-  if (context3.hasPublicClasses) {
+  var context4 = context0.library;
+  buffer.write('\n    ');
+  buffer.write(_renderLibrary_partial_documentation_4(context4));
+  buffer.writeln();
+  var context5 = context0.library;
+  if (context5.hasPublicClasses) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="classes">
       <h2>Classes</h2>
       <dl>''');
-    var context4 = context3.library;
-    var context5 = context4.publicClassesSorted;
-    for (var context6 in context5) {
+    var context6 = context5.library;
+    var context7 = context6.publicClassesSorted;
+    for (var context8 in context7) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_container_3(context6));
+      buffer.write(_renderCategory_partial_container_3(context8));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context7 = context0.library;
-  if (context7.hasPublicEnums) {
+  var context9 = context0.library;
+  if (context9.hasPublicEnums) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="enums">
       <h2>Enums</h2>
       <dl>''');
-    var context8 = context7.library;
-    var context9 = context8.publicEnumsSorted;
-    for (var context10 in context9) {
+    var context10 = context9.library;
+    var context11 = context10.publicEnumsSorted;
+    for (var context12 in context11) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_container_3(context10));
+      buffer.write(_renderCategory_partial_container_3(context12));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context11 = context0.library;
-  if (context11.hasPublicMixins) {
+  var context13 = context0.library;
+  if (context13.hasPublicMixins) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="mixins">
       <h2>Mixins</h2>
       <dl>''');
-    var context12 = context11.library;
-    var context13 = context12.publicMixinsSorted;
-    for (var context14 in context13) {
+    var context14 = context13.library;
+    var context15 = context14.publicMixinsSorted;
+    for (var context16 in context15) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_container_3(context14));
+      buffer.write(_renderCategory_partial_container_3(context16));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context15 = context0.library;
-  if (context15.hasPublicExtensionTypes) {
+  var context17 = context0.library;
+  if (context17.hasPublicExtensionTypes) {
     buffer.writeln();
     buffer.write(
       '''    <section class="summary offset-anchor" id="extension-types">
       <h2>Extension Types</h2>
       <dl>''',
     );
-    var context16 = context15.library;
-    var context17 = context16.publicExtensionTypesSorted;
-    for (var context18 in context17) {
+    var context18 = context17.library;
+    var context19 = context18.publicExtensionTypesSorted;
+    for (var context20 in context19) {
       buffer.write('\n          ');
-      buffer.write(_renderLibrary_partial_extension_type_8(context18));
+      buffer.write(_renderLibrary_partial_extension_type_8(context20));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context19 = context0.library;
-  if (context19.hasPublicExtensions) {
+  var context21 = context0.library;
+  if (context21.hasPublicExtensions) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="extensions">
       <h2>Extensions</h2>
       <dl>''');
-    var context20 = context19.library;
-    var context21 = context20.publicExtensionsSorted;
-    for (var context22 in context21) {
+    var context22 = context21.library;
+    var context23 = context22.publicExtensionsSorted;
+    for (var context24 in context23) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_extension_5(context22));
+      buffer.write(_renderCategory_partial_extension_5(context24));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context23 = context0.library;
-  if (context23.hasPublicConstants) {
+  var context25 = context0.library;
+  if (context25.hasPublicConstants) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>
       <dl class="properties">''');
-    var context24 = context23.library;
-    var context25 = context24.publicConstantsSorted;
-    for (var context26 in context25) {
+    var context26 = context25.library;
+    var context27 = context26.publicConstantsSorted;
+    for (var context28 in context27) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_constant_6(context26));
+      buffer.write(_renderCategory_partial_constant_6(context28));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context27 = context0.library;
-  if (context27.hasPublicProperties) {
+  var context29 = context0.library;
+  if (context29.hasPublicProperties) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="properties">
       <h2>Properties</h2>
       <dl class="properties">''');
-    var context28 = context27.library;
-    var context29 = context28.publicPropertiesSorted;
-    for (var context30 in context29) {
+    var context30 = context29.library;
+    var context31 = context30.publicPropertiesSorted;
+    for (var context32 in context31) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_property_7(context30));
+      buffer.write(_renderCategory_partial_property_7(context32));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context31 = context0.library;
-  if (context31.hasPublicFunctions) {
+  var context33 = context0.library;
+  if (context33.hasPublicFunctions) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="functions">
       <h2>Functions</h2>
       <dl class="callables">''');
-    var context32 = context31.library;
-    var context33 = context32.publicFunctionsSorted;
-    for (var context34 in context33) {
+    var context34 = context33.library;
+    var context35 = context34.publicFunctionsSorted;
+    for (var context36 in context35) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_callable_8(context34));
+      buffer.write(_renderCategory_partial_callable_8(context36));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context35 = context0.library;
-  if (context35.hasPublicTypedefs) {
+  var context37 = context0.library;
+  if (context37.hasPublicTypedefs) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="typedefs">
       <h2>Typedefs</h2>
       <dl>''');
-    var context36 = context35.library;
-    var context37 = context36.publicTypedefsSorted;
-    for (var context38 in context37) {
+    var context38 = context37.library;
+    var context39 = context38.publicTypedefsSorted;
+    for (var context40 in context39) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_typedef_10(context38));
+      buffer.write(_renderCategory_partial_typedef_10(context40));
     }
     buffer.writeln();
     buffer.write('''      </dl>
     </section>''');
   }
   buffer.writeln();
-  var context39 = context0.library;
-  if (context39.hasPublicExceptions) {
+  var context41 = context0.library;
+  if (context41.hasPublicExceptions) {
     buffer.writeln();
     buffer.write('''    <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>''');
-    var context40 = context39.library;
-    var context41 = context40.publicExceptionsSorted;
-    for (var context42 in context41) {
+    var context42 = context41.library;
+    var context43 = context42.publicExceptionsSorted;
+    for (var context44 in context43) {
       buffer.write('\n          ');
-      buffer.write(_renderCategory_partial_container_3(context42));
+      buffer.write(_renderCategory_partial_container_3(context44));
     }
     buffer.writeln();
     buffer.write('''      </dl>
@@ -2360,13 +2374,12 @@ String _deduplicated__head(TemplateDataBase context0) {
   buffer.write('''" data-using-base-href="''');
   buffer.write(context0.useBaseHref.toString());
   buffer.write('''" class="light-theme">
-<script>try{if(localStorage.getItem(\'colorTheme\')===\'true\')document.body.classList.replace(\'light-theme\',\'dark-theme\');}catch(_){}</script>
+<script>try{let t;try{t=localStorage.getItem(\'colorTheme\');}catch(_){}if(t?t===\'true\':matchMedia(\'(prefers-color-scheme: dark)\').matches)document.body.classList.replace(\'light-theme\',\'dark-theme\');}catch(_){}</script>
 <div id="overlay-under-drawer"></div>
 <header id="title">
   ''');
   buffer.writeln();
-  buffer.write(
-      '''  <span id="sidenav-left-toggle" role="button" tabindex="0" aria-label="Toggle navigation"><svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg></span>
+  buffer.write('''  <span id="sidenav-left-toggle" role="button" tabindex="0" aria-label="Toggle navigation"><svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg></span>
   <ol class="breadcrumbs gt-separated dark hidden-xs">''');
   var context3 = context0.navLinks;
   for (var context4 in context3) {
@@ -2598,8 +2611,7 @@ String _deduplicated__packages(TemplateDataBase context0) {
             ''');
         buffer.writeEscaped(context11.name);
         buffer.writeln();
-        buffer.write(
-            '''            <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
+        buffer.write('''            <svg class="dartdoc-icon" viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
           </a>
         </li>''');
       }
@@ -2621,8 +2633,7 @@ String _deduplicated__packages(TemplateDataBase context0) {
 
 String _deduplicated__search_sidebar(TemplateDataBase context0) {
   final buffer = StringBuffer();
-  buffer.write(
-      '''<!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+  buffer.write('''<!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
 <header id="header-search-sidebar" class="hidden-l">
   <form class="search-sidebar" role="search">
     <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
@@ -3088,8 +3099,7 @@ String _renderCategory_partial_property_7(TopLevelVariable context2) {
 
 String _renderCategory_partial_search_sidebar_12(
   CategoryTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderCategory_partial_sidebar_for_category_14(
   CategoryTemplateData context0,
@@ -3475,8 +3485,7 @@ String _renderConstructor_partial_head_0(ConstructorTemplateData context0) =>
 
 String _renderConstructor_partial_search_sidebar_7(
   ConstructorTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderConstructor_partial_source_code_6(Constructor context1) =>
     _deduplicated__source_code(context1);
@@ -3600,19 +3609,18 @@ String _renderError_partial_search_sidebar_1(PackageTemplateData context0) =>
 
 String _renderExtensionType_partial_available_extensions_7(
   ExtensionType context1,
-) =>
-    _deduplicated__available_extensions(context1);
+) => _deduplicated__available_extensions(context1);
 
 String _renderExtensionType_partial_constructors_9(ExtensionType context1) =>
     _deduplicated__constructors(context1);
 
 String _renderExtensionType_partial_container_annotations_8(
   ExtensionType context1,
-) =>
-    _deduplicated__container_annotations(context1);
+) => _deduplicated__container_annotations(context1);
 
 String _renderExtensionType_partial_deprecated_library_banner_4<
-    T extends ExtensionType>(ExtensionTypeTemplateData<T> context0) {
+  T extends ExtensionType
+>(ExtensionTypeTemplateData<T> context0) {
   final buffer = StringBuffer();
   var context1 = context0.library;
   if (context1.isDeprecated) {
@@ -3642,52 +3650,44 @@ String _renderExtensionType_partial_documentation_5(ExtensionType context1) =>
 
 String _renderExtensionType_partial_footer_17<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderExtensionType_partial_head_0<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderExtensionType_partial_instance_fields_10(
   ExtensionType context1,
-) =>
-    _deduplicated__instance_fields(context1);
+) => _deduplicated__instance_fields(context1);
 
 String _renderExtensionType_partial_instance_methods_11(
   ExtensionType context1,
-) =>
-    _deduplicated__instance_methods(context1);
+) => _deduplicated__instance_methods(context1);
 
 String _renderExtensionType_partial_instance_operators_12(
   ExtensionType context1,
-) =>
-    _deduplicated__instance_operators(context1);
+) => _deduplicated__instance_operators(context1);
 
 String _renderExtensionType_partial_interfaces_6(ExtensionType context1) =>
     _deduplicated__interfaces(context1);
 
 String _renderExtensionType_partial_search_sidebar_16<T extends ExtensionType>(
   ExtensionTypeTemplateData<T> context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderExtensionType_partial_source_link_1(ExtensionType context1) =>
     _deduplicated__source_link(context1);
 
 String _renderExtensionType_partial_static_constants_15(
   ExtensionType context1,
-) =>
-    _deduplicated__static_constants(context1);
+) => _deduplicated__static_constants(context1);
 
 String _renderExtensionType_partial_static_methods_14(ExtensionType context1) =>
     _deduplicated__static_methods(context1);
 
 String _renderExtensionType_partial_static_properties_13(
   ExtensionType context1,
-) =>
-    _deduplicated__static_properties(context1);
+) => _deduplicated__static_properties(context1);
 
 String _renderExtensionType_partial_tags_2(ExtensionType context1) =>
     _deduplicated__tags(context1);
@@ -3695,9 +3695,9 @@ String _renderExtensionType_partial_tags_2(ExtensionType context1) =>
 String _renderExtension_partial_container_annotations_6(Extension context1) =>
     _deduplicated__container_annotations(context1);
 
-String
-    _renderExtension_partial_deprecated_library_banner_4<T extends Extension>(
-        ExtensionTemplateData<T> context0) {
+String _renderExtension_partial_deprecated_library_banner_4<
+  T extends Extension
+>(ExtensionTemplateData<T> context0) {
   final buffer = StringBuffer();
   var context1 = context0.library;
   if (context1.isDeprecated) {
@@ -3727,13 +3727,11 @@ String _renderExtension_partial_documentation_5(Extension context1) =>
 
 String _renderExtension_partial_footer_14<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderExtension_partial_head_0<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderExtension_partial_instance_fields_7(Extension context1) =>
     _deduplicated__instance_fields(context1);
@@ -3746,8 +3744,7 @@ String _renderExtension_partial_instance_operators_9(Extension context1) =>
 
 String _renderExtension_partial_search_sidebar_13<T extends Extension>(
   ExtensionTemplateData<T> context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderExtension_partial_source_link_1(Extension context1) =>
     _deduplicated__source_link(context1);
@@ -3830,8 +3827,7 @@ String _renderFunction_partial_head_0(FunctionTemplateData context0) =>
 
 String _renderFunction_partial_search_sidebar_9(
   FunctionTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderFunction_partial_source_code_8(ModelFunction context1) =>
     _deduplicated__source_code(context1);
@@ -4187,8 +4183,7 @@ String _renderProperty_partial_name_summary_5(Field context1) =>
 
 String _renderProperty_partial_search_sidebar_11(
   PropertyTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderProperty_partial_source_code_8(Field context1) =>
     _deduplicated__source_code(context1);
@@ -4366,8 +4361,7 @@ String _renderTopLevelProperty_partial_accessor_setter_11(
 
 String _renderTopLevelProperty_partial_annotations_5(
   TopLevelVariable context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String _renderTopLevelProperty_partial_deprecated_library_banner_4(
   TopLevelVariable context1,
@@ -4398,38 +4392,31 @@ String _renderTopLevelProperty_partial_deprecated_library_banner_4(
 
 String _renderTopLevelProperty_partial_documentation_8(
   TopLevelVariable context1,
-) =>
-    _deduplicated__documentation(context1);
+) => _deduplicated__documentation(context1);
 
 String _renderTopLevelProperty_partial_footer_13(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__footer(context0);
+) => _deduplicated__footer(context0);
 
 String _renderTopLevelProperty_partial_head_0(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__head(context0);
+) => _deduplicated__head(context0);
 
 String _renderTopLevelProperty_partial_name_summary_6(
   TopLevelVariable context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String _renderTopLevelProperty_partial_search_sidebar_12(
   TopLevelPropertyTemplateData context0,
-) =>
-    _deduplicated__search_sidebar(context0);
+) => _deduplicated__search_sidebar(context0);
 
 String _renderTopLevelProperty_partial_source_code_9(
   TopLevelVariable context1,
-) =>
-    _deduplicated__source_code(context1);
+) => _deduplicated__source_code(context1);
 
 String _renderTopLevelProperty_partial_source_link_1(
   TopLevelVariable context1,
-) =>
-    _deduplicated__source_link(context1);
+) => _deduplicated__source_link(context1);
 
 String _renderTopLevelProperty_partial_tags_2(TopLevelVariable context1) =>
     _deduplicated__tags(context1);
@@ -4532,43 +4519,35 @@ String _renderTypedef_partial_typedef_multiline_5(Typedef context1) {
 
 String __renderCategory_partial_callable_8_partial_attributes_1(
   ModelFunctionTyped context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderCategory_partial_callable_8_partial_categorization_0(
   ModelFunctionTyped context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_constant_6_partial_attributes_1(
   TopLevelVariable context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderCategory_partial_constant_6_partial_categorization_0(
   TopLevelVariable context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_container_3_partial_categorization_0(
   Container context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_library_2_partial_categorization_0(
   Library context2,
-) =>
-    _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String __renderCategory_partial_typedef_10_partial_attributes_1(
   FunctionTypedef context3,
-) =>
-    _deduplicated__attributes(context3);
+) => _deduplicated__attributes(context3);
 
 String __renderCategory_partial_typedef_10_partial_categorization_0(
   FunctionTypedef context3,
-) =>
-    _deduplicated__categorization(context3);
+) => _deduplicated__categorization(context3);
 
 String __renderCategory_partial_typedef_10_partial_type_2(Typedef context2) {
   final buffer = StringBuffer();
@@ -4810,77 +4789,63 @@ String __renderClass_partial_static_constants_17_partial_constant_0(
 
 String __renderFunction_partial_callable_multiline_5_partial_annotations_0(
   ModelFunction context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String __renderFunction_partial_callable_multiline_5_partial_name_summary_1(
   ModelFunction context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String __renderMethod_partial_callable_multiline_4_partial_annotations_0(
   Method context1,
-) =>
-    _deduplicated__annotations(context1);
+) => _deduplicated__annotations(context1);
 
 String __renderMethod_partial_callable_multiline_4_partial_name_summary_1(
   Method context1,
-) =>
-    _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 String __renderProperty_partial_accessor_getter_9_partial_annotations_0(
   ContainerAccessor context2,
-) =>
-    _deduplicated__annotations(context2);
+) => _deduplicated__annotations(context2);
 
 String __renderProperty_partial_accessor_getter_9_partial_attributes_2(
   ContainerAccessor context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String __renderProperty_partial_accessor_getter_9_partial_documentation_3(
   ContainerAccessor context2,
-) =>
-    _deduplicated__documentation(context2);
+) => _deduplicated__documentation(context2);
 
 String __renderProperty_partial_accessor_getter_9_partial_name_summary_1(
   ContainerAccessor context2,
-) =>
-    _deduplicated__name_summary(context2);
+) => _deduplicated__name_summary(context2);
 
 String __renderProperty_partial_accessor_getter_9_partial_source_code_4(
   ContainerAccessor context2,
-) =>
-    _deduplicated__source_code(context2);
+) => _deduplicated__source_code(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_10_partial_annotations_0(
+__renderTopLevelProperty_partial_accessor_getter_10_partial_annotations_0(
   Accessor context2,
-) =>
-        _deduplicated__annotations(context2);
+) => _deduplicated__annotations(context2);
 
 String __renderTopLevelProperty_partial_accessor_getter_10_partial_attributes_2(
   Accessor context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_10_partial_documentation_3(
+__renderTopLevelProperty_partial_accessor_getter_10_partial_documentation_3(
   Accessor context2,
-) =>
-        _deduplicated__documentation(context2);
+) => _deduplicated__documentation(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_10_partial_name_summary_1(
+__renderTopLevelProperty_partial_accessor_getter_10_partial_name_summary_1(
   Accessor context2,
-) =>
-        _deduplicated__name_summary(context2);
+) => _deduplicated__name_summary(context2);
 
 String
-    __renderTopLevelProperty_partial_accessor_getter_10_partial_source_code_4(
+__renderTopLevelProperty_partial_accessor_getter_10_partial_source_code_4(
   Accessor context2,
-) =>
-        _deduplicated__source_code(context2);
+) => _deduplicated__source_code(context2);
 
 String __renderTypedef_partial_typedef_multiline_5_partial_type_multiline_0(
   Typedef context1,
@@ -4918,44 +4883,37 @@ String __renderTypedef_partial_typedef_multiline_5_partial_type_multiline_0(
 
 String ___renderCategory_partial_typedef_10_partial_type_2_partial_attributes_1(
   Typedef context2,
-) =>
-    _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderCategory_partial_typedef_10_partial_type_2_partial_categorization_0(
+___renderCategory_partial_typedef_10_partial_type_2_partial_categorization_0(
   Typedef context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderClass_partial_instance_fields_12_partial_property_0_partial_attributes_1(
+___renderClass_partial_instance_fields_12_partial_property_0_partial_attributes_1(
   Field context2,
-) =>
-        _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderClass_partial_instance_fields_12_partial_property_0_partial_categorization_0(
+___renderClass_partial_instance_fields_12_partial_property_0_partial_categorization_0(
   Field context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderClass_partial_instance_methods_13_partial_callable_0_partial_attributes_1(
+___renderClass_partial_instance_methods_13_partial_callable_0_partial_attributes_1(
   Method context2,
-) =>
-        _deduplicated__attributes(context2);
+) => _deduplicated__attributes(context2);
 
 String
-    ___renderClass_partial_instance_methods_13_partial_callable_0_partial_categorization_0(
+___renderClass_partial_instance_methods_13_partial_callable_0_partial_categorization_0(
   Method context2,
-) =>
-        _deduplicated__categorization(context2);
+) => _deduplicated__categorization(context2);
 
 String
-    ___renderTypedef_partial_typedef_multiline_5_partial_type_multiline_0_partial_name_summary_0(
+___renderTypedef_partial_typedef_multiline_5_partial_type_multiline_0_partial_name_summary_0(
   Typedef context1,
-) =>
-        _deduplicated__name_summary(context1);
+) => _deduplicated__name_summary(context1);
 
 extension on StringBuffer {
   void writeEscaped(String? value) {
