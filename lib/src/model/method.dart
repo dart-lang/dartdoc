@@ -103,14 +103,15 @@ class Method extends ModelElement
 
   @override
   Method? get overriddenElement {
-    if (_enclosingContainer is Extension ||
+    if (isStatic ||
+        _enclosingContainer is Extension ||
         element.enclosingElement is ExtensionElement) {
       return null;
     }
     var parent = element.enclosingElement as InterfaceElement;
     for (var t in parent.allSupertypes) {
-      Element? e = t.getMethod(element.name ?? '');
-      if (e != null) {
+      var e = t.getMethod(element.name ?? '');
+      if (e != null && !e.isStatic) {
         assert(
           e.enclosingElement is InterfaceElement,
           'Expected "${e.enclosingElement?.name}" to be a InterfaceElement, '

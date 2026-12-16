@@ -1,6 +1,13 @@
-## 9.1.0-wip
+## 10.1.0-wip
+* Require analyzer 14.8.0.
 * Preserve the label and its Markdown formatting when a reference-style link
   falls back to a Dart element.
+
+## 10.0.0
+* Breaking change: the deprecated `--use-categories` option is removed. It had
+  no effect; passing it is now an error.
+* Breaking change: the deprecated `type-as-html` warning is removed. Use the
+  `unintended_html_in_doc_comment` lint instead.
 * Omit `rel="canonical"` on `search.html` and `__404error.html`.
 * Library and category redirect stubs now honor `--rel-canonical-prefix` and
   leave `/` unescaped in redirect URLs while keeping HTML attributes escaped.
@@ -45,6 +52,7 @@
 * Add the `unscoped-doc-reference` warning, off by default, for comment references that dartdoc resolves but the analyzer does not.
 * Add the `doc-reference-target-differs` warning, off by default, for comment references that dartdoc and the analyzer resolve to different elements.
 * Show where inherited documentation comes from: an element that displays the documentation of a member it overrides now has a "Documentation inherited from" note linking to that member.
+* Do not treat static methods as overrides or inherit documentation from them.
 
 ## 9.0.11
 * Resolve prefixes through `PrefixElement.scopeLibraries`. This fixes a crash on comment references through a prefixed `@docImport`, such as `[widgets]` or `[widgets.Widget]`.

@@ -54,7 +54,7 @@ void main() async {
     await d.createPackage('test_package', dartdocOptions: '''
 dartdoc:
   warnings:
-    - type-as-html
+    - unscoped-doc-reference
   errors:
     - unresolved-doc-reference
   ignore:
@@ -83,7 +83,7 @@ dartdoc:
     await d.createPackage('test_package', dartdocOptions: '''
 dartdoc:
   warnings:
-    - type-as-html
+    - unscoped-doc-reference
   errors:
     - unresolved-doc-reference
   ignore:
@@ -94,7 +94,7 @@ dartdoc:
     PackageWarningOptions options = optionSet['packageWarningOptions']
         .valueAt(resourceProvider.getFolder(d.dir('test_package').io.path));
 
-    expect(options.warningModes[PackageWarning.typeAsHtml],
+    expect(options.warningModes[PackageWarning.unscopedDocReference],
         equals(PackageWarningMode.warn));
     expect(options.warningModes[PackageWarning.unresolvedDocReference],
         equals(PackageWarningMode.error));
@@ -106,7 +106,7 @@ dartdoc:
     await d.createPackage('test_package', dartdocOptions: '''
 dartdoc:
   warnings:
-    - type-as-html
+    - unscoped-doc-reference
   errors:
     - unresolved-doc-reference
   ignore:
@@ -116,13 +116,13 @@ dartdoc:
       '--warnings',
       'ambiguous-reexport',
       '--errors',
-      'type-as-html',
+      'unscoped-doc-reference',
       '--ignore',
       '',
     ]);
     PackageWarningOptions options = optionSet['packageWarningOptions']
         .valueAt(resourceProvider.getFolder(d.dir('test_package').io.path));
-    expect(options.warningModes[PackageWarning.typeAsHtml],
+    expect(options.warningModes[PackageWarning.unscopedDocReference],
         equals(PackageWarningMode.error));
     // `unresolved-doc-reference` is not mentioned in command line, so it
     // reverts to default.
@@ -137,7 +137,7 @@ dartdoc:
     await d.createPackage('test_package', dartdocOptions: '''
 dartdoc:
   warnings:
-    - type-as-html
+    - unscoped-doc-reference
   errors:
     - unresolved-doc-reference
   ignore:
@@ -154,7 +154,7 @@ dartdoc:
     PackageWarningOptions options = optionSet['packageWarningOptions']
         .valueAt(resourceProvider.getFolder(d.dir('test_package').io.path));
 
-    expect(options.warningModes[PackageWarning.typeAsHtml],
+    expect(options.warningModes[PackageWarning.unscopedDocReference],
         equals(PackageWarningMode.ignore));
     expect(options.warningModes[PackageWarning.unresolvedDocReference],
         equals(PackageWarningMode.warn));

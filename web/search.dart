@@ -238,8 +238,9 @@ class _Search {
       return;
     }
 
+    final matcher = QueryMatcher(query);
     for (final suggestion in suggestions) {
-      suggestionElements.add(_createSuggestion(query, suggestion));
+      suggestionElements.add(_createSuggestion(matcher, suggestion));
     }
 
     var suggestionSource =
@@ -406,34 +407,40 @@ class _Search {
   void removeSelectedElement() => selectedElement = -1;
 }
 
-HTMLElement _createSuggestion(String query, IndexItem match) {
+HTMLElement _createSuggestion(QueryMatcher matcher, IndexItem match) {
   final suggestion = HTMLDivElement()
     ..setAttribute('data-href', match.href ?? '')
     ..classList.add('tt-suggestion');
 
   final suggestionTitle = HTMLSpanElement()
-    ..classList.add('tt-suggestion-title')
-    ..innerHtml = highlightMatches(
-        '${match.name} ${match.kind.toString().toLowerCase()}', query);
+    ..classList.add('tt-suggestion-title');
+  _appendHighlighted(
+    suggestionTitle,
+    '${match.name} ${match.kind.toString().toLowerCase()}',
+    matcher,
+  );
   suggestion.appendChild(suggestionTitle);
 
   final enclosingElement = match.enclosedBy;
   if (enclosingElement != null) {
-    suggestion.appendChild(HTMLSpanElement()
+    final container = HTMLSpanElement()
       ..classList.add('tt-suggestion-container')
-      ..innerHtml = '(in ${highlightMatches(enclosingElement.name, query)})');
+      ..appendChild(document.createTextNode('(in '));
+    _appendHighlighted(container, enclosingElement.name, matcher);
+    container.appendChild(document.createTextNode(')'));
+    suggestion.appendChild(container);
   }
 
   // The one line description to use in the search suggestions.
   final matchDescription = match.desc;
   if (matchDescription != null && matchDescription.isNotEmpty) {
     // `desc` is HTML text with its tags removed, so decode it to plain text
-    // before it is escaped and highlighted.
+    // before displaying and highlighting it.
     final description = _decodeHtml(matchDescription);
     final inputDescription = HTMLQuoteElement.blockquote()
       ..classList.add('one-line-description')
-      ..setAttribute('title', description)
-      ..innerHtml = highlightMatches(description, query);
+      ..setAttribute('title', description);
+    _appendHighlighted(inputDescription, description, matcher);
     suggestion.appendChild(inputDescription);
   }
 
@@ -492,6 +499,22 @@ HTMLElement _createContainer(String encloser, String href) => HTMLDivElement()
     ..appendChild(HTMLAnchorElement()
       ..setAttribute('href', href)
       ..textContent = encloser));
+
+/// Appends [text] to [parent] as text nodes, wrapping each occurrence matched
+/// by [matcher] in a `<strong class='tt-highlight'>` element.
+void _appendHighlighted(Element parent, String text, QueryMatcher matcher) {
+  for (final segment in matcher.split(text)) {
+    if (segment.isMatch) {
+      parent.appendChild(
+        HTMLElement.strong()
+          ..classList.add('tt-highlight')
+          ..textContent = segment.text,
+      );
+    } else {
+      parent.appendChild(document.createTextNode(segment.text));
+    }
+  }
+}
 
 /// Decodes HTML entities (like `&lt;`) into their HTML elements (like `<`).
 ///

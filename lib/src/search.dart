@@ -196,26 +196,39 @@ class EnclosedBy {
   EnclosedBy._({required this.name, required this.kind, required this.href});
 }
 
-const _htmlEscape = HtmlEscape(HtmlEscapeMode.element);
+/// Matches case-insensitive literal occurrences of a search query against text.
+class QueryMatcher {
+  final RegExp? _pattern;
 
-/// Returns [text] as HTML, with each case-insensitive occurrence of [query]
-/// wrapped in a `<strong class='tt-highlight'>` tag.
-///
-/// [text] is plain text (for example a name from `index.json`) and is
-/// HTML-escaped; [query] is matched literally, not as a regular expression.
-String highlightMatches(String text, String query) {
-  if (query.isEmpty) return _htmlEscape.convert(text);
-  var buffer = StringBuffer();
-  var previousEnd = 0;
-  var pattern = RegExp(RegExp.escape(query), caseSensitive: false);
-  for (var match in pattern.allMatches(text)) {
-    buffer
-      ..write(_htmlEscape.convert(text.substring(previousEnd, match.start)))
-      ..write("<strong class='tt-highlight'>")
-      ..write(_htmlEscape.convert(match[0]!))
-      ..write('</strong>');
-    previousEnd = match.end;
+  /// Creates a matcher for [query].
+  ///
+  /// [query] is matched literally, not as a regular expression.
+  QueryMatcher(String query)
+      : _pattern = query.isEmpty
+            ? null
+            : RegExp(RegExp.escape(query), caseSensitive: false);
+
+  /// Splits [text] into segments marking each case-insensitive occurrence of
+  /// the query.
+  List<({String text, bool isMatch})> split(String text) {
+    if (text.isEmpty) return const [];
+    final pattern = _pattern;
+    if (pattern == null) return [(text: text, isMatch: false)];
+    var segments = <({String text, bool isMatch})>[];
+    var previousEnd = 0;
+    for (var match in pattern.allMatches(text)) {
+      if (match.start > previousEnd) {
+        segments.add((
+          text: text.substring(previousEnd, match.start),
+          isMatch: false,
+        ));
+      }
+      segments.add((text: match[0]!, isMatch: true));
+      previousEnd = match.end;
+    }
+    if (previousEnd < text.length) {
+      segments.add((text: text.substring(previousEnd), isMatch: false));
+    }
+    return segments;
   }
-  buffer.write(_htmlEscape.convert(text.substring(previousEnd)));
-  return buffer.toString();
 }

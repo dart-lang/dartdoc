@@ -11,16 +11,12 @@ import '../src/test_descriptor_utils.dart' as d;
 import '../src/utils.dart';
 
 class TemplateTestBase extends DartdocTestBase {
-  final String _packageName;
+  final String packageName;
 
   TemplateTestBase({
-    // TODO(goderbauer): Make `packageName` and `libraryName` required once the
-    // test_reflective_loader migration is complete.
-    String packageName = '',
-    super.libraryName,
-  }) : _packageName = packageName;
-
-  String get packageName => _packageName;
+    required this.packageName,
+    required super.libraryName,
+  });
 
   /// Creates a package on disk with the given singular library [content], and
   /// generates the docs.
