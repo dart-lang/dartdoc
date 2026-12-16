@@ -24,7 +24,7 @@ void main() {
 class C {
   int _x;
 
-  /// Makes with an [_x].
+  /// Refers to [_x], [_x][], [see `shown` and *this*][_x], and [some text][_x].
   C({required this._x});
 }
 ''',
@@ -37,8 +37,12 @@ class C {
       // The parameter's documented name is the public name of the field formal parameter.
       expect(parameter.documentedName, equals('x'));
 
-      // The parameter reference uses its public name.
-      expect(cNew.documentationAsHtml, '<p>Makes with an <code>x</code>.</p>');
+      // Shortcut and collapsed references use the public name. Full references
+      // use the author's label.
+      expect(
+          cNew.documentationAsHtml,
+          '<p>Refers to <code>x</code>, <code>x</code>, '
+          'see <code>shown</code> and <em>this</em>, and some text.</p>');
 
       // The parameter in the signature uses its public name.
       expect(cNew.linkedParams, matchesCompressed(r'''

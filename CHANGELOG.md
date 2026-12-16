@@ -1,5 +1,7 @@
 ## 10.1.0-wip
 * Require analyzer 14.8.0.
+* Preserve the label and its Markdown formatting when a reference-style link
+  falls back to a Dart element.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
