@@ -31,7 +31,7 @@
 
 {{! We don't use <base href>, but we do lookup the htmlBase from javascript. }}
 <body data-base-href="{{{htmlBase}}}" data-using-base-href="{{{useBaseHref}}}" class="light-theme">
-<script>try{if(localStorage.getItem('colorTheme')==='true')document.body.classList.replace('light-theme','dark-theme');}catch(_){}</script>
+<script>try{let t;try{t=localStorage.getItem('colorTheme');}catch(_){}if(t?t==='true':matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.replace('light-theme','dark-theme');}catch(_){}</script>
 
 <div id="overlay-under-drawer"></div>
 

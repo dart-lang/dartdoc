@@ -2332,7 +2332,7 @@ String _deduplicated__head(TemplateDataBase context0) {
   buffer.write('''" data-using-base-href="''');
   buffer.write(context0.useBaseHref.toString());
   buffer.write('''" class="light-theme">
-<script>try{if(localStorage.getItem(\'colorTheme\')===\'true\')document.body.classList.replace(\'light-theme\',\'dark-theme\');}catch(_){}</script>
+<script>try{let t;try{t=localStorage.getItem(\'colorTheme\');}catch(_){}if(t?t===\'true\':matchMedia(\'(prefers-color-scheme: dark)\').matches)document.body.classList.replace(\'light-theme\',\'dark-theme\');}catch(_){}</script>
 <div id="overlay-under-drawer"></div>
 <header id="title">
   ''');
