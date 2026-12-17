@@ -1,4 +1,8 @@
 ## 10.1.0-wip
+* Display a deprecation warning banner on `@Deprecated` library pages and their
+  member pages, mark deprecated libraries and members in page `<title>` and
+  `<meta name="description">` metadata, and demote deprecated elements and
+  libraries in search index rankings.
 * Require analyzer 14.8.0.
 * Require Dart 3.13 or later.
 * Follow the `prefers-color-scheme` setting of the browser for the initial

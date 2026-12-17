@@ -16,6 +16,13 @@
     </div>
   {{ /self }}
 
+  {{ #library.isDeprecated }}
+  <div class="markdown-alert markdown-alert-warning">
+    <p class="markdown-alert-title">Deprecated</p>
+    <p>This library is deprecated.{{ #library.hasDeprecationMessage }} {{{ library.deprecationMessageHtml }}}{{ /library.hasDeprecationMessage }}</p>
+  </div>
+  {{ /library.isDeprecated }}
+
   {{ #library }}
     {{ >documentation }}
   {{ /library }}
