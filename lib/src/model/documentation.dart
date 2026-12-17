@@ -45,9 +45,11 @@ class Documentation {
 
     var parseResult = _parseDocumentation(processFullText: storeFullText);
 
-    var renderResult = _renderer.render(parseResult,
-        processFullDocs: storeFullText,
-        sanitizeHtml: _warnable.config.sanitizeHtml);
+    var renderResult = _renderer.render(
+      parseResult,
+      processFullDocs: storeFullText,
+      sanitizeHtml: _warnable.config.sanitizeHtml,
+    );
 
     if (storeFullText) {
       _asHtml = renderResult.asHtml;
@@ -61,7 +63,6 @@ class Documentation {
     if (text == null || text.isEmpty) {
       return const [];
     }
-    showWarningsForGenericsOutsideSquareBracketsBlocks(text, _warnable);
     var document = MarkdownDocument.withElementLinkResolver(_warnable);
     return document.parseMarkdownText(text, processFullText: processFullText);
   }

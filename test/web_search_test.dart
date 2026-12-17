@@ -166,9 +166,10 @@ void main() {
     expect(listBox.textContent, contains('Future'));
   });
 
-  test('surfaces transient load failure even with typed text and retries',
-      () async {
-    hostContainer.innerHtml = '''
+  test(
+    'surfaces transient load failure even with typed text and retries',
+    () async {
+      hostContainer.innerHtml = '''
 <form class="search navbar-right" role="search">
   <div class="tt-wrapper">
     <input type="text" id="search-box" class="form-control typeahead tt-input" placeholder="Search API Docs">
@@ -176,55 +177,55 @@ void main() {
 </form>
 ''';
 
-    var attempts = 0;
-    var firstAttempt = Completer<String?>();
-    var secondAttempt = Completer<String?>();
-    search.init(
-      fetchIndexText: () {
-        attempts++;
-        return attempts == 1 ? firstAttempt.future : secondAttempt.future;
-      },
-    );
+      var attempts = 0;
+      var firstAttempt = Completer<String?>();
+      var secondAttempt = Completer<String?>();
+      search.init(
+        fetchIndexText: () {
+          attempts++;
+          return attempts == 1 ? firstAttempt.future : secondAttempt.future;
+        },
+      );
 
-    var input = document.getElementById('search-box')! as HTMLInputElement;
-    var wrapper = input.parentElement! as HTMLElement;
-    var statusPanel =
-        wrapper.querySelector('.tt-search-status')! as HTMLElement;
+      var input = document.getElementById('search-box')! as HTMLInputElement;
+      var wrapper = input.parentElement! as HTMLElement;
+      var statusPanel =
+          wrapper.querySelector('.tt-search-status')! as HTMLElement;
 
-    input.focus();
-    input.dispatchEvent(FocusEvent('focus'));
-    input.value = 'fetch';
-    input.dispatchEvent(Event('input'));
+      input.focus();
+      input.dispatchEvent(FocusEvent('focus'));
+      input.value = 'fetch';
+      input.dispatchEvent(Event('input'));
 
-    // Fail the first attempt (offline / 500).
-    firstAttempt.complete(null);
-    await Future<void>.delayed(Duration.zero);
+      // Fail the first attempt (offline / 500).
+      firstAttempt.complete(null);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(input.hasAttribute('aria-busy'), isFalse);
-    expect(wrapper.classList.contains('is-loading'), isFalse);
-    expect(statusPanel.style.display, 'block');
-    expect(statusPanel.classList.contains('is-error'), isTrue);
-    expect(statusPanel.textContent, contains('Failed to load search index'));
+      expect(input.hasAttribute('aria-busy'), isFalse);
+      expect(wrapper.classList.contains('is-loading'), isFalse);
+      expect(statusPanel.style.display, 'block');
+      expect(statusPanel.classList.contains('is-error'), isTrue);
+      expect(statusPanel.textContent, contains('Failed to load search index'));
 
-    // Typing again retries fetching index.json and recovers cleanly.
-    input.value = 'fetchC';
-    input.dispatchEvent(Event('input'));
-    expect(attempts, 2);
-    expect(wrapper.classList.contains('is-loading'), isTrue);
-    expect(statusPanel.classList.contains('is-error'), isFalse);
+      // Typing again retries fetching index.json and recovers cleanly.
+      input.value = 'fetchC';
+      input.dispatchEvent(Event('input'));
+      expect(attempts, 2);
+      expect(wrapper.classList.contains('is-loading'), isTrue);
+      expect(statusPanel.classList.contains('is-error'), isFalse);
 
-    secondAttempt.complete(_sampleIndexJson);
-    await Future<void>.delayed(Duration.zero);
+      secondAttempt.complete(_sampleIndexJson);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(statusPanel.style.display, 'none');
-    var listBox =
-        wrapper.querySelector('.tt-menu[role="listbox"]')! as HTMLElement;
-    expect(listBox.style.display, 'block');
-    expect(listBox.textContent, contains('fetchCount'));
-  });
+      expect(statusPanel.style.display, 'none');
+      var listBox =
+          wrapper.querySelector('.tt-menu[role="listbox"]')! as HTMLElement;
+      expect(listBox.style.display, 'block');
+      expect(listBox.textContent, contains('fetchCount'));
+    },
+  );
 
-  test('routes pre-load form submit to search.html?q= and handles Escape',
-      () async {
+  test('routes pre-load form submit to search.html?q= and handles Escape', () async {
     hostContainer.innerHtml = '''
 <form class="search navbar-right" role="search">
   <div class="tt-wrapper">

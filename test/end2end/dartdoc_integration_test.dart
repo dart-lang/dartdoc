@@ -23,49 +23,76 @@ Future<TestProcess> runDartdoc(
   required String workingDirectory,
   Map<String, String>? environment,
   bool includeParentEnvironment = true,
-}) =>
-    TestProcess.start(
-      Platform.resolvedExecutable,
-      [_dartdocPath, ...options],
-      workingDirectory: workingDirectory,
-      environment: environment,
-      includeParentEnvironment: includeParentEnvironment,
-    );
+}) => TestProcess.start(
+  Platform.resolvedExecutable,
+  [_dartdocPath, ...options],
+  workingDirectory: workingDirectory,
+  environment: environment,
+  includeParentEnvironment: includeParentEnvironment,
+);
 
 void main() {
+  test('--help prints usage', () async {
+    final process = await runDartdoc([
+      '--help',
+    ], workingDirectory: Directory.current.path);
+    expect(
+      await process.stdout.rest.toList(),
+      containsAll([
+        'Generate HTML documentation for Dart libraries.',
+        matches(r'^-h, --help +Show command help\.'),
+      ]),
+    );
+    expect(await process.stderr.rest.toList(), isEmpty);
+    await process.shouldExit(0);
+  });
+
+  test('--version prints the version', () async {
+    final process = await runDartdoc([
+      '--version',
+    ], workingDirectory: Directory.current.path);
+    expect(await process.stdout.rest.toList(), [
+      matches(r'^dartdoc version: \d+\.\d+\.\d+'),
+    ]);
+    expect(await process.stderr.rest.toList(), isEmpty);
+    await process.shouldExit(0);
+  });
+
   test('with tool errors cause non-zero exit when warnings are off', () async {
     // TODO(srawlins): Remove test_package_tool_error and generate afresh.
     var packagePath = await d.createPackage('test_package');
     var tempDir = path.join(
-        Directory.systemTemp
-            .createTempSync('dartdoc_integration_test.')
-            .absolute
-            .path,
-        'test_package_tool_error');
-    var process = await runDartdoc(
-      [
-        '--allow-tools',
-        '--input=${testPackageToolError.path}',
-        '--output=$tempDir',
-      ],
-      workingDirectory: packagePath,
+      Directory.systemTemp
+          .createTempSync('dartdoc_integration_test.')
+          .absolute
+          .path,
+      'test_package_tool_error',
     );
+    var process = await runDartdoc([
+      '--allow-tools',
+      '--input=${testPackageToolError.path}',
+      '--output=$tempDir',
+    ], workingDirectory: packagePath);
     await process.shouldExit(1);
   });
 
   test('AOT compiled dartdoc generates docs and static assets', () async {
-    var tempDir =
-        Directory.systemTemp.createTempSync('dartdoc_aot_test.').absolute;
+    var tempDir = Directory.systemTemp
+        .createTempSync('dartdoc_aot_test.')
+        .absolute;
     addTearDown(() => tempDir.deleteSync(recursive: true));
 
     var aotExe = path.join(
       tempDir.path,
       Platform.isWindows ? 'dartdoc.exe' : 'dartdoc',
     );
-    var compileResult = await Process.run(
-      Platform.resolvedExecutable,
-      ['compile', 'exe', '-o', aotExe, _dartdocPath],
-    );
+    var compileResult = await Process.run(Platform.resolvedExecutable, [
+      'compile',
+      'exe',
+      '-o',
+      aotExe,
+      _dartdocPath,
+    ]);
     expect(
       compileResult.exitCode,
       0,
@@ -74,16 +101,13 @@ void main() {
 
     var packagePath = await d.createPackage(
       'aot_test_pkg',
-      libFiles: [
-        d.file('lib.dart', '/// A documented class.\nclass Foo {}\n'),
-      ],
+      libFiles: [d.file('lib.dart', '/// A documented class.\nclass Foo {}\n')],
     );
     var outDir = path.join(tempDir.path, 'doc');
-    var process = await TestProcess.start(
-      aotExe,
-      ['--input=$packagePath', '--output=$outDir'],
-      workingDirectory: tempDir.path,
-    );
+    var process = await TestProcess.start(aotExe, [
+      '--input=$packagePath',
+      '--output=$outDir',
+    ], workingDirectory: tempDir.path);
     await process.shouldExit(0);
     expect(File(path.join(outDir, 'index.html')).existsSync(), isTrue);
     expect(

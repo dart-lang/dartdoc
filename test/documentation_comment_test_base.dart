@@ -7,17 +7,21 @@ import 'package:dartdoc/src/dartdoc_options.dart';
 import 'package:dartdoc/src/model/model.dart';
 import 'package:dartdoc/src/warnings.dart';
 import 'package:test/test.dart';
-import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'dartdoc_test_base.dart';
 import 'src/utils.dart' as utils;
 
-@reflectiveTest
 class DocumentationCommentTestBase extends DartdocTestBase {
-  @override
-  String get libraryName => 'my_library';
+  final String packageName;
 
-  String get packageName => 'my_package';
+  DocumentationCommentTestBase({
+    super.libraryName = 'my_library',
+    this.packageName = 'my_package',
+    super.sdkConstraint,
+    super.pubDependencyPaths,
+    super.experiments,
+    super.skipUnreachableSdkLibraries,
+  });
 
   late Folder projectRoot;
   late PackageGraph packageGraph;
@@ -43,25 +47,30 @@ class DocumentationCommentTestBase extends DartdocTestBase {
       projectRoot
           .getFolder('lib')
           .getFile(fileName)
-          .writeAsStringSync('$comment\n'
-              'library;');
+          .writeAsStringSync(
+            '$comment\n'
+            'library;',
+          );
     }
 
-    var optionSet = DartdocOptionRoot.fromOptionGenerators(
-        'dartdoc', [createDartdocOptions], packageMetaProvider);
+    var optionSet = DartdocOptionRoot.fromOptionGenerators('dartdoc', [
+      createDartdocOptions,
+    ], packageMetaProvider);
     optionSet.parseArguments([]);
     packageGraph = await utils.bootBasicPackage(
-        projectRoot.path, packageMetaProvider,
-        additionalArguments: additionalArguments);
+      projectRoot.path,
+      packageMetaProvider,
+      additionalArguments: additionalArguments,
+    );
     libraryModel = packageGraph.defaultPackage.libraries.first;
   }
 
   Future<void> writePackageWithCommentedLibrary(
     String comment, {
     List<String> additionalArguments = const [],
-  }) =>
-      writePackageWithCommentedLibraries([('a.dart', comment)],
-          additionalArguments: additionalArguments);
+  }) => writePackageWithCommentedLibraries([
+    ('a.dart', comment),
+  ], additionalArguments: additionalArguments);
 
   Matcher hasWarning(PackageWarning kind, String message) =>
       _HasWarning(kind, message);
@@ -76,8 +85,11 @@ class _HasWarning extends Matcher {
   @override
   bool matches(Object? actual, Map<Object?, Object?> matchState) {
     if (actual is ModelElement) {
-      return actual.packageGraph.packageWarningCounter
-          .hasWarning(actual, kind, message);
+      return actual.packageGraph.packageWarningCounter.hasWarning(
+        actual,
+        kind,
+        message,
+      );
     } else {
       return false;
     }
@@ -88,11 +100,17 @@ class _HasWarning extends Matcher {
       description.add('Library to be warned with $kind and message: $message');
 
   @override
-  Description describeMismatch(Object? actual, Description mismatchDescription,
-      Map<Object?, Object?> matchState, bool verbose) {
+  Description describeMismatch(
+    Object? actual,
+    Description mismatchDescription,
+    Map<Object?, Object?> matchState,
+    bool verbose,
+  ) {
     if (actual is ModelElement) {
       var warnings = actual
-          .packageGraph.packageWarningCounter.countedWarnings[actual.element];
+          .packageGraph
+          .packageWarningCounter
+          .countedWarnings[actual.element];
       if (warnings == null) {
         return mismatchDescription.add('has no warnings');
       }

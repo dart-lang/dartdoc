@@ -14,12 +14,13 @@ Library? canonicalLibraryCandidate(ModelElement modelElement) {
   var libraryElement = modelElement.element.library;
   if (libraryElement == null) return null;
   var libraryExports = modelElement.packageGraph.libraryExports[libraryElement];
-  var definingLibrary =
-      modelElement.packageGraph.findButDoNotCreateLibraryFor(libraryElement);
+  var definingLibrary = modelElement.packageGraph.findButDoNotCreateLibraryFor(
+    libraryElement,
+  );
   var candidateList = {
     ...?libraryExports,
-    if (modelElement.library case var library?) library,
-    if (definingLibrary != null) definingLibrary,
+    ?modelElement.library,
+    ?definingLibrary,
   };
 
   if (candidateList.isEmpty) {
@@ -41,27 +42,30 @@ Library? canonicalLibraryCandidate(ModelElement modelElement) {
 
   final targetElement = _normalize(topLevelElement);
 
-  final candidateLibraries = candidateList.where((l) {
-    if (!l.isPublic) return false;
-    if (l.package.documentedWhere == DocumentLocation.missing) return false;
-    if (modelElement is Library) return true;
-    if (l.name == modelElement.library?.name) return true;
-    var lookup = l.element.exportNamespace.definedNames2[topLevelElementName];
+  final candidateLibraries = candidateList
+      .where((l) {
+        if (!l.isPublic) return false;
+        if (l.package.documentedWhere == DocumentLocation.missing) return false;
+        if (modelElement is Library) return true;
+        if (l.name == modelElement.library?.name) return true;
+        var lookup =
+            l.element.exportNamespace.definedNames2[topLevelElementName];
 
-    var lookupElement = _normalize(lookup);
+        var lookupElement = _normalize(lookup);
 
-    if (targetElement == lookupElement) return true;
+        if (targetElement == lookupElement) return true;
 
-    // Fallback: Compare by name and library if == fails
-    // (e.g. for some re-exported elements)
-    if (lookupElement != null &&
-        targetElement?.name == lookupElement.name &&
-        targetElement?.library?.uri == lookupElement.library?.uri) {
-      return true;
-    }
+        // Fallback: Compare by name and library if == fails
+        // (e.g. for some re-exported elements)
+        if (lookupElement != null &&
+            targetElement?.name == lookupElement.name &&
+            targetElement?.library?.uri == lookupElement.library?.uri) {
+          return true;
+        }
 
-    return false;
-  }).toList(growable: true);
+        return false;
+      })
+      .toList(growable: true);
 
   if (candidateLibraries.isEmpty) {
     return null;
@@ -70,8 +74,10 @@ Library? canonicalLibraryCandidate(ModelElement modelElement) {
     return candidateLibraries.single;
   }
 
-  var topLevelModelElement =
-      ModelElement.forElement(topLevelElement, modelElement.packageGraph);
+  var topLevelModelElement = ModelElement.forElement(
+    topLevelElement,
+    modelElement.packageGraph,
+  );
 
   return _Canonicalization(topLevelModelElement)
       .canonicalLibraryCandidate(candidateLibraries);
@@ -133,16 +139,22 @@ final class _Canonicalization {
     var elementQualifiedName = _modelElement.isFromInternalLibrary
         ? _modelElement.originalFullyQualifiedName
         : _modelElement.fullyQualifiedName;
-    var scoredCandidates = libraries
-        .map((library) => _scoreElementWithLibrary(
-            library, elementQualifiedName, locationPieces,
-            elementQualifiedNameInLibrary:
-                '${library.name}.${_modelElement.qualifiedName}',
-            preferredPackage: _modelElement.library?.package,
-            preferredLibraryName: _modelElement.element.library?.name,
-            preferredLibrary: _modelElement.element.library))
-        .toList(growable: false)
-      ..sort();
+    var scoredCandidates =
+        libraries
+            .map(
+              (library) => _scoreElementWithLibrary(
+                library,
+                elementQualifiedName,
+                locationPieces,
+                elementQualifiedNameInLibrary:
+                    '${library.name}.${_modelElement.qualifiedName}',
+                preferredPackage: _modelElement.library?.package,
+                preferredLibraryName: _modelElement.element.library?.name,
+                preferredLibrary: _modelElement.element.library,
+              ),
+            )
+            .toList(growable: false)
+          ..sort();
 
     final librariesByScore = scoredCandidates.map((s) => s.library).toList();
     var secondHighestScore =
@@ -154,10 +166,14 @@ final class _Canonicalization {
     if (confidence <
         _modelElement.config.ambiguousReexportScorerMinConfidence) {
       var libraryNames = librariesByScore.map((l) => l.name);
-      var message = '$libraryNames -> ${canonicalLibrary.name} '
+      var message =
+          '$libraryNames -> ${canonicalLibrary.name} '
           '(confidence ${confidence.toStringAsPrecision(4)})';
-      _modelElement.warn(PackageWarning.ambiguousReexport,
-          message: message, extendedDebug: scoredCandidates.map((s) => '$s'));
+      _modelElement.warn(
+        PackageWarning.ambiguousReexport,
+        message: message,
+        extendedDebug: scoredCandidates.map((s) => '$s'),
+      );
     }
 
     return canonicalLibrary;
@@ -167,12 +183,15 @@ final class _Canonicalization {
   // because it takes a lot of elements into account, like URIs, differing
   // package names, etc. Anyways, add more tests, in addition to the
   // `StringName` tests in `model_test.dart`.
-  static _ScoredCandidate _scoreElementWithLibrary(Library library,
-      String elementQualifiedName, Set<String> elementLocationPieces,
-      {required String elementQualifiedNameInLibrary,
-      Package? preferredPackage,
-      String? preferredLibraryName,
-      LibraryElement? preferredLibrary}) {
+  static _ScoredCandidate _scoreElementWithLibrary(
+    Library library,
+    String elementQualifiedName,
+    Set<String> elementLocationPieces, {
+    required String elementQualifiedNameInLibrary,
+    Package? preferredPackage,
+    String? preferredLibraryName,
+    LibraryElement? preferredLibrary,
+  }) {
     var scoredCandidate = _ScoredCandidate(library);
 
     // Large boost for `@canonicalFor`, essentially overriding all other
@@ -207,7 +226,7 @@ final class _Canonicalization {
     }
 
     var libraryNamePieces = {
-      ...library.name.split('.').where((s) => s.isNotEmpty)
+      ...library.name.split('.').where((s) => s.isNotEmpty),
     };
 
     // Give a big boost if the library has the package name embedded in it.
@@ -223,7 +242,9 @@ final class _Canonicalization {
     // Give a tiny boost for libraries with long names, assuming they're
     // more specific (and therefore more likely to be the owner of this symbol).
     scoredCandidate._alterScore(
-        .01 * libraryNamePieces.length, _Reason.longName);
+      .01 * libraryNamePieces.length,
+      _Reason.longName,
+    );
 
     // If we don't know the location of this element (which shouldn't be
     // possible), return our best guess.

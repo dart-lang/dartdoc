@@ -56,9 +56,12 @@ class PubPackageBuilder implements PackageBuilder {
     @visibleForTesting bool skipUnreachableSdkLibraries = false,
   }) {
     var resourceProvider = packageMetaProvider.resourceProvider;
-    var sdk = packageMetaProvider.defaultSdk ??
+    var sdk =
+        packageMetaProvider.defaultSdk ??
         FolderBasedDartSdk(
-            resourceProvider, resourceProvider.getFolder(config.sdkDir));
+          resourceProvider,
+          resourceProvider.getFolder(config.sdkDir),
+        );
 
     var contextCollection = AnalysisContextCollectionImpl(
       includedPaths: [config.inputDir],
@@ -66,17 +69,13 @@ class PubPackageBuilder implements PackageBuilder {
       // of handling it ourselves?
       resourceProvider: packageMetaProvider.resourceProvider,
       sdkPath: config.sdkDir,
-      configureAnalysisOptionsBuilder: ({
-        required analysisOptionsBuilder,
-      }) {
+      configureAnalysisOptionsBuilder: ({required analysisOptionsBuilder}) {
         analysisOptionsBuilder
           ..warning = false
           ..lint = false;
         if (config.enableExperiment.isNotEmpty) {
           analysisOptionsBuilder.contextFeatures =
-              FeatureSet.latestLanguageVersion(
-            flags: config.enableExperiment,
-          );
+              FeatureSet.latestLanguageVersion(flags: config.enableExperiment);
         }
       },
       withFineDependencies: true,
@@ -98,41 +97,47 @@ class PubPackageBuilder implements PackageBuilder {
     this._config,
     this._packageMetaProvider,
     this._contextCollection, {
-    required DartSdk sdk,
-    required List<String> embedderSdkFiles,
-    required AnalysisContext analysisContext,
-    required bool skipUnreachableSdkLibraries,
-  })  : _sdk = sdk,
-        _embedderSdkFiles = embedderSdkFiles,
-        _analysisContext = analysisContext,
-        _skipUnreachableSdkLibraries = skipUnreachableSdkLibraries;
+    required this._sdk,
+    required this._embedderSdkFiles,
+    required this._analysisContext,
+    required this._skipUnreachableSdkLibraries,
+  });
 
   static List<String> _findEmbedderSdkFiles(
-      DartdocOptionContext config, ResourceProvider resourceProvider) {
+    DartdocOptionContext config,
+    ResourceProvider resourceProvider,
+  ) {
     if (config.topLevelPackageMeta.isSdk) return const [];
 
     var cwd = resourceProvider.getResource(config.inputDir) as Folder;
     var info = findPackageConfig(resourceProvider.getFolder(cwd.path));
     if (info == null) return const [];
 
-    var skyEngine =
-        info.packages.firstWhereOrNull((p) => p.name == 'sky_engine');
+    var skyEngine = info.packages.firstWhereOrNull(
+      (p) => p.name == 'sky_engine',
+    );
     if (skyEngine == null) return const [];
 
     var packagePath = resourceProvider.pathContext.normalize(
-        resourceProvider.pathContext.fromUri(skyEngine.packageUriRoot));
+      resourceProvider.pathContext.fromUri(skyEngine.packageUriRoot),
+    );
     var skyEngineLibFolder =
         resourceProvider.getResource(packagePath) as Folder;
     var embedderYaml = locateEmbedderYamlFor(skyEngineLibFolder);
     var embedderSdk = EmbedderSdk.new2(
-        resourceProvider, skyEngineLibFolder, embedderYaml,
-        languageVersion: languageVersionFromSdkVersion(io.Platform.version));
+      resourceProvider,
+      skyEngineLibFolder,
+      embedderYaml,
+      languageVersion: languageVersionFromSdkVersion(io.Platform.version),
+    );
 
     return [
       for (var dartUri in embedderSdk.urlMappings.keys)
-        resourceProvider.pathContext.absolute(resourceProvider
-            .getFile(embedderSdk.mapDartUri(dartUri)!.fullName)
-            .path),
+        resourceProvider.pathContext.absolute(
+          resourceProvider
+              .getFile(embedderSdk.mapDartUri(dartUri)!.fullName)
+              .path,
+        ),
     ];
   }
 
@@ -180,13 +185,13 @@ class PubPackageBuilder implements PackageBuilder {
   p.Context get _pathContext => _resourceProvider.pathContext;
 
   List<String> get _sdkFilesToDocument => [
-        for (var sdkLib in _sdk.sdkLibraries)
-          // TODO(srawlins): This bit is temporary, here in order to unblock some
-          // unfortunate CI in the Dart SDK which is not designed well for when
-          // SDK libraries are _removed_.
-          if (!sdkLib.shortName.contains('macros'))
-            _sdk.mapDartUri(sdkLib.shortName)!.fullName,
-      ];
+    for (var sdkLib in _sdk.sdkLibraries)
+      // TODO(srawlins): This bit is temporary, here in order to unblock some
+      // unfortunate CI in the Dart SDK which is not designed well for when
+      // SDK libraries are _removed_.
+      if (!sdkLib.shortName.contains('macros'))
+        _sdk.mapDartUri(sdkLib.shortName)!.fullName,
+  ];
 
   /// Resolves a single library at [filePath] using the current analysis driver.
   ///
@@ -195,8 +200,9 @@ class PubPackageBuilder implements PackageBuilder {
     logDebug('Resolving $filePath...');
 
     // Allow dart source files with inappropriate suffixes (#1897).
-    final library =
-        await _analysisContext.currentSession.getResolvedLibrary(filePath);
+    final library = await _analysisContext.currentSession.getResolvedLibrary(
+      filePath,
+    );
     if (library is ResolvedLibraryResult) {
       return DartDocResolvedLibrary(library);
     }
@@ -204,9 +210,8 @@ class PubPackageBuilder implements PackageBuilder {
   }
 
   Set<PackageMeta> _packageMetasForFiles(Iterable<String> files) => {
-        for (var filename in files)
-          _packageMetaProvider.fromFilename(filename)!,
-      };
+    for (var filename in files) _packageMetaProvider.fromFilename(filename)!,
+  };
 
   /// Whether to skip unreachable libraries when gathering all of the libraries
   /// for the package graph.
@@ -227,8 +232,11 @@ class PubPackageBuilder implements PackageBuilder {
   /// Uses [processedLibraries] to prevent calling [addLibrary] more than once
   /// with the same [LibraryElement]. Adds each [LibraryElement] found to
   /// [processedLibraries].
-  Future<void> _discoverLibraries(PackageGraph uninitializedPackageGraph,
-      Set<LibraryElement> processedLibraries, Set<String> files) async {
+  Future<void> _discoverLibraries(
+    PackageGraph uninitializedPackageGraph,
+    Set<LibraryElement> processedLibraries,
+    Set<String> files,
+  ) async {
     files = {...files};
     // Discover Dart libraries in a loop. In each iteration of the loop, we take
     // a set of files (starting with the ones passed into the function), resolve
@@ -318,8 +326,9 @@ class PubPackageBuilder implements PackageBuilder {
     for (var packageRoot in packageRoots) {
       var packageLibDir = _pathContext.join(packageRoot, 'lib');
       var packageLibSrcDir = _pathContext.join(packageLibDir, 'src');
-      var packageDirContainsPackages =
-          packageRoot.contains(packagesWithSeparators);
+      var packageDirContainsPackages = packageRoot.contains(
+        packagesWithSeparators,
+      );
       // To avoid analyzing package files twice, only files with paths not
       // containing '/packages/' will be added. The only exception is if the
       // file to analyze already has a '/packages/' in its path.
@@ -351,21 +360,21 @@ class PubPackageBuilder implements PackageBuilder {
   /// The returned paths are guaranteed to begin with [directory].
   List<String> _listDir(String directory, Set<String> listedDirectories) {
     // Avoid recursive symlinks.
-    var resolvedPath =
-        _resourceProvider.getFolder(directory).resolveSymbolicLinksSync().path;
+    var resolvedPath = _resourceProvider
+        .getFolder(directory)
+        .resolveSymbolicLinksSync()
+        .path;
     if (listedDirectories.contains(resolvedPath)) {
       return const [];
     }
 
-    listedDirectories = {
-      ...listedDirectories,
-      resolvedPath,
-    };
+    listedDirectories = {...listedDirectories, resolvedPath};
 
     var dirs = <String>[];
 
-    for (var resource
-        in _packageDirList(_resourceProvider.getFolder(directory))) {
+    for (var resource in _packageDirList(
+      _resourceProvider.getFolder(directory),
+    )) {
       // Skip hidden files and directories.
       if (_pathContext.basename(resource.path).startsWith('.')) {
         continue;
@@ -394,13 +403,12 @@ class PubPackageBuilder implements PackageBuilder {
           .map((s) => _pathContext.absolute(_resourceProvider.getFile(s).path))
           .toSet();
     } else {
-      var packagesToDocument = await _findPackagesToDocument(
-        _config.inputDir,
-      );
+      var packagesToDocument = await _findPackagesToDocument(_config.inputDir);
       var files = _findFilesToDocumentInPackage(packagesToDocument);
       return {
         ...files.map(
-            (s) => _pathContext.absolute(_resourceProvider.getFile(s).path)),
+          (s) => _pathContext.absolute(_resourceProvider.getFile(s).path),
+        ),
         ..._embedderSdkFiles,
       };
     }
@@ -415,14 +423,16 @@ class PubPackageBuilder implements PackageBuilder {
       return {basePackageRoot};
     }
 
-    var packageConfig =
-        findPackageConfig(_resourceProvider.getFolder(basePackageRoot))!;
+    var packageConfig = findPackageConfig(
+      _resourceProvider.getFolder(basePackageRoot),
+    )!;
     return {
       basePackageRoot,
       for (var package in packageConfig.packages)
         if (!_config.exclude.contains(package.name))
-          _pathContext.dirname(_pathContext
-              .fromUri(packageConfig[package.name]!.packageUriRoot)),
+          _pathContext.dirname(
+            _pathContext.fromUri(packageConfig[package.name]!.packageUriRoot),
+          ),
     };
   }
 
@@ -433,11 +443,7 @@ class PubPackageBuilder implements PackageBuilder {
 
     logInfo('Discovering libraries...');
     var foundLibraries = <LibraryElement>{};
-    await _discoverLibraries(
-      uninitializedPackageGraph,
-      foundLibraries,
-      files,
-    );
+    await _discoverLibraries(uninitializedPackageGraph, foundLibraries, files);
     _checkForMissingIncludedFiles(foundLibraries);
     uninitializedPackageGraph.allLibrariesAdded = true;
   }
@@ -451,8 +457,10 @@ class PubPackageBuilder implements PackageBuilder {
           .difference(Set.of(knownLibraryNames))
           .difference(_config.exclude);
       if (notFound.isNotEmpty) {
-        throw StateError('Did not find: [${notFound.join(', ')}] in '
-            'known libraries: [${knownLibraryNames.join(', ')}]');
+        throw StateError(
+          'Did not find: [${notFound.join(', ')}] in '
+          'known libraries: [${knownLibraryNames.join(', ')}]',
+        );
       }
     }
   }
@@ -471,7 +479,7 @@ class PubPackageBuilder implements PackageBuilder {
       if (pubspec is File && libDirectory is Folder)
         libDirectory
       else
-        ...resources
+        ...resources,
     ];
   }
 }
@@ -483,8 +491,8 @@ class DartDocResolvedLibrary {
   final List<CompilationUnit> units;
 
   DartDocResolvedLibrary(ResolvedLibraryResult result)
-      : element = result.element,
-        units = result.units.map((unit) => unit.unit).toList();
+    : element = result.element,
+      units = result.units.map((unit) => unit.unit).toList();
 }
 
 extension on Set<String> {

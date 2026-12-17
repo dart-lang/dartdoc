@@ -6,7 +6,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:dartdoc/src/comment_references/model_comment_reference.dart';
@@ -18,110 +17,6 @@ import 'package:dartdoc/src/utils.dart';
 import 'package:dartdoc/src/warnings.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:meta/meta.dart';
-
-const _validHtmlTags = [
-  'a',
-  'abbr',
-  'address',
-  'area',
-  'article',
-  'aside',
-  'audio',
-  'b',
-  'bdi',
-  'bdo',
-  'blockquote',
-  'br',
-  'button',
-  'canvas',
-  'caption',
-  'cite',
-  'code',
-  'col',
-  'colgroup',
-  'data',
-  'datalist',
-  'dd',
-  'del',
-  'dfn',
-  'div',
-  'dl',
-  'dt',
-  'em',
-  'fieldset',
-  'figcaption',
-  'figure',
-  'footer',
-  'form',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'header',
-  'hr',
-  'i',
-  'iframe',
-  'img',
-  'input',
-  'ins',
-  'kbd',
-  'keygen',
-  'label',
-  'legend',
-  'li',
-  'link',
-  'main',
-  'map',
-  'mark',
-  'meta',
-  'meter',
-  'nav',
-  'noscript',
-  'object',
-  'ol',
-  'optgroup',
-  'option',
-  'output',
-  'p',
-  'param',
-  'pre',
-  'progress',
-  'q',
-  's',
-  'samp',
-  'script',
-  'section',
-  'select',
-  'small',
-  'source',
-  'span',
-  'strong',
-  'style',
-  'sub',
-  'sup',
-  'table',
-  'tbody',
-  'td',
-  'template',
-  'textarea',
-  'tfoot',
-  'th',
-  'thead',
-  'time',
-  'title',
-  'tr',
-  'track',
-  'u',
-  'ul',
-  'var',
-  'video',
-  'wbr',
-];
-
-final RegExp _nonHtml =
-    RegExp("</?(?!(${_validHtmlTags.join("|")})[> ])\\w+[> ]");
 
 final HtmlEscape _htmlEscape = const HtmlEscape(HtmlEscapeMode.element);
 
@@ -149,8 +44,10 @@ final RegExp _hideSchemas = RegExp('^(http|https)://');
 bool _rejectUnnamedAndShadowingConstructors(Referable? referable) {
   if (referable is Constructor) {
     if (referable.isUnnamedConstructor) return false;
-    if (referable.enclosingElement
-        .referenceChildren[referable.name.split('.').last] is! Constructor) {
+    if (referable.enclosingElement.referenceChildren[referable.name
+            .split('.')
+            .last]
+        is! Constructor) {
       return false;
     }
   }
@@ -164,7 +61,9 @@ bool _requireCallable(Referable? referable) =>
     referable is ModelElement && referable.isCallable;
 
 MatchingLinkResult _getMatchingLinkElement(
-    String referenceText, Warnable element) {
+  String referenceText,
+  Warnable element,
+) {
   var commentReference = ModelCommentReference(referenceText);
 
   var filter = commentReference.hasCallableHint
@@ -174,8 +73,10 @@ MatchingLinkResult _getMatchingLinkElement(
       // force resolution to the class.
       : _rejectUnnamedAndShadowingConstructors;
 
-  var lookupResult =
-      element.referenceBy(commentReference.referenceBy, filter: filter);
+  var lookupResult = element.referenceBy(
+    commentReference.referenceBy,
+    filter: filter,
+  );
 
   // TODO(jcollins-g): Consider prioritizing analyzer resolution before custom.
   return MatchingLinkResult(lookupResult);
@@ -185,7 +86,9 @@ MatchingLinkResult _getMatchingLinkElement(
 /// comment reference found in the doc comment attached to [element].
 @visibleForTesting
 MatchingLinkResult getMatchingLinkElement(
-    String referenceText, Warnable element) {
+  String referenceText,
+  Warnable element,
+) {
   var result = _getMatchingLinkElement(referenceText, element);
   runtimeStats.totalReferences++;
   if (result.referable != null) {
@@ -194,79 +97,19 @@ MatchingLinkResult getMatchingLinkElement(
   return result;
 }
 
-/// Maximum number of characters to display before a suspected generic.
-const maxPriorContext = 20;
-
-/// Maximum number of characters to display after the beginning of a suspected
-/// generic.
-const maxPostContext = 30;
-
-final RegExp _allBeforeFirstNewline = RegExp(r'^.*\n', multiLine: true);
-final RegExp _allAfterLastNewline = RegExp(r'\n.*$', multiLine: true);
-
-/// Warns about generics outside square brackets.
-///
-/// Generics should be wrapped in `[]`, to avoid handling them as HTML tags
-// (like, [Apple<int>]).
-void showWarningsForGenericsOutsideSquareBracketsBlocks(
-    String text, Warnable element) {
-  // Skip this if not warned for performance and for dart-lang/sdk#46419.
-  if (element.config.packageWarningOptions
-          .warningModes[PackageWarning.typeAsHtml] ==
-      PackageWarningMode.ignore) {
-    return;
-  }
-
-  for (var position in findFreeHangingGenericsPositions(text)) {
-    var priorContext =
-        text.substring(max(position - maxPriorContext, 0), position);
-    var postContext =
-        text.substring(position, min(position + maxPostContext, text.length));
-    priorContext = priorContext.replaceAll(_allBeforeFirstNewline, '');
-    postContext = postContext.replaceAll(_allAfterLastNewline, '');
-    var errorMessage = '$priorContext$postContext';
-    // TODO(jcollins-g):  allow for more specific error location inside comments
-    element.warn(PackageWarning.typeAsHtml, message: errorMessage);
-  }
-}
-
-@visibleForTesting
-Iterable<int> findFreeHangingGenericsPositions(String string) sync* {
-  var currentPosition = 0;
-  var squareBracketsDepth = 0;
-  while (true) {
-    final nextOpenBracket = string.indexOf('[', currentPosition);
-    final nextCloseBracket = string.indexOf(']', currentPosition);
-    final nextNonHtmlTag = string.indexOf(_nonHtml, currentPosition);
-    final nextPositions = [nextOpenBracket, nextCloseBracket, nextNonHtmlTag]
-        .where((p) => p != -1);
-
-    if (nextPositions.isEmpty) {
-      break;
-    }
-
-    currentPosition = nextPositions.reduce(min);
-    if (nextOpenBracket == currentPosition) {
-      squareBracketsDepth += 1;
-    } else if (nextCloseBracket == currentPosition) {
-      squareBracketsDepth = max(squareBracketsDepth - 1, 0);
-    } else if (nextNonHtmlTag == currentPosition) {
-      if (squareBracketsDepth == 0) {
-        yield currentPosition;
-      }
-    }
-    currentPosition++;
-  }
-}
-
 class MarkdownDocument extends md.Document {
   /// Creates a document which resolves comment references as stemming from
   /// [element].
   factory MarkdownDocument.withElementLinkResolver(Warnable element) {
+    md.Node? linkResolver(String name, [String? _]) =>
+        _makeLinkNode(name, element);
     return MarkdownDocument._(
-      inlineSyntaxes: _markdownSyntaxes,
+      inlineSyntaxes: [
+        ..._markdownSyntaxes,
+        _LinkSyntaxWithPreservedReferenceText(linkResolver),
+      ],
       blockSyntaxes: _markdownBlockSyntaxes,
-      linkResolver: (String name, [String? _]) => _makeLinkNode(name, element),
+      linkResolver: linkResolver,
     );
   }
 
@@ -278,12 +121,17 @@ class MarkdownDocument extends md.Document {
 
   /// Parses markdown text, collecting the first [md.Node] or all of them
   /// if [processFullText] is `true`.
-  List<md.Node> parseMarkdownText(String text,
-      {required bool processFullText}) {
-    var lines =
-        LineSplitter.split(text).map(md.Line.new).toList(growable: false);
-    var nodes =
-        md.BlockParser(lines, this).parseLines().toList(growable: false);
+  List<md.Node> parseMarkdownText(
+    String text, {
+    required bool processFullText,
+  }) {
+    var lines = LineSplitter.split(text)
+        .map(md.Line.new)
+        .toList(growable: false);
+    var nodes = md.BlockParser(
+      lines,
+      this,
+    ).parseLines().toList(growable: false);
     if (!processFullText && nodes.isNotEmpty) {
       nodes = [nodes.first];
     }
@@ -317,22 +165,28 @@ class MarkdownDocument extends md.Document {
     var linkedElement = result.referable;
     // Avoid claiming documentation is inherited when it comes from the
     // current element.
-    Set<Warnable> referredFrom() => {
-          if (element is ModelElement) ...element.documentationFrom
-        }..remove(element);
+    Set<Warnable> referredFrom() =>
+        {if (element is ModelElement) ...element.documentationFrom}
+          ..remove(element);
     if (linkedElement != null) {
       if (_isUnresolvedByAnalyzer(referenceText, element)) {
         runtimeStats.unscopedReferences++;
-        element.warn(PackageWarning.unscopedDocReference,
-            message: referenceText, referredFrom: referredFrom());
+        element.warn(
+          PackageWarning.unscopedDocReference,
+          message: referenceText,
+          referredFrom: referredFrom(),
+        );
       } else if (_differingAnalyzerTarget(referenceText, element, linkedElement)
           case var analyzerTarget?) {
         runtimeStats.differentTargetReferences++;
-        element.warn(PackageWarning.docReferenceTargetDiffers,
-            message: '[$referenceText] links to '
-                '${linkedElement.fullyQualifiedName}, the analyzer resolves '
-                'it to ${_describe(analyzerTarget)}',
-            referredFrom: referredFrom());
+        element.warn(
+          PackageWarning.docReferenceTargetDiffers,
+          message:
+              '[$referenceText] links to '
+              '${linkedElement.fullyQualifiedName}, the analyzer resolves '
+              'it to ${_describe(analyzerTarget)}',
+          referredFrom: referredFrom(),
+        );
       }
 
       // If the element has a separate name to use in documentation, prefer it.
@@ -355,8 +209,11 @@ class MarkdownDocument extends md.Document {
         return md.Element.text('code', textContent);
       }
     } else {
-      element.warn(PackageWarning.unresolvedDocReference,
-          message: referenceText, referredFrom: referredFrom());
+      element.warn(
+        PackageWarning.unresolvedDocReference,
+        message: referenceText,
+        referredFrom: referredFrom(),
+      );
       return md.Element.text('code', textContent);
     }
   }
@@ -380,7 +237,10 @@ class MarkdownDocument extends md.Document {
   /// Returns `null` when the analyzer did not resolve the reference, or when
   /// both resolve it to the same element.
   static Element? _differingAnalyzerTarget(
-      String referenceText, Warnable element, Referable linkedElement) {
+    String referenceText,
+    Warnable element,
+    Referable linkedElement,
+  ) {
     var references = _commentDataFor(element)?.references;
     if (references == null || references.isEmpty) return null;
     var analyzerTarget = references[_analyzerNameOf(referenceText)]?.element;
@@ -451,6 +311,64 @@ class MarkdownDocument extends md.Document {
       names.insert(0, e.displayName);
     }
     return names.join('.');
+  }
+}
+
+/// A custom markdown link syntax that preserves first-label text for fallback
+/// doc links of the form `[text][target]`.
+class _LinkSyntaxWithPreservedReferenceText extends md.LinkSyntax {
+  md.Node? _resolvedNode;
+
+  factory _LinkSyntaxWithPreservedReferenceText(md.Resolver resolve) {
+    late final _LinkSyntaxWithPreservedReferenceText syntax;
+    syntax = _LinkSyntaxWithPreservedReferenceText._(
+      (label, [text]) => syntax._resolvedNode = resolve(label, text),
+    );
+    return syntax;
+  }
+
+  _LinkSyntaxWithPreservedReferenceText._(md.Resolver resolve)
+    : super(linkResolver: resolve);
+
+  @override
+  Iterable<md.Node>? close(
+    md.InlineParser parser,
+    covariant md.SimpleDelimiter opener,
+    md.Delimiter? closer, {
+    required List<md.Node> Function() getChildren,
+    String? tag,
+  }) {
+    final textEnd = parser.pos;
+    List<md.Node>? parsedText;
+    try {
+      final nodes = super.close(
+        parser,
+        opener,
+        closer,
+        tag: tag,
+        getChildren: () => parsedText = getChildren(),
+      );
+      final resolved = _resolvedNode;
+      final textNodes = parsedText;
+      // For a resolver result, LinkSyntax stops at the first ']' for a shortcut
+      // reference and two characters later for a collapsed reference. A full
+      // reference consumes a nonempty second label and its brackets.
+      if (parser.pos <= textEnd + 2 ||
+          resolved is! md.Element ||
+          !identical(nodes?.singleOrNull, resolved) ||
+          textNodes == null) {
+        return nodes;
+      }
+
+      // For a full reference without a link destination, render the label as-is.
+      if (resolved.tag == 'code') return textNodes;
+      resolved.children!
+        ..clear()
+        ..addAll(textNodes);
+      return nodes;
+    } finally {
+      _resolvedNode = null;
+    }
   }
 }
 
