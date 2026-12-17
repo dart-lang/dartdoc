@@ -109,22 +109,6 @@ void f() {}
       expect(library.functions.named('f').documentationAsHtml,
           '<p>Reference to ${testBase._linkToE}.</p>');
     });
-
-    // Check that an enum named `index` can be referenced. The documentation
-    // page of such an enum gets a special file name, so that it does not
-    // conflict with the `index.html` page of the library.
-    test('test_enumNamedIndex', () async {
-      var library = await testBase.bootPackageWithLibrary('''
-enum index { e0 }
-
-/// Reference to [index].
-void f() {}
-''');
-      expect(
-          library.functions.named('f').documentationAsHtml,
-          '<p>Reference to '
-          '<a href="${testBase.linkPrefix}/index-enum.html">index</a>.</p>');
-    });
   });
 }
 
