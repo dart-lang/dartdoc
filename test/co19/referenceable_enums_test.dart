@@ -34,8 +34,10 @@ void main() {
 /// Reference to [E].
 enum E { e0 }
 ''');
-      expect(library.enums.named('E').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToE}.</p>');
+      expect(
+        library.enums.named('E').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToE}.</p>',
+      );
     });
 
     // Check that enums with `with` and `implements` clauses can be referenced.
@@ -61,10 +63,12 @@ void f() {}
 ''');
       var links = [
         for (var i = 1; i <= 4; i++)
-          '<a href="${testBase.linkPrefix}/E$i.html">E$i</a>'
+          '<a href="${testBase.linkPrefix}/E$i.html">E$i</a>',
       ];
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>${links.join(', ')}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>${links.join(', ')}.</p>',
+      );
     });
 
     // Check that enhanced enums, i.e. enums with fields, constructors and
@@ -92,10 +96,12 @@ void f() {}
 ''');
       var links = [
         for (var i = 1; i <= 2; i++)
-          '<a href="${testBase.linkPrefix}/E$i.html">E$i</a>'
+          '<a href="${testBase.linkPrefix}/E$i.html">E$i</a>',
       ];
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>${links.join(', ')}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>${links.join(', ')}.</p>',
+      );
     });
 
     // Check that a generic enum can be referenced by its name.
@@ -106,8 +112,10 @@ enum E<T extends num, R> { e0 }
 /// Reference to [E].
 void f() {}
 ''');
-      expect(library.functions.named('f').documentationAsHtml,
-          '<p>Reference to ${testBase._linkToE}.</p>');
+      expect(
+        library.functions.named('f').documentationAsHtml,
+        '<p>Reference to ${testBase._linkToE}.</p>',
+      );
     });
   });
 }
