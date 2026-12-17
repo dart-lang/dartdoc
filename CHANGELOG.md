@@ -1,6 +1,8 @@
 ## 10.1.0-wip
 * Lazy-load `index.json` on search interaction instead of fetching it on every
   page load.
+* Show a loading indicator and status message while the search index loads, and
+  retry after a failed load on the next search interaction.
 * Require analyzer 14.8.0.
 * Require Dart 3.13 or later.
 * Follow the `prefers-color-scheme` setting of the browser for the initial
