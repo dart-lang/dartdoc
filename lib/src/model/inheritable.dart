@@ -121,6 +121,8 @@ mixin Inheritable on ContainerMember {
   /// directly mixed-in type, followed by each directly mixed-in type. Next are
   /// the interfaces, supertypes, and mixed-in types of each direct interface,
   /// followed by each direct interface. Last is [enclosingElement].
+  ///
+  /// For a mixin, its superclass constraints take the place of the supertype.
   List<InheritingContainer> get _enclosingSuperTypes {
     var result = <InheritingContainer>{};
     var processed = <InheritingContainer>{};
@@ -132,10 +134,9 @@ mixin Inheritable on ContainerMember {
         addSupertype(interface);
         result.add(interface);
       }
-      var supertype = container.supertype?.modelElement;
-      if (supertype is InheritingContainer) {
-        addSupertype(supertype);
-        result.add(supertype);
+      for (var superclass in _superclassesOf(container)) {
+        addSupertype(superclass);
+        result.add(superclass);
       }
       if (container case Class(:var mixedInTypes) || Enum(:var mixedInTypes)) {
         for (var mixedIn in mixedInTypes.modelElements.reversed) {
@@ -147,9 +148,8 @@ mixin Inheritable on ContainerMember {
     }
 
     var enclosingElement = this.enclosingElement as InheritingContainer;
-    if (enclosingElement.supertype?.modelElement
-        case InheritingContainer supertype) {
-      addSupertype(supertype);
+    for (var superclass in _superclassesOf(enclosingElement)) {
+      addSupertype(superclass);
     }
     if (enclosingElement
         case Class(:var mixedInTypes) || Enum(:var mixedInTypes)) {
@@ -164,6 +164,21 @@ mixin Inheritable on ContainerMember {
     result.add(enclosingElement);
 
     return result.toList();
+  }
+
+  /// The containers from which [container] inherits members as a subclass
+  /// does: its supertype, or, for a mixin, its superclass constraints.
+  ///
+  /// A mixin that declares no superclass constraint has `Object` as its
+  /// constraint.
+  Iterable<InheritingContainer> _superclassesOf(InheritingContainer container) {
+    if (container is Mixin) {
+      return container.element.superclassConstraints
+          .map((type) => packageGraph.getModelForElement(type.element))
+          .whereType<InheritingContainer>();
+    }
+    var supertype = container.supertype?.modelElement;
+    return [if (supertype is InheritingContainer) supertype];
   }
 
   Inheritable? get overriddenElement;

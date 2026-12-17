@@ -5,6 +5,10 @@
   theme when the dark mode toggle has never been used.
 * Preserve the label and its Markdown formatting when a reference-style link
   falls back to a Dart element.
+* Stop writing a duplicate page on a mixin for each member that the mixin
+  inherits through a superclass constraint (`on`), including the members of
+  `Object`, as before 9.0.0. The mixin's page links to the page of the class
+  that declares the member.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
