@@ -873,5 +873,162 @@ void set _s(int _) { /** Line 2 */
       // (see #4185), so check the accessor directly.
       expect(s.setter!.documentation, 'Line 1');
     });
+
+    // Check that doc comments can be recognized before a class named `index`.
+    // The documentation page of such a class must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeClassNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+class index {}
+''');
+      var index = library.classes.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-class.html');
+    });
+
+    // Check that doc comments can be recognized before a mixin class named
+    // `index`. The documentation page of such a mixin class must not conflict
+    // with the `index.html` page of the library.
+    test('test_beforeMixinClassNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+mixin class index {}
+''');
+      var index = library.classes.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-class.html');
+    });
+
+    // Check that doc comments can be recognized before a mixin named `index`.
+    // The documentation page of such a mixin must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeMixinNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+mixin index {}
+''');
+      var index = library.mixins.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-mixin.html');
+    });
+
+    // Check that doc comments can be recognized before an enum named `index`.
+    // The documentation page of such an enum must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeEnumNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+enum index { e0 }
+''');
+      var index = library.enums.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-enum.html');
+    });
+
+    // Check that doc comments can be recognized before an extension named
+    // `index`. The documentation page of such an extension must not conflict
+    // with the `index.html` page of the library.
+    failingTest('test_beforeExtensionNamedIndex',
+        reason: 'https://github.com/dart-lang/dartdoc/issues/4374', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+extension index on int {}
+''');
+      var index = library.extensions.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-extension.html');
+    });
+
+    // Check that doc comments can be recognized before an extension type named
+    // `index`. The documentation page of such an extension type must not
+    // conflict with the `index.html` page of the library.
+    test('test_beforeExtensionTypeNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+extension type index(int _) {}
+''');
+      var index = library.extensionTypes.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-extension-type.html');
+    });
+
+    // Check that doc comments can be recognized before a typedef named `index`.
+    // The documentation page of such a typedef must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeTypedefNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+typedef index = int;
+''');
+      var index = library.typedefs.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-typedef.html');
+    });
+
+    // Check that doc comments can be recognized before a top-level function
+    // named `index`. The documentation page of such a function must not
+    // conflict with the `index.html` page of the library.
+    test('test_beforeFunctionNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+void index() {}
+''');
+      var index = library.functions.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-function.html');
+    });
+
+    // Check that doc comments can be recognized before a variable named
+    // `index`. The documentation page of such a variable must not conflict
+    // with the `index.html` page of the library.
+    test('test_beforeVariableNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+int index = 0;
+''');
+      var index = library.properties.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-property.html');
+    });
+
+    // Check that doc comments can be recognized before a constant named
+    // `index`. The documentation page of such a constant must not conflict
+    // with the `index.html` page of the library.
+    test('test_beforeConstantNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+const index = 0;
+''');
+      var index = library.constants.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-constant.html');
+    });
+
+    // Check that doc comments can be recognized before a getter named `index`.
+    // The documentation page of such a getter must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeGetterNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+int get index => 0;
+''');
+      var index = library.properties.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-property.html');
+    });
+
+    // Check that doc comments can be recognized before a setter named `index`.
+    // The documentation page of such a setter must not conflict with the
+    // `index.html` page of the library.
+    test('test_beforeSetterNamedIndex', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Line 1
+void set index(int _) {}
+''');
+      var index = library.properties.named('index');
+      expect(index.documentation, 'Line 1');
+      expect(index.fileName, 'index-property.html');
+    });
   });
 }
