@@ -78,8 +78,45 @@ MatchingLinkResult _getMatchingLinkElement(
     filter: filter,
   );
 
+  // TODO(zarah): `lookupResult` comes from dartdoc's own lookup, and only
+  // `container` below comes from the analyzer. Use the analyzer for both; see
+  // https://github.com/dart-lang/dartdoc/issues/4283.
+  if (lookupResult is ContainerMember && element is ModelElement) {
+    // A reference reaches a member through a container, such as the class `C`
+    // in `[C.m]`. Link the page that documents the member for that container.
+    // It is not always the page of the declaration: a member declared in a
+    // class without a page, such as a private class, is documented on the
+    // containers that inherit it.
+    var container = _lookupContainerOf(commentReference, element);
+    if (container != null) {
+      lookupResult = lookupResult.documentedOn(container) ?? lookupResult;
+    }
+  }
+
   // TODO(jcollins-g): Consider prioritizing analyzer resolution before custom.
   return MatchingLinkResult(lookupResult);
+}
+
+/// The container in which the analyzer looked a member up when it resolved
+/// [commentReference] in the documentation of [element]: a class, mixin,
+/// enum, or extension type.
+///
+/// This is `C` for `[C.member]`, also when `C` inherits the member, or the
+/// container that `C` aliases. For an unqualified `[member]` it is the
+/// container in which the comment is written.
+///
+/// Returns `null` if the analyzer did not resolve the reference by member
+/// lookup.
+InheritingContainer? _lookupContainerOf(
+  ModelCommentReference commentReference,
+  ModelElement element,
+) {
+  var name = commentReference.referenceBy.join('.');
+  var references = MarkdownDocument._commentDataFor(element)?.references;
+  var lookupInterface = references?[name]?.lookupInterface;
+  if (lookupInterface == null) return null;
+  var container = element.packageGraph.getModelForElement(lookupInterface);
+  return container is InheritingContainer ? container : null;
 }
 
 /// Creates a [MatchingLinkResult] for [referenceText], the text of a doc
