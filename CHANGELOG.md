@@ -11,6 +11,9 @@
   inherits through a superclass constraint (`on`), including the members of
   `Object`, as before 9.0.0. The mixin's page links to the page of the class
   that declares the member.
+* Link doc comment references such as `[Public.member]`, where `member` is
+  declared in a supertype without a page, such as a private class or mixin, to
+  the member's page on `Public`.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
