@@ -80,6 +80,25 @@ class C extends Base with M {}
       expect(m.href, contains('Base/m.html'));
     });
 
+    test(
+      'test_inheritedFromSuperclassConstraint_byClassImplementingMixin',
+      () async {
+        var library = await testBase.bootPackageWithLibrary('''
+class Base {
+  void m() {}
+}
+
+mixin M on Base {}
+
+abstract class C implements M {}
+''');
+        // `C` reaches `Base` only through the superclass constraint of `M`.
+        var m = library.classes.named('C').instanceMethods.named('m');
+        expect(m.canonicalEnclosingContainer, library.classes.named('Base'));
+        expect(m.href, contains('Base/m.html'));
+      },
+    );
+
     test('test_inheritedFromTwoSuperclassConstraints', () async {
       var library = await testBase.bootPackageWithLibrary('''
 class A {

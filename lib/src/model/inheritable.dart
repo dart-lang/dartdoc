@@ -173,6 +173,8 @@ mixin Inheritable on ContainerMember {
   /// constraint.
   Iterable<InheritingContainer> _superclassesOf(InheritingContainer container) {
     if (container is Mixin) {
+      // Read the constraints from the element. Unlike
+      // `Mixin.superclassConstraints`, they include `Object`.
       return container.element.superclassConstraints
           .map((type) => packageGraph.getModelForElement(type.element))
           .whereType<InheritingContainer>();

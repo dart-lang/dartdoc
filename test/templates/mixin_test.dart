@@ -29,18 +29,32 @@ class Base {
 mixin M on Base {}
 ''');
       // The mixin's page links to the page of the declaring class, and no
-      // separate page is written for the member on the mixin.
+      // page is written for a member on the mixin.
       var mixinPage = testBase.readLines(['lib', 'M-mixin.html']).join('\n');
       expect(mixinPage, contains('href="../lib/Base/m.html"'));
-      expect(mixinPage, isNot(contains('href="../lib/M/m.html"')));
-      var copy = testBase.resourceProvider.getFile(
-        path.join(testBase.packagePath, 'doc', 'lib', 'M', 'm.html'),
+      expect(mixinPage, isNot(contains('href="../lib/M/')));
+      var memberPages = testBase.resourceProvider.getFolder(
+        path.join(testBase.packagePath, 'doc', 'lib', 'M'),
       );
-      expect(copy.exists, isFalse);
-      var objectCopy = testBase.resourceProvider.getFile(
-        path.join(testBase.packagePath, 'doc', 'lib', 'M', 'toString.html'),
+      expect(memberPages.exists, isFalse);
+    });
+
+    test('test_inheritedFromObject', () async {
+      // With links to the SDK docs, `Object` has a page.
+      await testBase.createPackageWithLibrary(
+        '''
+mixin M {}
+''',
+        additionalArguments: ['--link-to-remote'],
       );
-      expect(objectCopy.exists, isFalse);
+      // `Object` is the superclass constraint of a mixin that declares none.
+      var mixinPage = testBase.readLines(['lib', 'M-mixin.html']).join('\n');
+      expect(mixinPage, contains('/dart-core/Object/toString.html"'));
+      expect(mixinPage, isNot(contains('href="../lib/M/')));
+      var memberPages = testBase.resourceProvider.getFolder(
+        path.join(testBase.packagePath, 'doc', 'lib', 'M'),
+      );
+      expect(memberPages.exists, isFalse);
     });
   });
 }
