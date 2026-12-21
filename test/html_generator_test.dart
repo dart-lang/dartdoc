@@ -140,6 +140,53 @@ void main() {
       );
 
       test(
+        'generated pages render enabled search inputs inside .tt-wrapper for '
+        'lazy search',
+        onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
+        () async {
+          getConvertedFile('$projectPath/lib/a.dart').writeAsStringSync('''
+library a;
+
+/// Returns [Future] of [int].
+Future<int> fetchCount() async => 0;
+''');
+          var packageGraph = await utils.bootBasicPackage(
+            projectPath,
+            packageMetaProvider,
+          );
+          await generator.generate(packageGraph);
+
+          var outputPath = projectRoot.getFolder('doc').path;
+          var libDoc = html_parser.parse(
+            resourceProvider
+                .getFile(pathContext.join(outputPath, 'a', 'fetchCount.html'))
+                .readAsStringSync(),
+          );
+          var errorDoc = html_parser.parse(
+            resourceProvider
+                .getFile(pathContext.join(outputPath, '__404error.html'))
+                .readAsStringSync(),
+          );
+
+          // All search inputs ship enabled inside `.tt-wrapper` so lazy search
+          // neither deadlocks focus nor detaches active inputs.
+          for (var input in [
+            libDoc.querySelector('#search-box'),
+            libDoc.querySelector('#search-sidebar'),
+            errorDoc.querySelector('#search-body'),
+          ]) {
+            expect(input, isNotNull);
+            expect(input!.attributes.containsKey('disabled'), isFalse);
+            expect(
+              input.classes,
+              containsAll(['form-control', 'typeahead', 'tt-input']),
+            );
+            expect(input.parent?.classes, contains('tt-wrapper'));
+          }
+        },
+      );
+
+      test(
         'generated pages use inline SVG icons, not the Material Symbols font',
         onPlatform: {'windows': Skip('Test does not work on Windows (#2446)')},
         () async {

@@ -910,6 +910,15 @@ Future<void> runTest() async {
   await analyzeTestPackages();
   await SubprocessLauncher('dart test')
       .runStreamedDartCommand(['--enable-asserts', 'run', 'test']);
+  // `test/web_search_test.dart` only runs in a browser, so the run above skips
+  // it.
+  await SubprocessLauncher('dart test (chrome)').runStreamedDartCommand([
+    'run',
+    'test',
+    '-p',
+    'chrome',
+    'test/web_search_test.dart',
+  ]);
 }
 
 Future<void> runTryPublish() async {

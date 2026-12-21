@@ -17,7 +17,10 @@ class TemplateTestBase extends DartdocTestBase {
 
   /// Creates a package on disk with the given singular library [content], and
   /// generates the docs.
-  Future<void> createPackageWithLibrary(String content) async {
+  Future<void> createPackageWithLibrary(
+    String content, {
+    List<String> additionalArguments = const [],
+  }) async {
     packagePath = await d.createPackage(
       packageName,
       pubspec:
@@ -32,7 +35,7 @@ environment:
     );
     await writeDartdocResources(resourceProvider);
 
-    await buildDartdoc().generateDocs();
+    await buildDartdoc(additionalArguments: additionalArguments).generateDocs();
   }
 
   List<String> readLines(List<String> filePath) =>
