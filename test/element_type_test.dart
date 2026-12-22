@@ -238,4 +238,72 @@ void f(void p) {}
       expect(parameterType.nameWithGenerics, equals('void'));
     });
   });
+
+  group('equal types from different declarations', () {
+    test('keep their own type alias in a type argument', () async {
+      final library = await bootPackageWithLibrary('''
+typedef Millis = int;
+List<Millis> f() => [];
+List<int> g() => [];
+''');
+
+      expect(
+        library.functions.named('f').modelType.returnType.nameWithGenericsPlain,
+        equals('List<Millis>'),
+      );
+      expect(
+        library.functions.named('g').modelType.returnType.nameWithGenericsPlain,
+        equals('List<int>'),
+      );
+    });
+
+    test('keep their own type alias in a record field', () async {
+      final library = await bootPackageWithLibrary('''
+typedef Millis = int;
+(Millis,) f() => (0,);
+(int,) g() => (0,);
+''');
+
+      expect(
+        library.functions.named('f').modelType.returnType.linkedName,
+        contains('>Millis</a>'),
+      );
+      expect(
+        library.functions.named('g').modelType.returnType.linkedName,
+        allOf(contains(intLink), isNot(contains('Millis'))),
+      );
+    });
+
+    test('keep their own type parameter name', () async {
+      final library = await bootPackageWithLibrary('''
+List<A> f<A>(A p) => [];
+List<B> g<B>(B p) => [];
+''');
+
+      expect(
+        library.functions.named('f').modelType.returnType.nameWithGenericsPlain,
+        equals('List<A>'),
+      );
+      expect(
+        library.functions.named('g').modelType.returnType.nameWithGenericsPlain,
+        equals('List<B>'),
+      );
+    });
+
+    test('keep their own function type parameter name', () async {
+      final library = await bootPackageWithLibrary('''
+void f(void Function(int width) p) {}
+void g(void Function(int height) p) {}
+''');
+
+      expect(
+        library.functions.named('f').parameters.single.modelType.linkedName,
+        contains('<span class="parameter-name">width</span>'),
+      );
+      expect(
+        library.functions.named('g').parameters.single.modelType.linkedName,
+        contains('<span class="parameter-name">height</span>'),
+      );
+    });
+  });
 }

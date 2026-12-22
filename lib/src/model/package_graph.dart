@@ -405,9 +405,8 @@ class PackageGraph with Referable {
 
   /// Cache of [ElementType]s instantiated during documentation generation.
   ///
-  /// Key is a record of `(DartType, Library?, InstantiatedTypeAliasElement?)`.
-  final elementTypeCache =
-      <(DartType, Library?, InstantiatedTypeAliasElement?), ElementType>{};
+  /// Keyed by identity, as equal [DartType]s can have different names in them.
+  final elementTypeCache = Map<DartType, Map<Library?, ElementType>>.identity();
 
   /// Whether the local documentation has been built, which is only complete
   /// after all of the work in [_precacheLocalDocs] is done.

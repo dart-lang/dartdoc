@@ -11,6 +11,9 @@
   inherits through a superclass constraint (`on`), including the members of
   `Object`, as before 9.0.0. The mixin's page links to the page of the class
   that declares the member.
+* Show each type as its own declaration writes it. Type alias, type parameter,
+  and function parameter names could previously come from another declaration
+  with an equal type.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had
