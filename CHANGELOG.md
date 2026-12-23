@@ -1,4 +1,8 @@
 ## 10.1.0-wip
+* Display a deprecation warning banner on `@Deprecated` library pages and their
+  member pages, mark deprecated libraries and members in page `<title>` and
+  `<meta name="description">` metadata, and demote deprecated elements and
+  libraries in search index rankings.
 * Lazy-load `index.json` on search interaction instead of fetching it on every
   page load.
 * Require analyzer 14.8.0.
