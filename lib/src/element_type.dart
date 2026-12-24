@@ -33,8 +33,8 @@ abstract class ElementType with Referable {
     Library? library,
     PackageGraph packageGraph,
   ) {
-    var key = (type, library, type.alias);
-    var cached = packageGraph.elementTypeCache[key];
+    var cache = packageGraph.elementTypeCache[type] ??= {};
+    var cached = cache[library];
     if (cached != null) return cached;
 
     runtimeStats.incrementAccumulator('elementTypeInstantiation');
@@ -42,14 +42,14 @@ abstract class ElementType with Referable {
     if (fElement == null ||
         fElement.kind == ElementKind.DYNAMIC ||
         fElement.kind == ElementKind.NEVER) {
-      return packageGraph.elementTypeCache[key] = UndefinedElementType._from(
+      return cache[library] = UndefinedElementType._from(
         type,
         library,
         packageGraph,
       );
     }
     var modelElement = packageGraph.getModelForElement(fElement);
-    return packageGraph.elementTypeCache[key] = DefinedElementType._from(
+    return cache[library] = DefinedElementType._from(
       type,
       modelElement,
       library,
