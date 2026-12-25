@@ -129,8 +129,19 @@ class CommentReferenceData {
   final int offset;
   final int length;
 
-  CommentReferenceData(this.element, String? name, this.offset, this.length)
-    : name = name ?? '';
+  /// The interface in which the analyzer looked [element] up, if it is a
+  /// member found by member lookup: `C` for `[C.member]`, also when `member`
+  /// is inherited, or the enclosing class, mixin, enum, or extension type for
+  /// an unqualified `[member]`. Otherwise `null`.
+  final InterfaceElement? lookupInterface;
+
+  CommentReferenceData(
+    this.element,
+    String? name,
+    this.offset,
+    this.length, {
+    this.lookupInterface,
+  }) : name = name ?? '';
 }
 
 @visibleForTesting
@@ -288,11 +299,16 @@ extension on Comment {
           unresolvedReferences.add(name);
         }
       } else if (!referencesData.containsKey(name)) {
+        // The analyzer marks its comment reference component API as
+        // experimental.
+        // ignore: experimental_member_use
+        var lookupInterface = reference.components.lastOrNull?.lookupInterface;
         referencesData[name] = CommentReferenceData(
           staticElement,
           name,
           referable.offset,
           referable.length,
+          lookupInterface: lookupInterface,
         );
       }
     }
