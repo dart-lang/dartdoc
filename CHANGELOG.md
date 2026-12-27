@@ -15,6 +15,12 @@
   inherits through a superclass constraint (`on`), including the members of
   `Object`, as before 9.0.0. The mixin's page links to the page of the class
   that declares the member.
+* Fix a stack overflow on a reference with parentheses, such as `[C()]`, when
+  the doc comment of `C` refers to `[C]`, and on a reference to a named
+  constructor in its own doc comment when the class has another member with the
+  same name, or when the constructor belongs to an extension type.
+* Stop resolving a reference like `[C.other]`, where `C` has no member `other`,
+  to an element that the doc comment of `C` refers to as `[other]`.
 
 ## 10.0.0
 * Breaking change: the deprecated `--use-categories` option is removed. It had

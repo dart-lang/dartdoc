@@ -143,7 +143,13 @@ mixin Referable {
     }
     for (var referenceLookup in _childLookups(reference)) {
       // First attempt: Ask analyzer's `Scope.lookup` API.
-      var result = _lookupViaScope(referenceLookup, filter: filter);
+      var result = _lookupViaScope(
+        referenceLookup,
+        filter: filter,
+        // Without [tryParents], this element is only a step in the lookup, so
+        // the references in its own doc comment do not apply.
+        useCommentReferences: tryParents,
+      );
       if (result != null) {
         if (result is Prefix &&
             result.name == '_' &&
@@ -186,12 +192,16 @@ mixin Referable {
   /// Looks up references by [scope], skipping over results that do not match
   /// [filter].
   ///
+  /// If there is no [scope], and [useCommentReferences] is true, uses the
+  /// references that analyzer resolved in the doc comment of `this`.
+  ///
   /// Override if [Scope.lookup] may return elements not corresponding to a
   /// [Referable], but you still want to have an implementation of
   /// [scope].
   Referable? _lookupViaScope(
     _ReferenceChildrenLookup referenceLookup, {
     required bool Function(Referable?) filter,
+    required bool useCommentReferences,
   }) {
     Element? resultElement;
     final scope = this.scope;
@@ -200,7 +210,7 @@ mixin Referable {
       if (resultElement == null) return null;
     }
 
-    if (resultElement == null) {
+    if (resultElement == null && useCommentReferences) {
       if (this case ModelElement(:var modelNode?)) {
         var references = modelNode.commentData?.references;
         if (references != null) {

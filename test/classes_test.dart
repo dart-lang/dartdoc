@@ -282,6 +282,45 @@ class C extends B implements A {
       expect(m.isOverride, isTrue);
     });
 
+    test('test_referenceToConstructor_classRefersToItself', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Refers to [C].
+class C {}
+
+/// Refers to [C()].
+class D {}
+''');
+
+      expect(
+        library.classes.named('D').documentationAsHtml,
+        '<p>Refers to '
+        '<a href="${testBase.linkPrefix}/C/C.html">C()</a>.</p>',
+      );
+    });
+
+    test('test_referenceToMissingMember_namedInDocOfClass', () async {
+      var library = await testBase.bootPackageWithLibrary('''
+/// Refers to [other].
+class C {}
+
+/// Refers to [C.other].
+class D {}
+
+void other() {}
+''');
+
+      expect(
+        library.classes.named('C').documentationAsHtml,
+        '<p>Refers to '
+        '<a href="${testBase.linkPrefix}/other.html">other</a>.</p>',
+      );
+      // `C` has no member with the name `other`.
+      expect(
+        library.classes.named('D').documentationAsHtml,
+        '<p>Refers to <code>C.other</code>.</p>',
+      );
+    });
+
     // TODO(srawlins): Test everything else about classes.
   });
 }
