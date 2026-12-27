@@ -18,7 +18,7 @@ void main() {
       });
 
       // TODO(srawlins): Test superinterfaces, references to members which exist via
-      // `implements`, references to primary constructor.
+      // `implements`.
       test('test_extensionTypeHasReference', () async {
         var library = await testBase.bootPackageWithLibrary('''
 /// Doc referring to [C].
@@ -94,22 +94,83 @@ class C {}
         );
       });
 
-      failingTest('test_referenceToExtensionTypeConstructor', reason: 'Not implemented yet', () async {
+      test('test_referenceToExtensionTypeConstructor', () async {
         var library = await testBase.bootPackageWithLibrary('''
 extension type ET(int it) {
-  ET.named(int it);
+  ET.named(this.it);
 }
 
-/// Doc referring to [ET.new] and [Et.named].
+/// Doc referring to [ET.named].
 class C {}
 ''');
 
         expect(
           library.classes.named('C').documentationAsHtml,
           '<p>Doc referring to '
-          '<a href="${testBase.placeholder}extension_types/ET/named.html">ET.named</a>.</p>',
+          '<a href="${testBase.placeholder}extension_types/ET/ET.named.html">ET.named</a>.</p>',
         );
       });
+
+      test('test_referenceToExtensionTypeConstructor_unnamed', () async {
+        var library = await testBase.bootPackageWithLibrary('''
+extension type ET(int it) {}
+
+/// Doc referring to [ET()] and [ET.new].
+class C {}
+''');
+
+        expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/ET/ET.html">ET()</a> and '
+          '<a href="${testBase.placeholder}extension_types/ET/ET.html">ET.new</a>.</p>',
+        );
+      });
+
+      test('test_referenceToExtensionTypeConstructor_sameNameInRepresentationType', () async {
+        var library = await testBase.bootPackageWithLibrary('''
+class R {
+  R();
+  R.named();
+}
+
+extension type ET(R it) {
+  ET.named(this.it);
+}
+
+/// Doc referring to [ET], [ET.named] and [ET.new].
+class C {}
+''');
+
+        expect(
+          library.classes.named('C').documentationAsHtml,
+          '<p>Doc referring to '
+          '<a href="${testBase.placeholder}extension_types/ET-extension-type.html">ET</a>, '
+          '<a href="${testBase.placeholder}extension_types/ET/ET.named.html">ET.named</a> and '
+          '<a href="${testBase.placeholder}extension_types/ET/ET.html">ET.new</a>.</p>',
+        );
+      });
+
+      test(
+        'test_referenceToExtensionTypeConstructor_onlyInRepresentationType',
+        () async {
+          var library = await testBase.bootPackageWithLibrary('''
+class R {
+  R.named();
+}
+
+extension type ET(R it) {}
+
+/// Doc referring to [ET.named].
+class C {}
+''');
+
+          expect(
+            library.classes.named('C').documentationAsHtml,
+            '<p>Doc referring to <code>ET.named</code>.</p>',
+          );
+        },
+      );
 
       test('test_referenceToExtensionTypeMember', () async {
         var library = await testBase.bootPackageWithLibrary('''

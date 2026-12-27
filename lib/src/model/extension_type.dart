@@ -6,7 +6,6 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:dartdoc/src/element_type.dart';
 import 'package:dartdoc/src/model/kind.dart';
 import 'package:dartdoc/src/model/model.dart';
-import 'package:meta/meta.dart';
 
 class ExtensionType extends InheritingContainer with Constructable {
   @override
@@ -78,15 +77,14 @@ class ExtensionType extends InheritingContainer with Constructable {
   @override
   Map<String, Referable> get referenceChildren {
     return _referenceChildren ??= {
-      ...representationType.referenceChildren,
+      // A constructor of `representationType` is not a constructor of this type.
+      for (var MapEntry(:key, :value)
+          in representationType.referenceChildren.entries)
+        if (value is! Constructor) key: value,
       // Override `representationType` entries with local items.
       ...super.referenceChildren,
     };
   }
-
-  @override
-  @visibleForOverriding
-  Map<String, Referable> get extraReferenceChildren => const {};
 
   @override
   String get relationshipsClass => 'clazz-relationships';
