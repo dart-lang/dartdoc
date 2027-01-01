@@ -1,5 +1,5 @@
 # **Dart Documentation Comments Specification**
-Version: 1.2.0
+Version: 1.3.0
 
 [TOC]
 
@@ -36,7 +36,7 @@ This document does not cover:
 * **Element**: Dart declarations or directives that can have documentation or be referenced in a doc comment: library directives, import prefixes, top-level, or member declarations such as class, menthod, or variable, parameters such as type parameters, method parameters, record fields.
 * **Identifier:** An individual name in the code (e.g., `MyClass`, `myMethod`, `prefix`).
 * **Qualified Name:** A name composed of two or more *identifiers* separated by dots, used to access an element within a specific namespace (e.g., MyClass.myMethod, prefix.MyClass).
-* **Name:** A name is either a single *identifier* or a *qualified name*.
+* **Name:** A name is either a single *identifier* or a *qualified name*. The name of an operator can stand in place of the last identifier (see [Section 4.2](#42-members)).
 * **Reference:** A name enclosed in square brackets within a doc comment (e.g., `[MyClass]` or `[MyClass.myMethod]`) that links to an element.
 
 ## **2\. Syntax of Documentation Comments**
@@ -121,6 +121,14 @@ It is important to distinguish references from other link syntaxes in GFM. Docum
 * Footnotes: `[^1]`
 
 Only a standalone `[name]` that does not correspond to a defined link reference in the Markdown document is treated as a reference to a Dart element.
+
+The text between the brackets is a name, as defined in [Section 1.3](#13-terminology), and not an expression. A function, method, or constructor is therefore referenced by its name alone: `[foo]`, `[Foo.bar]`, or `[Foo.new]` for an unnamed constructor (see [Section 5.5](#55-disambiguation-and-special-cases)).
+
+The following forms are not valid references:
+
+* A name followed by an argument list, empty or not: `[foo()]`, `[Foo.bar(x)]`.
+* A name followed by `!`: `[foo!]`.
+* A name preceded by `var`, `final`, or `const`: `[const Foo]`.
 
 ## **3\. Placement of Documentation Comments**
 
