@@ -11,6 +11,9 @@
   theme when the dark mode toggle has never been used.
 * Preserve the label and its Markdown formatting when a reference-style link
   falls back to a Dart element.
+* Link a reference to a constructor of an extension type, such as `[ET.named]`,
+  `[ET()]` or `[ET.new]`, to the page of that constructor. Such a reference
+  could have no link, or link to a constructor of the representation type.
 * Stop writing a duplicate page on a mixin for each member that the mixin
   inherits through a superclass constraint (`on`), including the members of
   `Object`, as before 9.0.0. The mixin's page links to the page of the class
